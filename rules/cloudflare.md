@@ -1,0 +1,61 @@
+## Cloudflare
+
+### Comptes
+
+| Compte | `account_id` | Projets |
+|---|---|---|
+| React Consulting SARL AU (`react-consulting`) | `0123456789abcdef0123456789abcdef` | `adv`, `gio`, `rac`, `rco`, `ppt`, `gfa` |
+| Paperlessia SARL (`paperlessia`) | `fedcba9876543210fedcba9876543210` | `rbx` |
+
+Chaque `wrangler.jsonc` déclare son `account_id` explicitement.
+
+### Préfixes de projet
+
+Trois caractères, minuscules, uniques sur tous les comptes. Un nouveau projet ou un nouveau client d'un produit mono-tenant réserve le sien ici avant de créer la moindre ressource.
+
+| Préfixe | Projet |
+|---|---|
+| `adv` | Fabrikam Motors |
+| `gio` | Contoso Immo |
+| `gfa` | Contoso Mode |
+| `rbx` | React Box |
+| `rac` | React Accounting |
+| `rco` | site React Consulting |
+| `ppt` | Pupitre |
+
+### Nommage des ressources
+
+Forme : `<pfx>-<rôle>[-<usage>]-<env>`, tout en minuscules, `usage` en kebab-case.
+
+| Ressource | Forme | Exemples |
+|---|---|---|
+| Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime` | `gio-web-prod`, `rbx-api-prod` |
+| D1 | `<pfx>-d1[-<usage>]-<env>` | `adv-d1-prod`, `gio-d1-local` |
+| KV | `<pfx>-kv[-<usage>]-<env>` | `adv-kv-prod`, `rbx-kv-auth-prod` |
+| R2 | `<pfx>-r2-<usage>-<env>` | `gio-r2-media-prod`, `adv-r2-files-local` |
+| Queue | `<pfx>-queue-<usage>-<env>` | `rac-queue-storage-optimization-prod` |
+| Workflow | `<pfx>-wf-<usage>-<env>` | `rbx-wf-purchase-ocr-prod` |
+| Hyperdrive | `<pfx>-hyperdrive[-<usage>]-<env>` | `rbx-hyperdrive-prod` |
+| Vectorize | `<pfx>-vec-<usage>-<env>` | `rbx-vec-docs-prod` |
+| AI Gateway | `<pfx>-ai-gateway-<env>` | `gio-ai-gateway-prod` |
+| Turnstile (ressource de compte) | `<pfx>-turnstile` | `adv-turnstile` |
+| Projet Neon, bases externes | `<projet>-<env>` | `react-box-dev` |
+
+Environnements :
+- `local` : ressources miniflare sous `.wrangler/state` (niveau haut de `wrangler.jsonc`). Les noms et `id` locaux suivent quand même la convention.
+- `dev` : vraies ressources distantes réservées au développement (jamais de donnée de production).
+- `staging` : préproduction, si le projet en a une.
+- `prod` : production.
+
+Un client supplémentaire d'un produit mono-tenant reçoit son propre préfixe ; sa clé d'environnement Wrangler est son slug, ses ressources `<pfxClient>-<rôle>-prod`.
+
+Bindings : `UPPER_SNAKE_CASE`, nommés par usage (`DB`, `MEDIA`, `FILES`, `KV`, `AUTH_KV`, `AI`, `EMAIL`, `API`), limiteurs de débit suffixés `_RATE_LIMITER` (`AUTH_RATE_LIMITER`), Workflows suffixés `_WORKFLOW`, queues `_QUEUE`, Durable Objects en classe PascalCase.
+
+Un nom existant hors convention ne se renomme que si c'est sans risque (ressource locale, Worker sans état) ; sinon il est déclaré dans `naming.legacy` de `rc.config.json` et `rc check:naming` le tolère. Toute nouvelle ressource suit la convention, `rc check:naming` le vérifie (lancé par `bun run lint`). Procédure : skill `cloudflare-naming`.
+
+### Wrangler
+
+- Deux niveaux par `wrangler.jsonc` : le niveau haut est le local, `env.production` (et éventuellement `env.staging`, `env.<client>`) les déploiements. **Un environnement n'hérite ni des bindings ni des `vars`** : tout ajout se fait à chaque niveau. `rc check:deploy-config` le vérifie.
+- Une clé optionnelle en local se déclare vide dans les `vars` du niveau local, sinon Wrangler ne la lit pas dans `.dev.vars`.
+- `secrets.required` liste les secrets attendus en production.
+- Déploiement par `rc deploy <app> [env]` : build avec `CLOUDFLARE_ENV=<env>`, vérification du nom du Worker construit, puis `wrangler deploy`. Jamais `wrangler deploy` à la main sur un build dont on n'a pas vérifié la cible.
