@@ -1,0 +1,39 @@
+{
+  "name": "@rc/kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Règles, composants, outillage et modèle de départ communs aux projets React Consulting",
+  "bin": {
+    "rc": "./devkit/cli.ts"
+  },
+  "type": "module",
+  "exports": {
+    "./vite-plus": {
+      "types": "./presets/vite-plus.d.ts",
+      "default": "./presets/vite-plus.js"
+    },
+    "./naming": "./devkit/lib/naming.ts",
+    "./rc.config.schema.json": "./schema/rc.config.schema.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "lint": "vp lint && vp fmt --check",
+    "lint:fix": "vp lint --fix && vp fmt",
+    "format": "vp fmt",
+    "check:types": "tsgo --noEmit --pretty false",
+    "test": "bun test devkit",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "@types/node": "^26.6.5",
+    "@typescript/native-preview": "^7.0.0-dev.20260707.2",
+    "typescript": "^6.0.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
+    "vite-plus": "1.4.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
+  },
+  "packageManager": "bun@1.4.4"
+}
