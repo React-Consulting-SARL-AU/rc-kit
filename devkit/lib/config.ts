@@ -1,0 +1,219 @@
+import { existsSync, readFileSync } from "node:fs"
+import { isAbsolute, join, resolve } from "node:path"
+
+import { parseJsonc } from "./jsonc"
+import { type JsonSchema, validateSchema } from "./json-schema"
+import { type Account, isAccount } from "./naming"
+import { CONFIG_FILE, SCHEMA_PATH } from "./paths"
+
+export const DEFAULT_VAULT = "DEV - React Consulting"
+export const DEFAULT_ENVIRONMENT = "production"
+
+export interface AppConfig {
+  path: string
+  dependsOn?: string[]
+  optionalSecrets?: string[]
+}
+
+export interface DevEnvFile {
+  path: string
+  include?: string[]
+  exclude?: string[]
+  generate?: string[]
+}
+
+export interface RcConfig {
+  project: string
+  prefix: string
+  account: Account
+  apps: Record<string, AppConfig>
+  onePassword?: { vault?: string; items?: Record<string, string> }
+  devEnvFiles?: DevEnvFile[]
+  naming?: { legacy?: string[]; clients?: Record<string, string> }
+}
+
+export interface LoadedConfig {
+  config: RcConfig
+  configPath: string
+  root: string
+}
+
+export class ConfigError extends Error {
+  constructor(
+    message: string,
+    readonly details: string[] = []
+  ) {
+    super(message)
+  }
+}
+
+let cachedSchema: JsonSchema | undefined
+
+export function rcConfigSchema(): JsonSchema {
+  cachedSchema ??= JSON.parse(readFileSync(SCHEMA_PATH, "utf8")) as JsonSchema
+
+  return cachedSchema
+}
+
+function dependencyErrors(apps: Record<string, AppConfig>): string[] {
+  const errors: string[] = []
+
+  for (const [name, app] of Object.entries(apps)) {
+    for (const dependency of app.dependsOn ?? []) {
+      if (!Object.hasOwn(apps, dependency)) {
+        errors.push(`/apps/${name}/dependsOn : app inconnue « ${dependency} »`)
+      }
+    }
+  }
+
+  if (errors.length === 0) {
+    try {
+      deployOrder(apps, Object.keys(apps))
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  return errors
+}
+
+export function validateConfig(value: unknown): string[] {
+  const errors = validateSchema(value, rcConfigSchema()).map(
+    (error) => `${error.path || "/"} : ${error.message}`
+  )
+
+  if (errors.length > 0) {
+    return errors
+  }
+
+  const config = value as RcConfig
+
+  return isAccount(config.account)
+    ? dependencyErrors(config.apps)
+    : [`/account : compte inconnu`]
+}
+
+export function parseConfig(source: string, configPath: string): RcConfig {
+  let value: unknown
+
+  try {
+    value = parseJsonc(source)
+  } catch (error) {
+    throw new ConfigError(
+      `${configPath} n'est pas un JSON valide : ${error instanceof Error ? error.message : String(error)}`
+    )
+  }
+
+  const errors = validateConfig(value)
+
+  if (errors.length > 0) {
+    throw new ConfigError(`${configPath} est invalide.`, errors)
+  }
+
+  return value as RcConfig
+}
+
+export function resolveConfigPath(root: string, explicit?: string): string {
+  if (!explicit) {
+    return join(root, CONFIG_FILE)
+  }
+
+  return isAbsolute(explicit) ? explicit : resolve(process.cwd(), explicit)
+}
+
+export function loadConfig(options: {
+  root: string
+  config?: string
+}): LoadedConfig {
+  const configPath = resolveConfigPath(options.root, options.config)
+
+  if (!existsSync(configPath)) {
+    throw new ConfigError(
+      `Aucun ${CONFIG_FILE} trouvé (${configPath}). Crée-le à la racine du projet (voir docs/rc-config.md) ou passe --config <chemin>.`
+    )
+  }
+
+  return {
+    config: parseConfig(readFileSync(configPath, "utf8"), configPath),
+    configPath,
+    root: options.root,
+  }
+}
+
+export function deployOrder(
+  apps: Record<string, AppConfig>,
+  selected: string[]
+): string[] {
+  const order: string[] = []
+  const state = new Map<string, "visiting" | "done">()
+
+  function visit(name: string, trail: string[]): void {
+    if (state.get(name) === "done") {
+      return
+    }
+
+    if (state.get(name) === "visiting") {
+      throw new Error(
+        `/apps : dépendance circulaire ${[...trail, name].join(" → ")}`
+      )
+    }
+
+    state.set(name, "visiting")
+
+    for (const dependency of apps[name]?.dependsOn ?? []) {
+      visit(dependency, [...trail, name])
+    }
+
+    state.set(name, "done")
+    order.push(name)
+  }
+
+  for (const name of selected) {
+    visit(name, [])
+  }
+
+  return order
+}
+
+export interface OpTarget {
+  vault: string
+  item: string
+}
+
+export function envVarSuffix(environment: string): string {
+  return environment.toUpperCase().replaceAll("-", "_")
+}
+
+export function defaultItemName(project: string, environment: string): string {
+  if (environment === "dev") {
+    return project
+  }
+
+  return `${project}-${environment === "production" ? "prod" : environment}`
+}
+
+export function opTarget(
+  config: RcConfig,
+  environment: string,
+  env: Record<string, string | undefined> = process.env
+): OpTarget {
+  return {
+    vault: env.OP_VAULT || config.onePassword?.vault || DEFAULT_VAULT,
+    item:
+      env[`OP_ITEM_${envVarSuffix(environment)}`] ||
+      config.onePassword?.items?.[environment] ||
+      defaultItemName(config.project, environment),
+  }
+}
+
+export function appDir(loaded: LoadedConfig, app: string): string {
+  const entry = loaded.config.apps[app]
+
+  if (!entry) {
+    throw new Error(
+      `App inconnue « ${app} ». Apps de ${loaded.configPath} : ${Object.keys(loaded.config.apps).join(", ")}.`
+    )
+  }
+
+  return resolve(loaded.root, entry.path)
+}

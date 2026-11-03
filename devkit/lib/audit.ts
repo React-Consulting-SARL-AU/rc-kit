@@ -1,0 +1,574 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { ConfigError, loadConfig, type LoadedConfig } from "./config"
+import { formatNamingViolation } from "./naming"
+import { deployConfigForProject, namingForProject } from "./project-checks"
+import {
+  catalogOf,
+  dependenciesOf,
+  listWorkspaces,
+  readPackageJson,
+  type Workspace,
+} from "./workspace"
+
+export type CheckStatus = "pass" | "fail" | "warn" | "skip"
+
+export interface AuditCheck {
+  theme: string
+  title: string
+  status: CheckStatus
+  details?: string[]
+  fix?: string
+}
+
+export interface AuditInput {
+  root: string
+  config?: string
+}
+
+export const RULES_IMPORT = "@~/Projets/rc-kit/rules/index.md"
+
+export const THEMES = {
+  config: "Configuration rc",
+  agents: "Instructions des agents",
+  tooling: "Outillage (lint, format, types)",
+  database: "Base de données",
+  ui: "Composants UI",
+  scripts: "Scripts et secrets",
+  cloudflare: "Cloudflare",
+} as const
+
+const DUPLICATE_SCRIPTS: { pattern: RegExp; command: string }[] = [
+  { pattern: /^op-sync\.ts$/, command: "rc op:sync" },
+  { pattern: /^op-env\.ts$/, command: "rc op:sync" },
+  { pattern: /^op-push-secrets\.ts$/, command: "rc secrets:push <app> [env]" },
+  { pattern: /^check-worker-secrets\.ts$/, command: "rc secrets:check [env]" },
+  { pattern: /^deploy.*\.ts$/, command: "rc deploy <app|all> [env]" },
+  { pattern: /^check-deploy-config\.ts$/, command: "rc check:deploy-config" },
+]
+
+interface Project {
+  root: string
+  workspaces: Workspace[]
+  loaded?: LoadedConfig
+  configError?: string[]
+  configPath: string
+}
+
+function check(
+  theme: string,
+  title: string,
+  failures: string[],
+  fix: string,
+  status: CheckStatus = "fail"
+): AuditCheck {
+  return failures.length === 0
+    ? { theme, title, status: "pass" }
+    : { theme, title, status, details: failures, fix }
+}
+
+function skip(theme: string, title: string, reason: string): AuditCheck {
+  return { theme, title, status: "skip", details: [reason] }
+}
+
+function depsMatching(
+  project: Project,
+  matches: (name: string) => boolean
+): string[] {
+  const found: string[] = []
+
+  for (const workspace of project.workspaces) {
+    const names = Object.keys(dependenciesOf(workspace.pkg)).filter(matches)
+
+    if (names.length > 0) {
+      found.push(
+        `${workspace.rel === "." ? "" : `${workspace.rel}/`}package.json : ${names.join(", ")}`
+      )
+    }
+  }
+
+  const rootPkg = project.workspaces[0]?.pkg
+  const catalog = rootPkg ? Object.keys(catalogOf(rootPkg)).filter(matches) : []
+
+  if (catalog.length > 0) {
+    found.push(`catalog racine : ${catalog.join(", ")}`)
+  }
+
+  return found
+}
+
+function readText(path: string): string | null {
+  return existsSync(path) ? readFileSync(path, "utf8") : null
+}
+
+function configChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.config
+  const rootPkg = project.workspaces[0]?.pkg
+  const kit = rootPkg ? dependenciesOf(rootPkg)["@rc/kit"] : undefined
+
+  return [
+    check(
+      theme,
+      "rc.config.json présent et valide",
+      project.configError ?? [],
+      "Crée rc.config.json à la racine selon docs/rc-config.md de rc-kit (project, prefix, account, apps, onePassword, devEnvFiles) et corrige les erreurs listées."
+    ),
+    check(
+      theme,
+      "rc.config.json à la racine du projet",
+      project.configPath === join(project.root, "rc.config.json") ||
+        project.configError
+        ? []
+        : [
+            `lu depuis --config ${project.configPath}, absent de la racine du projet`,
+          ],
+      "Place rc.config.json à la racine du projet pour que rc le lise sans --config.",
+      "warn"
+    ),
+    check(
+      theme,
+      "dépendance @rc/kit à la racine",
+      kit ? [] : ["package.json racine : @rc/kit absent des dependencies"],
+      'Ajoute "@rc/kit": "link:../rc-kit" aux devDependencies du package.json racine, puis bun install.'
+    ),
+    check(
+      theme,
+      "op.config.json migré vers rc.config.json",
+      existsSync(join(project.root, "op.config.json"))
+        ? ["op.config.json existe encore"]
+        : [],
+      "Reporte vault et items dans la clé onePassword de rc.config.json (items.dev, items.production), puis supprime op.config.json."
+    ),
+  ]
+}
+
+function agentChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.agents
+  const claude = readText(join(project.root, "CLAUDE.md"))
+
+  if (claude === null) {
+    return [
+      check(
+        theme,
+        "CLAUDE.md importe les règles communes",
+        ["CLAUDE.md absent à la racine"],
+        `Crée CLAUDE.md avec la ligne \`${RULES_IMPORT}\` puis ce qui est propre au projet.`
+      ),
+    ]
+  }
+
+  const agents = /@AGENTS\.md\b/.test(claude)
+    ? readText(join(project.root, "AGENTS.md"))
+    : null
+  const imports =
+    claude.includes(RULES_IMPORT) || Boolean(agents?.includes(RULES_IMPORT))
+
+  return [
+    check(
+      theme,
+      "CLAUDE.md importe les règles communes",
+      imports
+        ? []
+        : [
+            agents === null
+              ? `CLAUDE.md ne contient pas ${RULES_IMPORT}`
+              : `ni CLAUDE.md ni AGENTS.md ne contient ${RULES_IMPORT}`,
+          ],
+      `Ajoute la ligne \`${RULES_IMPORT}\` en tête de CLAUDE.md et retire ce qui doublonne les règles communes.`
+    ),
+  ]
+}
+
+function toolingChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.tooling
+  const biomeFiles = project.workspaces.flatMap((workspace) =>
+    ["biome.json", "biome.jsonc"]
+      .filter((file) => existsSync(join(workspace.dir, file)))
+      .map((file) =>
+        workspace.rel === "." ? file : `${workspace.rel}/${file}`
+      )
+  )
+  const biomeDeps = depsMatching(
+    project,
+    (name) => name === "@biomejs/biome" || name === "ultracite"
+  )
+  const rootPkg = project.workspaces[0]?.pkg
+  const vitePlus = rootPkg
+    ? Boolean(
+        dependenciesOf(rootPkg)["vite-plus"] ?? catalogOf(rootPkg)["vite-plus"]
+      )
+    : false
+  const viteConfig = readText(join(project.root, "vite.config.ts"))
+  const vitePlusFailures = [
+    ...(vitePlus ? [] : ["vite-plus absent des devDependencies racine"]),
+    ...(viteConfig === null
+      ? ["vite.config.ts absent à la racine"]
+      : viteConfig.includes("@rc/kit/vite-plus")
+        ? []
+        : ["vite.config.ts n'utilise pas @rc/kit/vite-plus"]),
+  ]
+
+  return [
+    check(
+      theme,
+      "pas de Biome ni d'Ultracite",
+      [...biomeDeps, ...biomeFiles],
+      "Retire @biomejs/biome et ultracite des package.json, supprime biome.json(c), remplace les scripts lint/format par `vp lint && vp fmt --check` et `vp fmt`."
+    ),
+    check(
+      theme,
+      "Vite+ avec le preset @rc/kit/vite-plus",
+      vitePlusFailures,
+      'Ajoute vite-plus 1.4.0 (et "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0" en catalog + overrides) à la racine, puis un vite.config.ts : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"` et `defineConfig({ staged, fmt: rcFmt(), lint: rcLint() })`.'
+    ),
+  ]
+}
+
+function databaseChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.database
+  const drizzle = depsMatching(
+    project,
+    (name) => name === "drizzle-orm" || name === "drizzle-kit"
+  )
+  const db = project.workspaces.find(
+    (workspace) => workspace.rel === "packages/db"
+  )
+  const prisma = db
+    ? check(
+        theme,
+        "Prisma dans packages/db",
+        ["prisma", "@prisma/client"]
+          .filter((name) => !dependenciesOf(db.pkg)[name])
+          .map((name) => `packages/db/package.json : ${name} absent`),
+        "Ajoute prisma (devDependencies) et @prisma/client (+ @prisma/adapter-d1 pour D1) à packages/db, avec le schéma Prisma et les migrations SQL versionnées."
+      )
+    : skip(theme, "Prisma dans packages/db", "pas de workspace packages/db")
+
+  return [
+    check(
+      theme,
+      "pas de Drizzle",
+      drizzle,
+      "Migre le schéma vers Prisma (packages/db, @prisma/adapter-d1), garde les migrations SQL appliquées par Wrangler, puis retire drizzle-orm et drizzle-kit."
+    ),
+    prisma,
+  ]
+}
+
+function uiWorkspaces(project: Project): Workspace[] {
+  return project.workspaces.filter((workspace) =>
+    existsSync(join(workspace.dir, "src", "components", "ui"))
+  )
+}
+
+function hasRcRegistry(dir: string): boolean {
+  const raw = readText(join(dir, "components.json"))
+
+  if (raw === null) {
+    return false
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as { registries?: Record<string, unknown> }
+
+    return Boolean(parsed.registries?.["@rc"])
+  } catch {
+    return false
+  }
+}
+
+function uiChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.ui
+  const workspaces = uiWorkspaces(project)
+  const forbidden = depsMatching(
+    project,
+    (name) =>
+      name.startsWith("@floating-ui/") ||
+      name.startsWith("@radix-ui/") ||
+      name === "radix-ui"
+  )
+  const forbiddenCheck = check(
+    theme,
+    "pas de Radix ni de Floating UI",
+    forbidden,
+    "Remplace les primitives Radix / Floating UI par leurs équivalents @base-ui/react (registre @rc), puis retire ces dépendances."
+  )
+
+  if (workspaces.length === 0) {
+    return [
+      skip(
+        theme,
+        "@base-ui/react dans les workspaces avec components/ui",
+        "aucun workspace n'a de src/components/ui"
+      ),
+      forbiddenCheck,
+      skip(
+        theme,
+        "components.json déclare le registre @rc",
+        "aucun workspace n'a de src/components/ui"
+      ),
+    ]
+  }
+
+  return [
+    check(
+      theme,
+      "@base-ui/react dans les workspaces avec components/ui",
+      workspaces
+        .filter((workspace) => !dependenciesOf(workspace.pkg)["@base-ui/react"])
+        .map(
+          (workspace) => `${workspace.rel}/package.json : @base-ui/react absent`
+        ),
+      "Ajoute @base-ui/react aux dependencies du workspace et migre src/components/ui vers les composants du registre @rc."
+    ),
+    forbiddenCheck,
+    check(
+      theme,
+      "components.json déclare le registre @rc",
+      workspaces
+        .filter((workspace) => !hasRcRegistry(workspace.dir))
+        .map((workspace) =>
+          existsSync(join(workspace.dir, "components.json"))
+            ? `${workspace.rel}/components.json : pas de registre @rc`
+            : `${workspace.rel}/components.json absent`
+        ),
+      'Ajoute à components.json : "registries": { "@rc": "http://localhost:4873/r/{name}.json" } (registre servi par bun --cwd=../rc-kit/registry run serve, voir registry/README.md).'
+    ),
+  ]
+}
+
+function scriptChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.scripts
+  const scriptsDir = join(project.root, "scripts")
+  const files = existsSync(scriptsDir)
+    ? [
+        ...new Bun.Glob("*.ts").scanSync({ cwd: scriptsDir, onlyFiles: true }),
+      ].toSorted()
+    : []
+  const duplicates = files.flatMap((file) => {
+    const match = DUPLICATE_SCRIPTS.find((entry) => entry.pattern.test(file))
+
+    return match && !file.endsWith(".test.ts")
+      ? [`scripts/${file} → ${match.command}`]
+      : []
+  })
+  const templates = [".env.1password.tpl", ".env.1password.prod.tpl"].filter(
+    (file) => existsSync(join(project.root, file))
+  )
+
+  return [
+    check(
+      theme,
+      "pas de script local qui doublonne rc",
+      duplicates,
+      "Supprime ces scripts (et leurs lib/tests) et fais pointer les scripts du package.json vers la commande rc indiquée."
+    ),
+    check(
+      theme,
+      "pas de gabarit .env.1password*.tpl",
+      templates,
+      "rc lit directement les champs des notes 1Password : supprime les gabarits une fois chaque clé présente comme champ sur la note.",
+      "warn"
+    ),
+  ]
+}
+
+function cloudflareChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.cloudflare
+
+  if (!project.loaded) {
+    return [
+      skip(
+        theme,
+        "nommage Cloudflare (rc check:naming)",
+        "nécessite un rc.config.json valide"
+      ),
+      skip(
+        theme,
+        "environnements Wrangler complets (rc check:deploy-config)",
+        "nécessite un rc.config.json valide"
+      ),
+    ]
+  }
+
+  const naming = namingForProject(project.loaded)
+  const namingFailures = naming.flatMap((entry) =>
+    entry.error
+      ? [`${entry.file} : ${entry.error}`]
+      : (entry.result?.violations ?? []).map(formatNamingViolation)
+  )
+  const deploy = deployConfigForProject(project.loaded, false)
+  const deployFailures = deploy.flatMap((entry) =>
+    entry.error
+      ? [`${entry.file} : ${entry.error}`]
+      : (entry.result?.errors ?? [])
+  )
+  const deployWarnings = deploy.flatMap((entry) => entry.result?.warnings ?? [])
+
+  return [
+    check(
+      theme,
+      "nommage Cloudflare (rc check:naming)",
+      namingFailures,
+      "Renomme ce qui peut l'être sans risque (ressources locales, Workers sans état) selon la suggestion ; déclare le reste dans naming.legacy de rc.config.json (skill cloudflare-naming)."
+    ),
+    check(
+      theme,
+      "environnements Wrangler complets (rc check:deploy-config)",
+      deployFailures,
+      "Déclare dans chaque env.<nom> les vars et bindings du niveau local (un environnement n'hérite de rien) et remplace les ids factices par ceux des ressources créées."
+    ),
+    check(
+      theme,
+      "cohérence local / déploiements (avertissements)",
+      deployWarnings,
+      "Déclare au niveau local (vide si optionnel) ce que les déploiements utilisent, et liste les secrets optionnels dans apps.<app>.optionalSecrets de rc.config.json.",
+      "warn"
+    ),
+  ]
+}
+
+export function loadProject(input: AuditInput): Project {
+  const workspaces = listWorkspaces(input.root)
+  const fallback: Workspace[] =
+    workspaces.length > 0
+      ? workspaces
+      : [{ dir: input.root, rel: ".", pkg: readPackageJson(input.root) ?? {} }]
+
+  try {
+    const loaded = loadConfig(input)
+
+    return {
+      root: input.root,
+      workspaces: fallback,
+      loaded,
+      configPath: loaded.configPath,
+    }
+  } catch (error) {
+    const configError =
+      error instanceof ConfigError
+        ? [error.message, ...error.details]
+        : [error instanceof Error ? error.message : String(error)]
+
+    return {
+      root: input.root,
+      workspaces: fallback,
+      configError,
+      configPath: input.config ?? join(input.root, "rc.config.json"),
+    }
+  }
+}
+
+export function runAudit(input: AuditInput): AuditCheck[] {
+  const project = loadProject(input)
+
+  return [
+    ...configChecks(project),
+    ...agentChecks(project),
+    ...toolingChecks(project),
+    ...databaseChecks(project),
+    ...uiChecks(project),
+    ...scriptChecks(project),
+    ...cloudflareChecks(project),
+  ]
+}
+
+export function auditFailed(checks: AuditCheck[]): boolean {
+  return checks.some((entry) => entry.status === "fail")
+}
+
+function summary(checks: AuditCheck[]): string {
+  const count = (status: CheckStatus) =>
+    checks.filter((entry) => entry.status === status).length
+
+  return `${count("fail")} en échec, ${count("warn")} avertissement(s), ${count("pass")} conforme(s), ${count("skip")} sans objet`
+}
+
+const MARKS: Record<CheckStatus, string> = {
+  pass: "- [x]",
+  fail: "- [ ]",
+  warn: "- [ ] (avertissement)",
+  skip: "- [x] (sans objet)",
+}
+
+function grouped(checks: AuditCheck[]): [string, AuditCheck[]][] {
+  const groups = new Map<string, AuditCheck[]>()
+
+  for (const entry of checks) {
+    groups.set(entry.theme, [...(groups.get(entry.theme) ?? []), entry])
+  }
+
+  return [...groups]
+}
+
+export function formatAuditMarkdown(
+  checks: AuditCheck[],
+  meta: { project: string; root: string; date?: string }
+): string {
+  const lines = [
+    `# Audit de conformité rc-kit : ${meta.project}`,
+    "",
+    `Projet : \`${meta.root}\`${meta.date ? ` · ${meta.date}` : ""}`,
+    "",
+    `**Résultat : ${summary(checks)}.**`,
+  ]
+
+  for (const [theme, entries] of grouped(checks)) {
+    lines.push("", `## ${theme}`, "")
+
+    for (const entry of entries) {
+      lines.push(`${MARKS[entry.status]} ${entry.title}`)
+
+      if (entry.status === "pass") {
+        continue
+      }
+
+      for (const detail of entry.details ?? []) {
+        lines.push(`  - ${detail}`)
+      }
+
+      if (entry.fix) {
+        lines.push(`  - **Correctif :** ${entry.fix}`)
+      }
+    }
+  }
+
+  return `${lines.join("\n")}\n`
+}
+
+const TEXT_MARKS: Record<CheckStatus, string> = {
+  pass: "OK  ",
+  fail: "FAIL",
+  warn: "WARN",
+  skip: "--  ",
+}
+
+export function formatAuditText(
+  checks: AuditCheck[],
+  meta: { project: string }
+): string {
+  const lines = [`Audit rc-kit : ${meta.project} (${summary(checks)})`]
+
+  for (const [theme, entries] of grouped(checks)) {
+    lines.push("", theme)
+
+    for (const entry of entries) {
+      lines.push(`  ${TEXT_MARKS[entry.status]} ${entry.title}`)
+
+      if (entry.status === "pass") {
+        continue
+      }
+
+      for (const detail of entry.details ?? []) {
+        lines.push(`         ${detail}`)
+      }
+
+      if (entry.fix) {
+        lines.push(`         correctif : ${entry.fix}`)
+      }
+    }
+  }
+
+  return `${lines.join("\n")}\n`
+}

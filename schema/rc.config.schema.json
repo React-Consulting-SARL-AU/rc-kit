@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/react-consulting/rc-kit/schema/rc.config.schema.json",
+  "title": "rc.config.json",
+  "description": "Configuration d'un projet React Consulting lue par la CLI rc. Des noms uniquement, jamais une valeur secrète.",
+  "type": "object",
+  "required": ["project", "prefix", "account", "apps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "project": {
+      "description": "Slug du projet ; nom par défaut des notes 1Password.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "prefix": {
+      "description": "Préfixe Cloudflare de 3 caractères, réservé dans rules/cloudflare.md.",
+      "type": "string",
+      "pattern": "^[a-z]{3}$"
+    },
+    "account": {
+      "description": "Compte Cloudflare ; check:naming vérifie l'account_id de chaque wrangler.jsonc.",
+      "enum": ["react-consulting", "paperlessia"]
+    },
+    "apps": {
+      "description": "Workers du projet ; la clé est le rôle du Worker.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/app" }
+    },
+    "onePassword": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vault": { "type": "string", "minLength": 1 },
+        "items": {
+          "description": "Note 1Password par environnement : dev pour rc op:sync, <env> Wrangler pour rc secrets:push.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "devEnvFiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/devEnvFile" }
+    },
+    "naming": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "legacy": {
+          "description": "Noms existants hors convention, tolérés par rc check:naming.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "clients": {
+          "description": "Préfixe de chaque client d'un produit mono-tenant, par clé d'environnement Wrangler.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "pattern": "^[a-z]{3}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "app": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Dossier du Worker (contient wrangler.jsonc).",
+          "type": "string",
+          "minLength": 1
+        },
+        "dependsOn": {
+          "description": "Workers à déployer avant celui-ci.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "optionalSecrets": {
+          "description": "Champs de la note poussés sur ce Worker par rc secrets:push quand la note a une valeur, en plus de secrets.required.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "devEnvFile": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "include": {
+          "description": "Motifs glob des clés à écrire (toutes par défaut).",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "exclude": {
+          "description": "Motifs glob des clés à ne pas écrire.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "generate": {
+          "description": "Clés générées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas de valeur.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+        }
+      }
+    }
+  }
+}

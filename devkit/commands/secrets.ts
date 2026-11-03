@@ -1,0 +1,231 @@
+import { booleanFlag } from "../lib/args"
+import { appDir, type LoadedConfig, opTarget } from "../lib/config"
+import { readNote } from "../lib/one-password"
+import { runCommand } from "../lib/process"
+import {
+  listDeployedSecrets,
+  routeSecrets,
+  secretPayload,
+  unroutedFields,
+  wranglerTargetArgs,
+} from "../lib/secrets"
+import {
+  type Deployment,
+  deploymentOf,
+  readWranglerConfig,
+  requiredSecrets,
+  wranglerConfigPath,
+} from "../lib/wrangler"
+import { type Command, environmentArg, loadProjectConfig } from "./context"
+
+interface AppTarget {
+  app: string
+  dir: string
+  configPath: string
+  deployment: Deployment
+}
+
+function selectApps(
+  loaded: LoadedConfig,
+  selector: string | undefined
+): string[] {
+  if (!selector) {
+    throw new Error(
+      `Précise une app (${Object.keys(loaded.config.apps).join(", ")}) ou all.`
+    )
+  }
+
+  if (selector === "all") {
+    return Object.keys(loaded.config.apps)
+  }
+
+  appDir(loaded, selector)
+
+  return [selector]
+}
+
+function appTarget(
+  loaded: LoadedConfig,
+  app: string,
+  environment: string
+): AppTarget {
+  const dir = appDir(loaded, app)
+
+  return {
+    app,
+    dir,
+    configPath: wranglerConfigPath(dir),
+    deployment: deploymentOf(
+      readWranglerConfig(dir),
+      environment,
+      `${loaded.config.apps[app]?.path}/wrangler.jsonc`
+    ),
+  }
+}
+
+export const secretsPush: Command = {
+  usage: "rc secrets:push <app|all> [env=production] [--dry-run] [--prune]",
+  summary: "pousse les champs de la note du déploiement sur le Worker",
+  details:
+    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand la note leur donne une valeur. Une clé requise vide ou absente de la note arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Surcharges : OP_VAULT, OP_ITEM_<ENV>.",
+  run(context) {
+    const loaded = loadProjectConfig(context)
+    const [selector, envArg] = context.args.positionals
+    const environment = environmentArg(envArg)
+    const dryRun = booleanFlag(context.args, "dry-run")
+    const prune = booleanFlag(context.args, "prune")
+    const targets = selectApps(loaded, selector).map((app) =>
+      appTarget(loaded, app, environment)
+    )
+    const note = opTarget(loaded.config, environment)
+    const read = readNote(note)
+
+    if (!read.ok) {
+      throw new Error(`1Password : ${read.reason}\nRien n'a été poussé.`)
+    }
+
+    const routes = targets.map((target) =>
+      routeSecrets({
+        app: target.app,
+        deployment: target.deployment,
+        optionalSecrets: loaded.config.apps[target.app]?.optionalSecrets,
+        note: read.values,
+      })
+    )
+    const missing = routes.filter((route) => route.missing.length > 0)
+
+    if (missing.length > 0) {
+      throw new Error(
+        `${missing.map((route) => `${route.worker} : ${route.missing.join(", ")}`).join("\n")}\nrequis mais vide(s) ou absent(s) de la note « ${note.item} ». Rien n'a été poussé.`
+      )
+    }
+
+    const declaredOptional = Object.values(loaded.config.apps).flatMap(
+      (app) => app.optionalSecrets ?? []
+    )
+    const unrouted =
+      selector === "all"
+        ? unroutedFields(read.values, routes, declaredOptional)
+        : []
+
+    if (unrouted.length > 0) {
+      console.log(
+        `Champs de « ${note.item} » poussés sur aucun Worker : ${unrouted.join(", ")}\n  (à ajouter à secrets.required de env.${environment} ou à apps.<app>.optionalSecrets s'ils doivent partir).`
+      )
+    }
+
+    for (const [index, route] of routes.entries()) {
+      const target = targets[index] as AppTarget
+      const kept = new Set([
+        ...route.required,
+        ...(loaded.config.apps[route.app]?.optionalSecrets ?? []),
+      ])
+      const stale = prune
+        ? listDeployedSecrets({
+            ...target,
+            appDir: target.dir,
+            runner: runCommand,
+          }).filter((key) => !kept.has(key))
+        : []
+
+      if (route.keys.length === 0 && stale.length === 0) {
+        console.log(`${route.worker} : aucun secret à pousser.`)
+        continue
+      }
+
+      console.log(
+        `${route.worker} : ${route.required.length} requis + ${route.optional.length} optionnel(s) depuis « ${note.item} »${dryRun ? " (dry run)" : ""}\n  ${route.keys.join(", ")}${stale.length > 0 ? `\n  supprimé(s) : ${stale.join(", ")}` : ""}`
+      )
+
+      if (dryRun) {
+        continue
+      }
+
+      const result = runCommand(
+        [
+          "bun",
+          "x",
+          "wrangler",
+          "secret",
+          "bulk",
+          ...wranglerTargetArgs(target.configPath, target.deployment),
+        ],
+        {
+          cwd: target.dir,
+          input: JSON.stringify(secretPayload(route, read.values, stale)),
+          inherit: true,
+        }
+      )
+
+      if (result.exitCode !== 0) {
+        throw new Error(
+          `\`wrangler secret bulk\` a échoué pour ${route.worker}.`
+        )
+      }
+    }
+
+    return 0
+  },
+}
+
+export const secretsCheck: Command = {
+  usage: "rc secrets:check [env=production]",
+  summary: "compare secrets.required aux secrets présents sur chaque Worker",
+  details:
+    "Lit `wrangler secret list` pour chaque app qui a ce déploiement. Échoue (code 1) si un secret requis manque ou si la liste est illisible (CLI non connectée, mauvais compte).",
+  run(context) {
+    const loaded = loadProjectConfig(context)
+    const environment = environmentArg(context.args.positionals[0])
+    const failures: string[] = []
+
+    for (const app of Object.keys(loaded.config.apps)) {
+      let target: AppTarget
+
+      try {
+        target = appTarget(loaded, app, environment)
+      } catch (error) {
+        console.log(
+          `${app} : ignorée (${error instanceof Error ? error.message : String(error)})`
+        )
+        continue
+      }
+
+      const required = requiredSecrets(target.deployment.level)
+
+      if (required.length === 0) {
+        console.log(`${target.deployment.name} : aucun secret requis.`)
+        continue
+      }
+
+      try {
+        const deployed = new Set(
+          listDeployedSecrets({
+            ...target,
+            appDir: target.dir,
+            runner: runCommand,
+          })
+        )
+        const missing = required.filter((key) => !deployed.has(key))
+
+        if (missing.length === 0) {
+          console.log(
+            `${target.deployment.name} : ${required.length} secret(s) requis présent(s).`
+          )
+        } else {
+          failures.push(
+            `${target.deployment.name} : manque ${missing.join(", ")} (rc secrets:push ${app} ${environment}).`
+          )
+        }
+      } catch (error) {
+        failures.push(error instanceof Error ? error.message : String(error))
+      }
+    }
+
+    if (failures.length > 0) {
+      console.error(`\n${failures.join("\n")}`)
+      return 1
+    }
+
+    return 0
+  },
+}

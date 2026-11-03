@@ -1,0 +1,178 @@
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  type Mock,
+  spyOn,
+  test,
+} from "bun:test"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { main } from "./cli"
+import { ACCOUNTS } from "./lib/naming"
+import { cleanupTempDirs, tempDir, writeTree } from "./lib/test-utils"
+
+afterAll(cleanupTempDirs)
+
+let output: string[] = []
+let spies: Mock<(...args: unknown[]) => void>[] = []
+let stdout: Mock<typeof process.stdout.write>
+
+beforeEach(() => {
+  output = []
+  spies = (["log", "error", "warn"] as const).map((method) =>
+    spyOn(console, method).mockImplementation((...args: unknown[]) => {
+      output.push(args.join(" "))
+    })
+  )
+  stdout = spyOn(process.stdout, "write").mockImplementation((chunk) => {
+    output.push(String(chunk))
+    return true
+  })
+})
+
+afterEach(() => {
+  for (const spy of spies) {
+    spy.mockRestore()
+  }
+
+  stdout.mockRestore()
+})
+
+function project(adminName = "gfa-admin-local"): string {
+  return writeTree(tempDir(), {
+    "rc.config.json": {
+      project: "contoso-mode",
+      prefix: "gfa",
+      account: "react-consulting",
+      apps: { admin: { path: "apps/admin" } },
+    },
+    "apps/admin/wrangler.jsonc": {
+      name: adminName,
+      account_id: ACCOUNTS["react-consulting"],
+      vars: { ENVIRONMENT: "local" },
+      env: {
+        production: {
+          name: "gfa-admin-prod",
+          vars: { ENVIRONMENT: "production" },
+        },
+      },
+    },
+  })
+}
+
+describe("rc", () => {
+  test("prints the help", async () => {
+    expect(await main(["--help"])).toBe(0)
+    expect(output.join("\n")).toContain("check:naming")
+    expect(await main(["deploy", "--help"])).toBe(0)
+    expect(output.join("\n")).toContain("Usage : rc deploy <app|all>")
+  })
+
+  test("refuses an unknown command", async () => {
+    expect(await main(["publish"])).toBe(1)
+  })
+
+  test("explains a missing or invalid rc.config.json", async () => {
+    const empty = tempDir()
+
+    expect(await main(["check:naming", "--root", empty])).toBe(1)
+    expect(output.join("\n")).toContain("Aucun rc.config.json")
+
+    writeTree(empty, { "rc.config.json": { project: "x" } })
+    expect(await main(["check:naming", "--root", empty])).toBe(1)
+    expect(output.join("\n")).toContain("propriété requise « prefix » absente")
+  })
+
+  test("check:naming exits non-zero on a violation", async () => {
+    expect(await main(["check:naming", "--root", project()])).toBe(0)
+    expect(
+      await main(["check:naming", "--root", project("contoso-mode-admin")])
+    ).toBe(1)
+    expect(output.join("\n")).toContain("attendu gfa-admin-local")
+  })
+
+  test("reads --config from another place than the project", async () => {
+    const root = project()
+    const elsewhere = writeTree(tempDir(), {
+      "rc.json": {
+        project: "contoso-mode",
+        prefix: "gio",
+        account: "react-consulting",
+        apps: { admin: { path: "apps/admin" } },
+      },
+    })
+
+    expect(
+      await main([
+        "check:naming",
+        "--root",
+        root,
+        "--config",
+        join(elsewhere, "rc.json"),
+      ])
+    ).toBe(1)
+  })
+
+  test("check:deploy-config and audit", async () => {
+    const root = project()
+
+    expect(await main(["check:deploy-config", "--root", root])).toBe(0)
+    expect(await main(["audit", "--root", root, "--format", "text"])).toBe(1)
+    expect(await main(["audit", "--root", root, "--format", "pdf"])).toBe(1)
+
+    const report = join(tempDir(), "audit.md")
+
+    expect(await main(["audit", "--root", root, "--output", report])).toBe(1)
+    expect(readFileSync(report, "utf8")).toContain(
+      "# Audit de conformité rc-kit : contoso-mode"
+    )
+  })
+
+  test("new scaffolds from a template and refuses a reserved prefix", async () => {
+    const template = writeTree(tempDir(), {
+      "package.json": {
+        name: "rc-template",
+        devDependencies: { "@rc/kit": "link:../rc-kit" },
+      },
+      "apps/admin/wrangler.jsonc": '{ "name": "tpl-admin-local" }',
+    })
+    const target = join(tempDir(), "demo")
+
+    expect(
+      await main([
+        "new",
+        target,
+        "--name",
+        "demo",
+        "--prefix",
+        "gio",
+        "--template",
+        template,
+        "--no-install",
+      ])
+    ).toBe(1)
+    expect(output.join("\n")).toContain("déjà réservé")
+    expect(
+      await main([
+        "new",
+        target,
+        "--name",
+        "demo",
+        "--prefix",
+        "dmo",
+        "--template",
+        template,
+        "--no-install",
+      ])
+    ).toBe(0)
+    expect(output.join("\n")).toContain("  bun install\n  bun run format")
+    expect(
+      readFileSync(join(target, "apps/admin/wrangler.jsonc"), "utf8")
+    ).toContain("dmo-admin-local")
+    expect(existsSync(join(target, "package.json"))).toBe(true)
+  })
+})

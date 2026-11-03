@@ -1,0 +1,185 @@
+# `rc` : la CLI de rc-kit
+
+`rc` regroupe l'outillage commun des projets React Consulting : secrets 1Password, déploiement Cloudflare vérifié, contrôles de nommage et de configuration Wrangler, audit de conformité et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
+
+## Installation
+
+Dans le `package.json` racine du projet :
+
+```jsonc
+{
+  "devDependencies": {
+    // aujourd'hui : rc-kit cloné à côté du projet (lien symbolique, modifications visibles tout de suite)
+    "@rc/kit": "link:../rc-kit",
+    // une fois rc-kit poussé : "@rc/kit": "github:<owner>/rc-kit#<tag>"
+  },
+  "scripts": {
+    "dev": "rc op:sync && turbo run dev",
+    "lint": "rc check:naming && rc check:deploy-config && vp lint && vp fmt --check",
+    "deploy": "rc deploy all",
+    "secrets:push": "rc secrets:push",
+    "secrets:check": "rc secrets:check",
+  },
+}
+```
+
+Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Préférer `link:` à `file:` : avec Bun, `file:` sur un dossier copie tout rc-kit (`.git` et `template/` compris) dans `node_modules`.
+
+Options communes à toutes les commandes :
+
+| Option | Rôle |
+|---|---|
+| `--config <chemin>` | `rc.config.json` à lire (défaut : `<root>/rc.config.json`) |
+| `--root <dossier>` | racine du projet (défaut : dossier courant) |
+| `-h`, `--help` | aide générale, ou d'une commande (`rc deploy --help`) |
+
+## Commandes
+
+### `rc op:sync`
+
+Écrit les secrets de développement dans les fichiers locaux. La note `onePassword.items.dev` (défaut : `<project>`) est lue avec `op item get --format json` : un champ par clé, en `UPPER_SNAKE_CASE`, un champ vide voulant dire « non défini ». Chaque entrée de `devEnvFiles[]` reçoit les clés filtrées par `include` / `exclude` (motifs glob), fusionnées dans le fichier existant (les autres lignes et les commentaires restent). Les clés de `generate` sont créées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas encore de valeur, par exemple `BETTER_AUTH_SECRET`.
+
+Sans la CLI `op` ou sans session ouverte, `rc op:sync` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
+
+```bash
+rc op:sync
+OP_ITEM_DEV=mon-projet-perso rc op:sync
+```
+
+```jsonc
+"devEnvFiles": [
+  { "path": "apps/admin/.dev.vars", "exclude": ["PUBLIC_*"], "generate": ["BETTER_AUTH_SECRET"] },
+  { "path": "apps/web/.env", "include": ["PUBLIC_*"] }
+]
+```
+
+Les gabarits `.env.1password*.tpl` ne servent plus : la note fait foi.
+
+### `rc secrets:push <app|all> [env] [--dry-run] [--prune]`
+
+Pousse les secrets d'un déploiement (`production` par défaut) sur le Worker de l'app, par `wrangler secret bulk` sur l'entrée standard : aucune valeur sur le disque ni dans l'historique du shell.
+
+```bash
+rc secrets:push admin --dry-run
+rc secrets:push admin production
+rc secrets:push all staging
+```
+
+#### Quels champs partent sur quel Worker
+
+La note du déploiement (`onePassword.items.<env>`, défaut `<project>-prod` pour `production`, `<project>-<env>` sinon) peut servir plusieurs Workers. Chaque Worker reçoit :
+
+1. **les clés de `secrets.required`** de son niveau Wrangler (`env.<env>` du `wrangler.jsonc` de l'app, ou le niveau haut pour un `wrangler.jsonc` sans bloc `env`) ;
+2. **plus les clés de `apps.<app>.optionalSecrets`** de `rc.config.json`, seulement quand la note leur donne une valeur (secret facultatif : clé d'API d'un service optionnel, jeton activé plus tard).
+
+Rien d'autre : un champ de la note qu'aucune de ces listes ne nomme n'est jamais envoyé (`rc secrets:push all` les liste pour repérer un oubli). Une clé requise vide ou absente de la note arrête tout **avant le moindre envoi**, pour tous les Workers demandés.
+
+`--prune` supprime en plus les secrets présents sur le Worker qu'aucune des deux listes ne nomme (la note redevient la seule source). Désactivé par défaut : un secret posé à la main pendant un incident ne doit pas disparaître au prochain push.
+
+```jsonc
+"apps": {
+  "admin": { "path": "apps/admin", "optionalSecrets": ["WHATSAPP_ACCESS_TOKEN", "SITE_BUILD_API_TOKEN"] }
+}
+```
+
+Surcharges par poste : `OP_VAULT`, `OP_ITEM_<ENV>` (`OP_ITEM_PRODUCTION`, `OP_ITEM_STAGING`…).
+
+### `rc secrets:check [env]`
+
+Compare `secrets.required` de chaque app aux secrets présents sur son Worker (`wrangler secret list`). Échoue si un secret manque, et aussi si la liste est illisible (CLI non connectée, mauvais compte) : un contrôle qui ne peut pas conclure ne passe pas.
+
+```bash
+rc secrets:check
+rc secrets:check staging
+```
+
+### `rc deploy <app|all> [env] [--dry-run]`
+
+Déploie un Worker sans jamais envoyer un build fait pour une autre cible :
+
+1. lit `env.<env>.name` dans le `wrangler.jsonc` de l'app (ou le niveau haut si le fichier n'a pas de bloc `env`) ;
+2. refuse les ids factices (zéros) hors `--dry-run` ;
+3. lance `bun run build` dans l'app avec `CLOUDFLARE_ENV=<env>` (si le Worker vit dans un `env`) ;
+4. **build Vite** (TanStack Start, Astro avec `@astrojs/cloudflare`) : vérifie que `dist/server/wrangler.json` vient d'être réécrit, que son `name` est le Worker attendu et son `targetEnvironment` le bon, et que `.wrangler/deploy/config.json` pointe bien vers ce fichier, puis `wrangler deploy` (sans `--env`, la configuration construite fixe déjà la cible) ;
+5. **Worker sans build Vite** (Worker simple, Astro statique servi par un Worker maison) : `wrangler deploy --config wrangler.jsonc --env <env>`.
+
+`all` déploie toutes les apps dans l'ordre de `apps.*.dependsOn` (les cibles des bindings de service d'abord). `--dry-run` construit et vérifie, puis lance `wrangler deploy --dry-run`.
+
+```bash
+rc deploy admin --dry-run
+rc deploy all
+rc deploy web staging
+```
+
+### `rc check:naming`
+
+Applique [`rules/cloudflare.md`](../rules/cloudflare.md) à chaque `wrangler.jsonc` déclaré dans `apps`, à tous les niveaux : le niveau haut est le local (`-local`), `env.production` → `-prod`, `env.staging` → `-staging`, `env.dev` → `-dev`, toute autre clé est un déploiement client avec son propre préfixe (déclaré dans `naming.clients`, sinon déduit du nom du Worker). Un fichier sans bloc `env` est lu comme un seul niveau déployé (suffixe du nom du Worker, `-prod` par défaut).
+
+Contrôles : nom du Worker (`<pfx>-<rôle>-<env>`, le rôle étant la clé de l'app), D1 `database_name` (et `database_id` local), R2 `bucket_name`, `id` KV local non hexadécimal, queues (producteurs, consommateurs, dead letter queues), workflows, index Vectorize, AI Gateway et buckets cités dans les `vars` (`*_GATEWAY_ID`, `*_BUCKET_NAME`), cibles des bindings de service et `script_name`, bindings en `UPPER_SNAKE_CASE`, suffixes `_RATE_LIMITER` / `_WORKFLOW` / `_QUEUE`, classes en PascalCase, `account_id` du compte déclaré. Chaque écart vient avec le nom attendu. Les noms de `naming.legacy` sont tolérés. Code de sortie 1 sur un écart.
+
+```bash
+rc check:naming
+```
+
+Les règles sont aussi exposées en fonctions pures : `import { checkWranglerNaming } from "@rc/kit/naming"`.
+
+### `rc check:deploy-config [--strict]`
+
+Un environnement Wrangler n'hérite ni des `vars` ni des bindings. Erreur quand un `env.<nom>` ne redéclare pas une var non vide, une clé de `secrets.required` ou un binding du niveau local, ou n'a pas de `name`. Avertissement pour une clé vide en local (slot optionnel) qui n'est ni une var, ni un secret requis, ni dans `optionalSecrets`, pour ce qu'un déploiement déclare sans le local, et pour un fichier sans bloc `env`. `--strict` transforme les ids factices des déploiements en erreurs.
+
+```bash
+rc check:deploy-config --strict
+```
+
+### `rc audit [--format md|text] [--output <fichier>]`
+
+Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `op.config.json` migré, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+
+```bash
+rc audit
+rc audit --format text
+rc audit --output docs/conformity/audit.md
+```
+
+### `rc new <dossier> --name <slug> --prefix <pfx> [--no-install]`
+
+Crée un projet depuis `rc-kit/template` :
+
+```bash
+bun ~/Projets/rc-kit/devkit/cli.ts new ../contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
+bun ~/Projets/rc-kit/devkit/cli.ts new ../client-x --name client-x --prefix cx1 --account paperlessia --kit-spec github:<owner>/rc-kit#v0.1.0
+```
+
+Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:<chemin relatif vers rc-kit>` (ou `--kit-spec`). Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.
+
+## Preset Vite+
+
+`@rc/kit/vite-plus` fournit la configuration Oxfmt / Oxlint commune (pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes, ignore des sorties de build, des fichiers générés et des migrations).
+
+```ts
+// vite.config.ts à la racine du projet
+import { defineConfig } from "vite-plus"
+import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"
+
+export default defineConfig({
+  staged,
+  fmt: rcFmt({ ignorePatterns: ["apps/mobile/ios"] }),
+  lint: rcLint({
+    ignorePatterns: ["apps/mobile/ios"],
+    rules: { "typescript/no-explicit-any": "error" },
+    overrides: [{ files: ["packages/api/**"], rules: { "react-hooks/rules-of-hooks": "off" } }],
+  }),
+})
+```
+
+`rcFmt(options)` et `rcLint(options)` ajoutent `ignorePatterns`, `rules` et `overrides` à ceux du preset ; les autres options remplacent celles du preset. `staged` (aussi export par défaut) lance `vp check --fix` sur les fichiers indexés.
+
+## Développement de rc-kit
+
+```bash
+bun install
+bun run lint
+bun run check:types
+bun test devkit
+bun devkit/cli.ts --help
+```
