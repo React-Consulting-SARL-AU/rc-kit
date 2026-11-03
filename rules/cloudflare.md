@@ -68,13 +68,13 @@ Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (
 |---|---|
 | Dossier racine | `/` (racine du dépôt, jamais `apps/<app>`) |
 | Branche de production | `main` |
-| Commande de build | `bun install --frozen-lockfile --filter <paquet de l'app> && bun --cwd=apps/<app> run build:cloudflare` |
+| Commande de build | `bun install --frozen-lockfile --filter <paquet de l'app> && bun --cwd=apps/<app> run build:cloudflare` ; pour l'app qui porte la base (admin), migration entre les deux : `… && ALLOW_MIGRATE_ON="$CLOUDFLARE_ENV" bun --cwd=packages/db run db:migrate "$CLOUDFLARE_ENV" && …` |
 | Commande de déploiement | `cd apps/<app> && bun x wrangler deploy` |
 | Chemins surveillés | `apps/<app>/*`, `packages/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` |
 | Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
-| Jeton | le jeton « Workers Builds » du compte |
+| Jeton | le jeton « Workers Builds » du compte, avec le droit D1 : Edit en plus des droits par défaut |
 
 - `SKIP_DEPENDENCY_INSTALL` et `--filter` : la machine de build ne clone que le dépôt, sans `../rc-kit` ; une installation complète échoue sur `link:../rc-kit`, l'installation filtrée n'installe que l'app et ses paquets internes.
 - `build:cloudflare` (script de chaque app déployée) génère ce que le build attend (client Prisma) puis construit. Pas de `BUN_VERSION` : la version vient de `packageManager`.
-- Migrations D1 : hors build, le jeton Workers Builds n'a pas le droit D1. `ALLOW_MIGRATE_ON=<env> bun run db:migrate <env>` avant de pousser un changement de schéma.
+- Migrations D1 : **uniquement par le build de l'app qui porte la base**, avant son build, comme l'API de React Box. Le seed rejoué ensuite n'écrit que sur une base vide. Une migration reste compatible avec la version précédente du Worker (ajouter, puis retirer dans une migration suivante) ; en cas de dégât, `wrangler d1 time-travel restore`. Aucun autre Worker ne migre.
 - La CI GitHub ne build ni ne déploie : Workers Builds construit et déploie chaque Worker à chaque push (voir `git.md`).
