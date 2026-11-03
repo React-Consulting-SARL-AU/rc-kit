@@ -58,4 +58,23 @@ Un nom existant hors convention ne se renomme que si c'est sans risque (ressourc
 - Deux niveaux par `wrangler.jsonc` : le niveau haut est le local, `env.production` (et éventuellement `env.staging`, `env.<client>`) les déploiements. **Un environnement n'hérite ni des bindings ni des `vars`** : tout ajout se fait à chaque niveau. `rc check:deploy-config` le vérifie.
 - Une clé optionnelle en local se déclare vide dans les `vars` du niveau local, sinon Wrangler ne la lit pas dans `.dev.vars`.
 - `secrets.required` liste les secrets attendus en production.
-- Déploiement par `rc deploy <app> [env]` : build avec `CLOUDFLARE_ENV=<env>`, vérification du nom du Worker construit, puis `wrangler deploy`. Jamais `wrangler deploy` à la main sur un build dont on n'a pas vérifié la cible.
+- Déploiement manuel (secours, client mono-tenant pas encore connecté) par `rc deploy <app> [env]` : build avec `CLOUDFLARE_ENV=<env>`, vérification du nom du Worker construit, puis `wrangler deploy`. Jamais `wrangler deploy` à la main sur un build dont on n'a pas vérifié la cible.
+
+### Déploiement continu (Workers Builds)
+
+Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (*Worker → Settings → Builds*) et déploie la branche `main`. Réglages identiques partout :
+
+| Réglage | Valeur |
+|---|---|
+| Dossier racine | `/` (racine du dépôt, jamais `apps/<app>`) |
+| Branche de production | `main` |
+| Commande de build | `bun install --frozen-lockfile --filter <paquet de l'app> && bun --cwd=apps/<app> run build:cloudflare` |
+| Commande de déploiement | `cd apps/<app> && bun x wrangler deploy` |
+| Chemins surveillés | `apps/<app>/*`, `packages/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` |
+| Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
+| Jeton | le jeton « Workers Builds » du compte |
+
+- `SKIP_DEPENDENCY_INSTALL` et `--filter` : la machine de build ne clone que le dépôt, sans `../rc-kit` ; une installation complète échoue sur `link:../rc-kit`, l'installation filtrée n'installe que l'app et ses paquets internes.
+- `build:cloudflare` (script de chaque app déployée) génère ce que le build attend (client Prisma) puis construit. Pas de `BUN_VERSION` : la version vient de `packageManager`.
+- Migrations D1 : hors build, le jeton Workers Builds n'a pas le droit D1. `ALLOW_MIGRATE_ON=<env> bun run db:migrate <env>` avant de pousser un changement de schéma.
+- La CI GitHub ne build ni ne déploie : Workers Builds construit et déploie chaque Worker à chaque push (voir `git.md`).

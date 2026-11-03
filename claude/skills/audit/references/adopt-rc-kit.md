@@ -5,7 +5,7 @@ Premier chantier de toute mise en conformité : il ne change pas le comportement
 ## 1. Dépendance et configuration
 
 1. `package.json` racine : `"packageManager": "bun@1.4.4"` au minimum (Bun 1.4.2 lit `link:../rc-kit` comme un lien global et pointe dans `~/.bun/install/global`), `"@rc/kit": "link:../rc-kit"` en devDependency (jamais `file:`), puis `bun install` ; vérifier que `node_modules/@rc/kit` pointe sur `../../../rc-kit` et que `node_modules/.bin/rc` existe.
-2. CI : la dépendance locale n'existe pas sur le runner. Cloner rc-kit dans le workspace puis le déplacer à côté du projet (`actions/checkout` avec `repository`, `token` et `path: .rc-kit`, puis `mv .rc-kit ../rc-kit`), et `bun install --cwd ../rc-kit --frozen-lockfile` avant l'installation du projet.
+2. CI : copier `template/.github/workflows/ci.yml` tel quel (il clone rc-kit à côté du projet avec le secret `RC_KIT_TOKEN`, jeton en lecture seule sur `React-Consulting-SARL-AU/rc-kit`, à ajouter au dépôt). Déploiement : connecter chaque Worker à Workers Builds avec les réglages communs de `rules/cloudflare.md` (racine `/`, `SKIP_DEPENDENCY_INSTALL=1`, installation filtrée, script `build:cloudflare` dans chaque app).
 3. Créer `rc.config.json` (`~/Projets/rc-kit/docs/rc-config.md`) : `project`, `prefix`, `account`, `apps` (avec `dependsOn` pour le site qui dépend de l'admin), `onePassword` repris de `op.config.json` (`items.dev`, `items.production`, et une entrée par `environments.<env>`), `devEnvFiles` repris du script `op-sync` local (fichiers écrits, filtre `PUBLIC_*`, clés générées comme `BETTER_AUTH_SECRET`), `optionalSecrets` pour les secrets facultatifs de production.
 4. Supprimer `op.config.json` et les gabarits `.env.1password*.tpl`.
 
