@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "eyebrow",
+  "title": "Eyebrow",
+  "description": "Petite ligne en capitales au-dessus d'un titre ou d'une valeur.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/eyebrow.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type EyebrowTone = \"muted\" | \"strong\" | \"accent\" | \"chalk\"\n\nconst TONES: Record<EyebrowTone, string> = {\n  muted: \"text-ink-3\",\n  strong: \"text-ink-2\",\n  accent: \"text-accent\",\n  chalk: \"text-chalk-2\",\n}\n\nexport function Eyebrow({\n  children,\n  tone = \"muted\",\n  className,\n}: {\n  children: ReactNode\n  className?: string\n  tone?: EyebrowTone\n}) {\n  return (\n    <span\n      className={cn(\n        \"text-xs font-semibold uppercase tracking-wider\",\n        TONES[tone],\n        className\n      )}\n    >\n      {children}\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

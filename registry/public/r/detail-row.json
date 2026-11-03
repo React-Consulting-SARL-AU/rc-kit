@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "detail-row",
+  "title": "Detail Row",
+  "description": "Ligne libellé / valeur alignée pour les faits d'une carte.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/detail-row.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport function DetailRow({\n  label,\n  children,\n  className,\n}: {\n  children: ReactNode\n  className?: string\n  label: string\n}) {\n  return (\n    <div\n      className={cn(\n        \"flex items-baseline justify-between gap-4 py-1.5 text-sm\",\n        className\n      )}\n    >\n      <span className=\"text-ink-3\">{label}</span>\n      <span className=\"text-right font-medium text-ink\">{children}</span>\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

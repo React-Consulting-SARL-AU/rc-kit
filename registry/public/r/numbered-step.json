@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "numbered-step",
+  "title": "Numbered Step",
+  "description": "Étape numérotée d'un long formulaire ou parcours, coche une fois faite.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/numbered-step.tsx",
+      "content": "import { Check } from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n/** One step of a long form or a journey: a number (a check once done), a title, a hint, the step's fields. */\nexport function NumberedStep({\n  number,\n  title,\n  hint,\n  done = false,\n  className,\n  children,\n}: {\n  children?: ReactNode\n  className?: string\n  done?: boolean\n  hint?: ReactNode\n  number: number\n  title: string\n}) {\n  return (\n    <section\n      className={cn(\"grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3\", className)}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"grid size-8 place-items-center rounded-full text-sm font-semibold leading-none\",\n          done ? \"bg-success text-chalk\" : \"bg-ink text-chalk\"\n        )}\n      >\n        {done ? <Check className=\"size-4\" /> : <span>{number}</span>}\n      </span>\n      <div className=\"flex min-w-0 flex-col gap-0.5 self-center\">\n        <h3 className=\"font-display text-base font-semibold leading-tight text-ink\">\n          {title}\n        </h3>\n        {hint ? <p className=\"text-sm text-ink-3\">{hint}</p> : null}\n      </div>\n      {children ? (\n        <div className=\"col-span-2 mt-4 flex min-w-0 flex-col gap-4 sm:col-span-1 sm:col-start-2\">\n          {children}\n        </div>\n      ) : null}\n    </section>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

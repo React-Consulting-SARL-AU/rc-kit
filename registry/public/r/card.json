@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "title": "Card",
+  "description": "Surface bordée avec en-tête optionnel (surtitre, titre, description, actions) et corps paddé ou `flush`.",
+  "registryDependencies": [
+    "@rc/eyebrow",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/card.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { Eyebrow } from \"@/components/ui/eyebrow\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface CardProps {\n  actions?: ReactNode\n  children: ReactNode\n  className?: string\n  description?: string\n  eyebrow?: string\n  /** No padding around the body: for a `List`, a table or a picture. */\n  flush?: boolean\n  title?: string\n}\n\nexport function Card({\n  title,\n  eyebrow,\n  description,\n  actions,\n  flush = false,\n  children,\n  className,\n}: CardProps) {\n  return (\n    <section\n      className={cn(\"rounded-lg border border-line bg-surface\", className)}\n    >\n      {title ? (\n        <header className=\"flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-4 sm:px-6\">\n          <div className=\"flex min-w-0 flex-col gap-1\">\n            {eyebrow ? <Eyebrow tone=\"accent\">{eyebrow}</Eyebrow> : null}\n            <h2 className=\"font-display text-lg font-semibold leading-tight text-ink\">\n              {title}\n            </h2>\n            {description ? (\n              <p className=\"text-sm leading-snug text-ink-2\">{description}</p>\n            ) : null}\n          </div>\n          {actions ? (\n            <div className=\"flex shrink-0 items-center gap-2\">{actions}</div>\n          ) : null}\n        </header>\n      ) : null}\n      <div className={flush ? undefined : \"px-5 py-5 sm:px-6\"}>{children}</div>\n    </section>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

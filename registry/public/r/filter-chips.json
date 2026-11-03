@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-chips",
+  "title": "Filter Chips",
+  "description": "Filtre à valeur unique en rangée de puces (compteur, pastille de couleur), défilante sur mobile.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/filter-chips.tsx",
+      "content": "import { type CSSProperties, useId } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface FilterChip<Value extends string> {\n  count?: number\n  label: string\n  /** A colour dot before the label: any CSS colour, such as `var(--color-success)`. */\n  swatch?: string\n  value: Value\n}\n\n/** One filter value among a few, as a row of chips that scrolls on a phone. */\nexport function FilterChips<Value extends string>({\n  label,\n  options,\n  value,\n  onChange,\n  hideLabel = false,\n}: {\n  hideLabel?: boolean\n  label: string\n  onChange: (value: Value) => void\n  options: readonly FilterChip<Value>[]\n  value: Value\n}) {\n  const name = useId()\n\n  return (\n    <fieldset className=\"min-w-0\">\n      <legend\n        className={\n          hideLabel ? \"sr-only\" : \"mb-2 text-xs font-medium text-ink-3\"\n        }\n      >\n        {label}\n      </legend>\n      <div className=\"-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0\">\n        {options.map((option) => {\n          const selected = option.value === value\n\n          return (\n            <label\n              className={cn(\n                \"flex min-h-9 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent pointer-coarse:min-h-11\",\n                selected\n                  ? \"border-ink bg-ink text-chalk\"\n                  : \"border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink\"\n              )}\n              key={option.value}\n            >\n              <input\n                checked={selected}\n                className=\"sr-only\"\n                name={name}\n                onChange={() => onChange(option.value)}\n                type=\"radio\"\n                value={option.value}\n              />\n              {option.swatch ? (\n                <span\n                  aria-hidden=\"true\"\n                  className=\"size-2.5 shrink-0 rounded-full bg-(--swatch)\"\n                  style={{ \"--swatch\": option.swatch } as CSSProperties}\n                />\n              ) : null}\n              {option.label}\n              {option.count ? (\n                <span\n                  className={cn(\n                    \"min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums leading-5\",\n                    selected ? \"bg-chalk text-ink\" : \"bg-accent text-accent-ink\"\n                  )}\n                >\n                  {option.count}\n                </span>\n              ) : null}\n            </label>\n          )\n        })}\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "title": "Tabs",
+  "description": "Onglets Base UI Tabs pour des panneaux d'une même page, indicateur animé et compteurs ; panneaux cachés gardés montés au besoin (formulaires multilingues).",
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/tabs.tsx",
+      "content": "import { Tabs as BaseTabs } from \"@base-ui/react/tabs\"\nimport type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface TabItem<Value extends string> {\n  count?: number\n  label: string\n  panel: ReactNode\n  value: Value\n}\n\n/** Panels of one page switched in place; for sub-pages with their own URL, use `SectionTabs`. */\nexport function Tabs<Value extends string>({\n  items,\n  value,\n  onValueChange,\n  defaultValue,\n  label,\n  keepMounted = false,\n  className,\n}: {\n  className?: string\n  defaultValue?: Value\n  items: readonly TabItem<Value>[]\n  /** Keeps hidden panels in the DOM, so their fields stay registered and submitted (one tab per language). */\n  keepMounted?: boolean\n  label: string\n  onValueChange?: (value: Value) => void\n  value?: Value\n}) {\n  return (\n    <BaseTabs.Root\n      className={cn(\"flex min-w-0 flex-col gap-4\", className)}\n      defaultValue={defaultValue ?? items[0]?.value}\n      onValueChange={(next) => onValueChange?.(next as Value)}\n      value={value}\n    >\n      <BaseTabs.List\n        aria-label={label}\n        className=\"relative flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]\"\n      >\n        {items.map((item) => (\n          <BaseTabs.Tab\n            className=\"flex min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-medium text-ink-3 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[active]:text-ink pointer-coarse:min-h-11\"\n            key={item.value}\n            value={item.value}\n          >\n            {item.label}\n            {item.count ? (\n              <span className=\"min-w-5 rounded-full bg-accent-soft px-1.5 text-center text-xs tabular-nums leading-5 text-accent-deep\">\n                {item.count}\n              </span>\n            ) : null}\n          </BaseTabs.Tab>\n        ))}\n        <BaseTabs.Indicator className=\"absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) bg-accent transition-[left,width] duration-200 ease-out-expo\" />\n      </BaseTabs.List>\n      {items.map((item) => (\n        <BaseTabs.Panel\n          className=\"min-w-0 outline-none\"\n          keepMounted={keepMounted}\n          key={item.value}\n          value={item.value}\n        >\n          {item.panel}\n        </BaseTabs.Panel>\n      ))}\n    </BaseTabs.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pending",
+  "title": "Pending",
+  "description": "Région de chargement annoncée une seule fois, squelettes masqués aux lecteurs d'écran.",
+  "registryDependencies": [
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/pending.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\n/** Announces a loading region once; the skeletons inside stay hidden from assistive tech. */\nexport function Pending({\n  children,\n  label,\n  className,\n}: {\n  children: ReactNode\n  className?: string\n  label?: string\n}) {\n  const labels = useUiLabels()\n\n  return (\n    <div aria-busy=\"true\" className={className} role=\"status\">\n      <span className=\"sr-only\">{label ?? labels.loading}</span>\n      {children}\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

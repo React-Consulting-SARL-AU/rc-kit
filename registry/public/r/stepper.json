@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stepper",
+  "title": "Stepper",
+  "description": "Compteur avec grands boutons − / + (personnes, nuits, quantités).",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/label",
+    "@rc/tooltip",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/stepper.tsx",
+      "content": "import { Minus, Plus } from \"lucide-react\"\nimport { useId } from \"react\"\nimport { LABEL_CLASS_NAME } from \"@/components/ui/label\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface StepperProps {\n  className?: string\n  disabled?: boolean\n  label: string\n  max: number\n  min: number\n  onChange: (value: number) => void\n  value: number\n}\n\nexport function Stepper({\n  label,\n  value,\n  min,\n  max,\n  onChange,\n  disabled = false,\n  className,\n}: StepperProps) {\n  const labels = useUiLabels()\n  const labelId = useId()\n  const button =\n    \"grid size-10 place-items-center rounded-sm text-ink transition-colors duration-150 hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-ink-4\"\n\n  return (\n    <fieldset className={cn(\"flex min-w-0 flex-col\", className)}>\n      <legend className={cn(LABEL_CLASS_NAME, \"mb-2\")} id={labelId}>\n        {label}\n      </legend>\n      <div className=\"flex h-10 items-center justify-between rounded-md border border-line bg-surface transition-colors duration-200 hover:border-line-strong\">\n        <Tooltip label={labels.decrease(label)}>\n          <button\n            className={button}\n            disabled={disabled || value <= min}\n            onClick={() => onChange(Math.max(min, value - 1))}\n            type=\"button\"\n          >\n            <Minus aria-hidden=\"true\" className=\"size-4\" />\n          </button>\n        </Tooltip>\n        <output\n          aria-labelledby={labelId}\n          aria-live=\"polite\"\n          className=\"min-w-8 text-center text-lg font-semibold tabular-nums leading-none text-ink\"\n        >\n          {value}\n        </output>\n        <Tooltip label={labels.increase(label)}>\n          <button\n            className={button}\n            disabled={disabled || value >= max}\n            onClick={() => onChange(Math.min(max, value + 1))}\n            type=\"button\"\n          >\n            <Plus aria-hidden=\"true\" className=\"size-4\" />\n          </button>\n        </Tooltip>\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

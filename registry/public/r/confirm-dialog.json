@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-dialog",
+  "title": "Confirm Dialog",
+  "description": "Boîte de confirmation Base UI AlertDialog (danger ou neutre) qui attend un `onConfirm` asynchrone avant de se fermer.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/confirm-dialog.tsx",
+      "content": "import { AlertDialog } from \"@base-ui/react/alert-dialog\"\nimport { TriangleAlert } from \"lucide-react\"\nimport { type ReactElement, type ReactNode, useState } from \"react\"\nimport { Button } from \"@/components/ui/button\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface ConfirmDialogProps {\n  cancelLabel?: string\n  /** Extra content between the description and the buttons: a reason field, a summary. */\n  children?: ReactNode\n  confirmLabel?: string\n  description: ReactNode\n  /** Awaited before closing; a rejected promise keeps the dialog open (report the error yourself). */\n  onConfirm: () => unknown\n  onOpenChange?: (open: boolean) => void\n  open?: boolean\n  title: string\n  /** Opens the dialog; leave it out and drive `open` yourself. */\n  trigger?: ReactElement<Record<string, unknown>>\n  /** `danger` for what cannot be undone. */\n  tone?: \"danger\" | \"neutral\"\n}\n\n/** Asks before an action that deserves a sentence of warning; for a quick delete in a row, prefer `ConfirmButton`. */\nexport function ConfirmDialog({\n  trigger,\n  title,\n  description,\n  confirmLabel,\n  cancelLabel,\n  tone = \"danger\",\n  open,\n  onOpenChange,\n  onConfirm,\n  children,\n}: ConfirmDialogProps) {\n  const labels = useUiLabels()\n  const [innerOpen, setInnerOpen] = useState(false)\n  const [busy, setBusy] = useState(false)\n  const isOpen = open ?? innerOpen\n\n  const setOpen = (next: boolean) => {\n    if (busy) {\n      return\n    }\n\n    setInnerOpen(next)\n    onOpenChange?.(next)\n  }\n\n  const confirm = async () => {\n    setBusy(true)\n\n    try {\n      await onConfirm()\n      setInnerOpen(false)\n      onOpenChange?.(false)\n    } catch {\n      // The caller reported the failure; the dialog stays open for another try.\n    } finally {\n      setBusy(false)\n    }\n  }\n\n  return (\n    <AlertDialog.Root onOpenChange={setOpen} open={isOpen}>\n      {trigger ? <AlertDialog.Trigger render={trigger} /> : null}\n      <AlertDialog.Portal>\n        <AlertDialog.Backdrop className=\"fixed inset-0 z-40 bg-night/50 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0\" />\n        <AlertDialog.Popup className=\"fixed top-1/2 left-1/2 z-50 flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg bg-surface p-5 shadow-2xl outline-none transition-[opacity,transform] duration-200 ease-out-expo data-[ending-style]:scale-96 data-[ending-style]:opacity-0 data-[starting-style]:scale-96 data-[starting-style]:opacity-0\">\n          <div className=\"flex gap-4\">\n            {tone === \"danger\" ? (\n              <span className=\"grid size-10 shrink-0 place-items-center rounded-full bg-danger-soft text-danger\">\n                <TriangleAlert aria-hidden=\"true\" className=\"size-5\" />\n              </span>\n            ) : null}\n            <div className=\"flex min-w-0 flex-col gap-1.5\">\n              <AlertDialog.Title className=\"font-display text-lg font-semibold leading-tight text-ink\">\n                {title}\n              </AlertDialog.Title>\n              <AlertDialog.Description className=\"text-sm leading-snug text-ink-2\">\n                {description}\n              </AlertDialog.Description>\n            </div>\n          </div>\n          {children}\n          <div\n            className={cn(\n              \"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end\",\n              tone === \"danger\" && \"sm:pl-14\"\n            )}\n          >\n            <AlertDialog.Close\n              disabled={busy}\n              render={<Button variant=\"ghost\" />}\n            >\n              {cancelLabel ?? labels.cancel}\n            </AlertDialog.Close>\n            <Button\n              loading={busy}\n              onClick={confirm}\n              variant={tone === \"danger\" ? \"destructive\" : \"primary\"}\n            >\n              {confirmLabel ?? labels.confirm}\n            </Button>\n          </div>\n        </AlertDialog.Popup>\n      </AlertDialog.Portal>\n    </AlertDialog.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

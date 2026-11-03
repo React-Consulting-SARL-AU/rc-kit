@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "title": "Empty State",
+  "description": "État vide d'une liste : icône, titre, texte et actions, dans une carte ou encadré seul.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/empty-state.tsx",
+      "content": "import type { LucideIcon } from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface EmptyStateProps {\n  body?: string\n  /** Actions under the text: create the first item, clear the filters. */\n  children?: ReactNode\n  className?: string\n  /** Stands alone on the page in its own bordered surface instead of inside a card. */\n  framed?: boolean\n  icon: LucideIcon\n  title: string\n}\n\nexport function EmptyState({\n  icon: Icon,\n  title,\n  body,\n  framed = false,\n  className,\n  children,\n}: EmptyStateProps) {\n  return (\n    <div\n      className={cn(\n        \"flex flex-col items-center gap-3 px-6 py-10 text-center\",\n        framed && \"rounded-lg border border-line bg-surface\",\n        className\n      )}\n    >\n      <span className=\"grid size-12 place-items-center rounded-md border border-dashed border-line-strong text-ink-4\">\n        <Icon aria-hidden=\"true\" className=\"size-5\" />\n      </span>\n      <p className=\"font-display text-base font-semibold text-ink\">{title}</p>\n      {body ? <p className=\"max-w-xs text-sm text-ink-3\">{body}</p> : null}\n      {children}\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

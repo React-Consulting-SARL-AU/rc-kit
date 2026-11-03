@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-copy-to-clipboard",
+  "title": "useCopyToClipboard",
+  "description": "Hook : copie dans le presse-papiers, `copied` vrai deux secondes, toast d'erreur si refusé.",
+  "dependencies": [
+    "sonner@^2.0.8"
+  ],
+  "registryDependencies": [
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/hooks/use-copy-to-clipboard.ts",
+      "content": "import { useEffect, useState } from \"react\"\nimport { toast } from \"sonner\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nconst COPIED_FOR_MS = 2000\n\n/** `copied` turns true for two seconds after a copy; a refused clipboard shows an error toast. */\nexport function useCopyToClipboard() {\n  const labels = useUiLabels()\n  const [copied, setCopied] = useState(false)\n\n  useEffect(() => {\n    if (!copied) {\n      return\n    }\n\n    const timer = setTimeout(() => setCopied(false), COPIED_FOR_MS)\n\n    return () => clearTimeout(timer)\n  }, [copied])\n\n  const copy = async (text: string): Promise<boolean> => {\n    try {\n      await navigator.clipboard.writeText(text)\n      setCopied(true)\n\n      return true\n    } catch {\n      toast.error(labels.copyFailed)\n\n      return false\n    }\n  }\n\n  return { copied, copy }\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-online",
+  "title": "useOnline",
+  "description": "Hook : connexion du navigateur (online/offline) via useSyncExternalStore.",
+  "files": [
+    {
+      "path": "src/hooks/use-online.ts",
+      "content": "import { useSyncExternalStore } from \"react\"\n\nfunction subscribe(onChange: () => void): () => void {\n  window.addEventListener(\"online\", onChange)\n  window.addEventListener(\"offline\", onChange)\n\n  return () => {\n    window.removeEventListener(\"online\", onChange)\n    window.removeEventListener(\"offline\", onChange)\n  }\n}\n\nfunction readOnline(): boolean {\n  return navigator.onLine\n}\n\nfunction readServerOnline(): boolean {\n  return true\n}\n\nexport function useOnline(): boolean {\n  return useSyncExternalStore(subscribe, readOnline, readServerOnline)\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

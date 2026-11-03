@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fab",
+  "title": "Fab",
+  "description": "Bouton d'action principal flottant sous le pouce sur mobile, masqué à partir de `lg`.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/fab.tsx",
+      "content": "import type { LucideIcon } from \"lucide-react\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface FabProps {\n  className?: string\n  icon: LucideIcon\n  label: string\n  onClick: () => void\n}\n\n/** The page's main action under the thumb on a phone; hidden from `lg` up, where the header shows it. */\nexport function Fab({ icon: Icon, label, onClick, className }: FabProps) {\n  return (\n    <button\n      className={cn(\n        \"fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-20 flex min-h-14 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink shadow-lg transition-transform duration-200 ease-out-expo hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:translate-y-px lg:hidden\",\n        className\n      )}\n      onClick={onClick}\n      type=\"button\"\n    >\n      <Icon aria-hidden=\"true\" className=\"size-5\" />\n      {label}\n    </button>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

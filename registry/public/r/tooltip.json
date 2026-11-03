@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "Infobulle Base UI Tooltip qui nomme aussi son déclencheur ; `TooltipProvider` à monter à la racine.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "files": [
+    {
+      "path": "src/ui/tooltip.tsx",
+      "content": "import { Tooltip as BaseTooltip } from \"@base-ui/react/tooltip\"\nimport type { ReactElement, ReactNode } from \"react\"\n\nexport type TooltipSide = \"top\" | \"bottom\" | \"left\" | \"right\"\n\nexport interface TooltipProps {\n  children: ReactElement<Record<string, unknown>>\n  disabled?: boolean\n  label: string\n  /** False when the trigger already speaks for itself and the bubble only adds detail. */\n  nameTrigger?: boolean\n  side?: TooltipSide\n}\n\nexport function TooltipProvider({ children }: { children: ReactNode }) {\n  return (\n    <BaseTooltip.Provider closeDelay={0} delay={350}>\n      {children}\n    </BaseTooltip.Provider>\n  )\n}\n\n/** Screen readers ignore the bubble, so the label also becomes the trigger's aria-label. */\nexport function Tooltip({\n  label,\n  side = \"top\",\n  disabled = false,\n  nameTrigger = true,\n  children,\n}: TooltipProps) {\n  return (\n    <BaseTooltip.Root disabled={disabled}>\n      <BaseTooltip.Trigger\n        aria-label={nameTrigger ? label : undefined}\n        render={children}\n      />\n      <BaseTooltip.Portal>\n        <BaseTooltip.Positioner\n          className=\"z-70\"\n          collisionPadding={8}\n          side={side}\n          sideOffset={6}\n        >\n          <BaseTooltip.Popup className=\"max-w-64 rounded-sm bg-ink px-2 py-1 text-xs font-medium leading-snug text-chalk shadow-md transition-[opacity,transform] duration-150 ease-out-expo data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[starting-style]:data-[side=bottom]:-translate-y-0.5 data-[starting-style]:data-[side=top]:translate-y-0.5 motion-reduce:transition-none\">\n            {label}\n          </BaseTooltip.Popup>\n        </BaseTooltip.Positioner>\n      </BaseTooltip.Portal>\n    </BaseTooltip.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

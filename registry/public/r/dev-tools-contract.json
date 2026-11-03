@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dev-tools-contract",
+  "title": "Dev Tools Contract",
+  "description": "Contrat typé des routes `/api/dev/*` (environnement, boîte mail de dev) partagé par la barre de dev et le plugin Elysia.",
+  "files": [
+    {
+      "path": "src/lib/dev-tools-contract.ts",
+      "content": "export const DEV_API_PREFIX = \"/api/dev\"\n\nexport const DEV_INBOX_KEY_PREFIX = \"dev-inbox/\"\n\nexport const DEV_ROUTES = {\n  environment: \"/environment\",\n  inbox: \"/inbox\",\n  inboxMessage: (id: string) => `/inbox/${encodeURIComponent(id)}`,\n  inboxMessageHtml: (id: string) => `/inbox/${encodeURIComponent(id)}/html`,\n  inboxMessageRead: (id: string) => `/inbox/${encodeURIComponent(id)}/read`,\n} as const\n\nexport interface DevInboxSummary {\n  id: string\n  readAt: string | null\n  receivedAt: string\n  subject: string\n  to: string\n}\n\nexport interface DevInboxMessage extends DevInboxSummary {\n  html: string | null\n  text: string\n}\n\nexport interface DevEnvironmentEntry {\n  label: string\n  value: string\n}\n\nexport interface DevLink {\n  href: string\n  label: string\n}\n\nexport interface DevEnvironment {\n  /** The value of `ENVIRONMENT`: always \"local\" when the routes answer. */\n  environment: string\n  entries: DevEnvironmentEntry[]\n  links: DevLink[]\n}\n\nexport interface DevOk {\n  ok: true\n}\n\nexport interface OutgoingEmail {\n  html?: string\n  subject: string\n  text: string\n  to: string\n}\n",
+      "type": "registry:lib",
+      "target": "~/src/lib/dev-tools-contract.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

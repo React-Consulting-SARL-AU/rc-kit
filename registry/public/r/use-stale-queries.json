@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-stale-queries",
+  "title": "useStaleQueries",
+  "description": "Hook TanStack Query : requêtes affichées dont la dernière actualisation a échoué, avec `retry()`.",
+  "dependencies": [
+    "@tanstack/react-query@^5.105.2"
+  ],
+  "files": [
+    {
+      "path": "src/hooks/use-stale-queries.ts",
+      "content": "import {\n  type Query,\n  useIsFetching,\n  useQueryClient,\n} from \"@tanstack/react-query\"\nimport { useCallback, useSyncExternalStore } from \"react\"\n\nfunction isStale(query: Query): boolean {\n  return query.state.status === \"error\" && query.state.data !== undefined\n}\n\n/** Reads on screen whose last refresh failed while their previous data is still shown. */\nexport function useStaleQueries() {\n  const queryClient = useQueryClient()\n  const cache = queryClient.getQueryCache()\n\n  const subscribe = useCallback(\n    (onChange: () => void) => cache.subscribe(onChange),\n    [cache]\n  )\n  const stale = useSyncExternalStore(\n    subscribe,\n    () => cache.findAll({ predicate: isStale, type: \"active\" }).length > 0,\n    () => false\n  )\n  const retrying = useIsFetching({ predicate: isStale, type: \"active\" }) > 0\n\n  const retry = () => {\n    void queryClient.refetchQueries({ predicate: isStale, type: \"active\" })\n  }\n\n  return { retry, retrying, stale }\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

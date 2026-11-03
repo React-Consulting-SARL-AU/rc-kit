@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "title": "Dialog",
+  "description": "Modale centrée Base UI Dialog avec titre, description, corps défilant et pied d'actions.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/tooltip",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/dialog.tsx",
+      "content": "import { Dialog as BaseDialog } from \"@base-ui/react/dialog\"\nimport { X } from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface DialogProps {\n  children: ReactNode\n  className?: string\n  description?: string\n  footer?: ReactNode\n  onOpenChange: (open: boolean) => void\n  open: boolean\n  size?: \"sm\" | \"md\" | \"lg\"\n  title: string\n}\n\nconst SIZES = {\n  sm: \"max-w-sm\",\n  md: \"max-w-lg\",\n  lg: \"max-w-3xl\",\n} as const\n\n/** A centred modal for content that is not a form about one record (use `Sheet` / `FormSheet` for that). */\nexport function Dialog({\n  open,\n  onOpenChange,\n  title,\n  description,\n  footer,\n  size = \"md\",\n  className,\n  children,\n}: DialogProps) {\n  const labels = useUiLabels()\n\n  return (\n    <BaseDialog.Root onOpenChange={onOpenChange} open={open}>\n      <BaseDialog.Portal>\n        <BaseDialog.Backdrop className=\"fixed inset-0 z-40 bg-night/50 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0\" />\n        <BaseDialog.Popup\n          className={cn(\n            \"fixed top-1/2 left-1/2 z-50 flex max-h-[min(90dvh,48rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg bg-surface shadow-2xl outline-none\",\n            \"transition-[opacity,transform] duration-200 ease-out-expo data-[ending-style]:scale-96 data-[ending-style]:opacity-0 data-[starting-style]:scale-96 data-[starting-style]:opacity-0\",\n            SIZES[size],\n            className\n          )}\n        >\n          <header className=\"flex items-start justify-between gap-4 px-5 pt-5 pb-3\">\n            <div className=\"flex min-w-0 flex-col gap-1\">\n              <BaseDialog.Title className=\"font-display text-lg font-semibold leading-tight text-ink\">\n                {title}\n              </BaseDialog.Title>\n              {description ? (\n                <BaseDialog.Description className=\"text-sm leading-snug text-ink-2\">\n                  {description}\n                </BaseDialog.Description>\n              ) : null}\n            </div>\n            <Tooltip label={labels.close}>\n              <BaseDialog.Close className=\"-mt-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent\">\n                <X aria-hidden=\"true\" className=\"size-4\" />\n              </BaseDialog.Close>\n            </Tooltip>\n          </header>\n          <div className=\"min-h-0 flex-1 overflow-y-auto px-5 pb-5 text-sm text-ink\">\n            {children}\n          </div>\n          {footer ? (\n            <footer className=\"flex flex-wrap items-center justify-end gap-2 rounded-b-lg border-t border-line bg-paper px-5 py-3\">\n              {footer}\n            </footer>\n          ) : null}\n        </BaseDialog.Popup>\n      </BaseDialog.Portal>\n    </BaseDialog.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "detail-header",
+  "title": "Detail Header",
+  "description": "En-tête de page de détail : surtitre, badges, titre, sous-titre, média et actions (deux par ligne sur mobile).",
+  "registryDependencies": [
+    "@rc/eyebrow"
+  ],
+  "files": [
+    {
+      "path": "src/ui/detail-header.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { Eyebrow } from \"@/components/ui/eyebrow\"\n\n/** The top of a detail page: tags, the thing's name, a line about it, its actions (two per row on a phone). */\nexport function DetailHeader({\n  eyebrow,\n  badges,\n  title,\n  subtitle,\n  media,\n  actions,\n}: {\n  actions?: ReactNode\n  badges?: ReactNode\n  eyebrow?: string\n  /** A photo or an avatar before the text. */\n  media?: ReactNode\n  subtitle?: ReactNode\n  title: string\n}) {\n  return (\n    <header className=\"reveal mb-6 flex flex-col gap-5 sm:mb-8 lg:flex-row lg:items-end lg:justify-between\">\n      <div className=\"flex min-w-0 items-start gap-4 sm:gap-5\">\n        {media ? <div className=\"shrink-0\">{media}</div> : null}\n        <div className=\"flex min-w-0 flex-col gap-2\">\n          {eyebrow || badges ? (\n            <div className=\"flex flex-wrap items-center gap-2\">\n              {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}\n              {badges}\n            </div>\n          ) : null}\n          <h1 className=\"break-words font-display text-3xl font-semibold leading-tight tracking-tight text-ink\">\n            {title}\n          </h1>\n          {subtitle ? (\n            <div className=\"leading-snug text-ink-2\">{subtitle}</div>\n          ) : null}\n        </div>\n      </div>\n      {actions ? (\n        <div className=\"grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end [&>*:last-child:nth-child(odd)]:col-span-2\">\n          {actions}\n        </div>\n      ) : null}\n    </header>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

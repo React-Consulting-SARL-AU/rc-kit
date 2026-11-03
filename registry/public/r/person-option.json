@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "person-option",
+  "title": "Person Option",
+  "description": "Fabrique d'options de Select pour une personne (avatar + nom) et pour « personne ».",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/avatar",
+    "@rc/select"
+  ],
+  "files": [
+    {
+      "path": "src/ui/person-option.tsx",
+      "content": "import { UserRound } from \"lucide-react\"\nimport { Avatar } from \"@/components/ui/avatar\"\nimport type { SelectOption } from \"@/components/ui/select\"\n\nexport interface OptionPerson {\n  color?: string\n  id: string\n  image?: string | null\n  name: string\n}\n\n/** A person in a `Select` or `SearchSelect`: their avatar, their name, an optional hint. */\nexport function personOption(\n  person: OptionPerson,\n  hint?: string\n): SelectOption {\n  return {\n    hint,\n    icon: (\n      <Avatar\n        color={person.color}\n        image={person.image}\n        name={person.name}\n        size=\"xs\"\n      />\n    ),\n    label: person.name,\n    value: person.id,\n  }\n}\n\nexport function nobodyOption(label: string): SelectOption {\n  return {\n    icon: (\n      <span className=\"grid size-6 place-items-center rounded-full border border-dashed border-line-strong text-ink-4\">\n        <UserRound className=\"size-3.5\" />\n      </span>\n    ),\n    label,\n    value: \"\",\n  }\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

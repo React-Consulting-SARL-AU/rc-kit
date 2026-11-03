@@ -1,0 +1,1281 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "rc",
+  "homepage": "https://github.com/React-Consulting-SARL-AU/rc-kit/tree/main/registry",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Theme",
+      "description": "Tokens sémantiques du contrat rules/ui.md (`@theme` Tailwind 4, valeurs neutres) et animations des composants (shimmer, fade-in, pop-in, rise, sheet-up). À importer puis surcharger dans le thème du projet.",
+      "files": [
+        {
+          "path": "src/styles/theme.css",
+          "type": "registry:file",
+          "target": "~/src/styles/rc-theme.css"
+        }
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Utils",
+      "description": "`cn()` : fusion de classes clsx + tailwind-merge, importée par tous les composants depuis `@/lib/utils`.",
+      "files": [
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "dependencies": ["clsx@^2.1.1", "tailwind-merge@^3.7.0"]
+    },
+    {
+      "name": "ui-labels",
+      "type": "registry:lib",
+      "title": "UI Labels",
+      "description": "Textes et locale des composants partagés (français par défaut) et `UiLabelsProvider` pour brancher l'i18n du projet.",
+      "files": [
+        {
+          "path": "src/lib/ui-labels.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "use-online",
+      "type": "registry:hook",
+      "title": "useOnline",
+      "description": "Hook : connexion du navigateur (online/offline) via useSyncExternalStore.",
+      "files": [
+        {
+          "path": "src/hooks/use-online.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-copy-to-clipboard",
+      "type": "registry:hook",
+      "title": "useCopyToClipboard",
+      "description": "Hook : copie dans le presse-papiers, `copied` vrai deux secondes, toast d'erreur si refusé.",
+      "files": [
+        {
+          "path": "src/hooks/use-copy-to-clipboard.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "registryDependencies": ["@rc/ui-labels"],
+      "dependencies": ["sonner@^2.0.8"]
+    },
+    {
+      "name": "use-stale-queries",
+      "type": "registry:hook",
+      "title": "useStaleQueries",
+      "description": "Hook TanStack Query : requêtes affichées dont la dernière actualisation a échoué, avec `retry()`.",
+      "files": [
+        {
+          "path": "src/hooks/use-stale-queries.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "dependencies": ["@tanstack/react-query@^5.105.2"]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Photo ronde ou initiales en repli (Base UI Avatar), tailles xs→xl, couleur choisie par la personne ; exporte aussi `initials()`.",
+      "files": [
+        {
+          "path": "src/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0"]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:ui",
+      "title": "Avatar Stack",
+      "description": "Quelques avatars superposés suivis d'un « +n » pour le reste.",
+      "files": [
+        {
+          "path": "src/ui/avatar-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/avatar", "@rc/utils"]
+    },
+    {
+      "name": "back-link",
+      "type": "registry:ui",
+      "title": "Back Link",
+      "description": "Lien « ← Retour » au-dessus d'un en-tête de détail ; le lien du routeur se passe en `render`.",
+      "files": [
+        {
+          "path": "src/ui/back-link.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Petite étiquette de statut à tons sémantiques (neutral, ink, accent, success, warn, danger).",
+      "files": [
+        {
+          "path": "src/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Bouton à variantes (primary, ink, secondary, ghost, danger, destructive), tailles sm/md/lg, état `loading` ; exporte `buttonClassName()`.",
+      "files": [
+        {
+          "path": "src/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/spinner", "@rc/utils"]
+    },
+    {
+      "name": "callout",
+      "type": "registry:ui",
+      "title": "Callout",
+      "description": "Encadré d'alerte ou d'information (danger, warn, success, info) avec titre, texte et action.",
+      "files": [
+        {
+          "path": "src/ui/callout.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Surface bordée avec en-tête optionnel (surtitre, titre, description, actions) et corps paddé ou `flush`.",
+      "files": [
+        {
+          "path": "src/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/eyebrow", "@rc/utils"]
+    },
+    {
+      "name": "character-counter",
+      "type": "registry:ui",
+      "title": "Character Counter",
+      "description": "Jauge de longueur avec zone idéale (titres et meta descriptions SEO), statut court/idéal/long.",
+      "files": [
+        {
+          "path": "src/ui/character-counter.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Case à cocher Base UI avec libellé et aide cliquables sur toute la ligne ; `CheckboxBox` pour la case seule.",
+      "files": [
+        {
+          "path": "src/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/field", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "choice-cards",
+      "type": "registry:ui",
+      "title": "Choice Cards",
+      "description": "Choix unique parmi quelques options qui méritent une phrase : boutons radio en grandes cartes.",
+      "files": [
+        {
+          "path": "src/ui/choice-cards.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/checkbox", "@rc/label", "@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "color-tag",
+      "type": "registry:ui",
+      "title": "Color Tag",
+      "description": "Pastille de couleur choisie par l'utilisateur devant un libellé (catégorie, équipe), en ligne ou en puce.",
+      "files": [
+        {
+          "path": "src/ui/color-tag.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Champ texte libre avec suggestions groupées (Base UI Autocomplete), filtre insensible aux accents, correspondance surlignée.",
+      "files": [
+        {
+          "path": "src/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/input",
+        "@rc/select",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "confirm-button",
+      "type": "registry:ui",
+      "title": "Confirm Button",
+      "description": "Action destructive confirmée par un second clic dans les 4 s, sans boîte de dialogue ; texte ou icône seule.",
+      "files": [
+        {
+          "path": "src/ui/confirm-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/icon-button",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "Boîte de confirmation Base UI AlertDialog (danger ou neutre) qui attend un `onConfirm` asynchrone avant de se fermer.",
+      "files": [
+        {
+          "path": "src/ui/confirm-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/button", "@rc/ui-labels", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copie une valeur dans le presse-papiers et l'indique deux secondes ; bouton texte ou icône seule.",
+      "files": [
+        {
+          "path": "src/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/icon-button",
+        "@rc/ui-labels",
+        "@rc/use-copy-to-clipboard",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "Date Range Picker",
+      "description": "Choix d'une période dans un calendrier en popover (début puis fin), heures et fin ouverte optionnelles, format du résumé configurable.",
+      "files": [
+        {
+          "path": "src/ui/date-range-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/checkbox",
+        "@rc/input",
+        "@rc/label",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "detail-header",
+      "type": "registry:ui",
+      "title": "Detail Header",
+      "description": "En-tête de page de détail : surtitre, badges, titre, sous-titre, média et actions (deux par ligne sur mobile).",
+      "files": [
+        {
+          "path": "src/ui/detail-header.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/eyebrow"]
+    },
+    {
+      "name": "detail-row",
+      "type": "registry:ui",
+      "title": "Detail Row",
+      "description": "Ligne libellé / valeur alignée pour les faits d'une carte.",
+      "files": [
+        {
+          "path": "src/ui/detail-row.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modale centrée Base UI Dialog avec titre, description, corps défilant et pied d'actions.",
+      "files": [
+        {
+          "path": "src/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/tooltip", "@rc/ui-labels", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "État vide d'une liste : icône, titre, texte et actions, dans une carte ou encadré seul.",
+      "files": [
+        {
+          "path": "src/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "error-state",
+      "type": "registry:ui",
+      "title": "Error State",
+      "description": "Lecture en échec expliquée simplement (hors ligne, 403, 404, erreur) avec bouton Réessayer ; `ErrorReadersProvider` pour lire les erreurs du projet, détails techniques en dev, ton sombre.",
+      "files": [
+        {
+          "path": "src/ui/error-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/retry-button",
+        "@rc/ui-labels",
+        "@rc/use-online",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "eyebrow",
+      "type": "registry:ui",
+      "title": "Eyebrow",
+      "description": "Petite ligne en capitales au-dessus d'un titre ou d'une valeur.",
+      "files": [
+        {
+          "path": "src/ui/eyebrow.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "fab",
+      "type": "registry:ui",
+      "title": "Fab",
+      "description": "Bouton d'action principal flottant sous le pouce sur mobile, masqué à partir de `lg`.",
+      "files": [
+        {
+          "path": "src/ui/fab.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Champ de formulaire : libellé, contrôle, aide et erreur reliés par `aria-describedby` via contexte (id généré si besoin), mise en évidence d'une valeur pré-remplie ; exporte `FieldGroup`, `FieldHint`, `joinIds`.",
+      "files": [
+        {
+          "path": "src/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/field-error", "@rc/label", "@rc/utils"]
+    },
+    {
+      "name": "field-error",
+      "type": "registry:ui",
+      "title": "Field Error",
+      "description": "Message d'erreur de champ en `role=alert`, couleur danger et icône.",
+      "files": [
+        {
+          "path": "src/ui/field-error.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "field-grid",
+      "type": "registry:ui",
+      "title": "Field Grid",
+      "description": "Grille de champs côte à côte qui aligne libellés, contrôles et aides (subgrid), 2 à 4 colonnes.",
+      "files": [
+        {
+          "path": "src/ui/field-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "file-picker",
+      "type": "registry:ui",
+      "title": "File Picker",
+      "description": "Zone de dépôt / sélection de fichiers et liste des fichiers choisis, chacun retirable ; exporte `fileSizeLabel()`.",
+      "files": [
+        {
+          "path": "src/ui/file-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/tooltip", "@rc/ui-labels", "@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "filter-chips",
+      "type": "registry:ui",
+      "title": "Filter Chips",
+      "description": "Filtre à valeur unique en rangée de puces (compteur, pastille de couleur), défilante sur mobile.",
+      "files": [
+        {
+          "path": "src/ui/filter-chips.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "form-section",
+      "type": "registry:ui",
+      "title": "Form Section",
+      "description": "Section titrée d'un formulaire long, avec description et action.",
+      "files": [
+        {
+          "path": "src/ui/form-section.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "form-sheet",
+      "type": "registry:ui",
+      "title": "Form Sheet",
+      "description": "Sheet d'édition d'un enregistrement branchée sur react-hook-form : vrai formulaire, reset à l'ouverture, garde des modifications, pied standard.",
+      "files": [
+        {
+          "path": "src/ui/form-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/button", "@rc/sheet", "@rc/ui-labels"],
+      "dependencies": ["react-hook-form@^7.91.0"]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "Bouton à icône seule dont le libellé obligatoire devient tooltip et nom accessible.",
+      "files": [
+        {
+          "path": "src/ui/icon-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/spinner",
+        "@rc/tooltip",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Champ texte aux tokens du kit, unité optionnelle dans le champ (€, km), relié au `Field` ; exporte `CONTROL_CLASS_NAME`.",
+      "files": [
+        {
+          "path": "src/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/field", "@rc/utils"]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Libellé de champ avec marque obligatoire ou mention facultatif.",
+      "files": [
+        {
+          "path": "src/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/ui-labels", "@rc/utils"]
+    },
+    {
+      "name": "list-row",
+      "type": "registry:ui",
+      "title": "List Row",
+      "description": "Liste `divide-y` et ligne type : média, titre, méta, actions.",
+      "files": [
+        {
+          "path": "src/ui/list-row.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "loading-state",
+      "type": "registry:ui",
+      "title": "Loading State",
+      "description": "Indicateur de chargement en ligne (spinner + libellé) annoncé aux lecteurs d'écran.",
+      "files": [
+        {
+          "path": "src/ui/loading-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/spinner", "@rc/utils"]
+    },
+    {
+      "name": "localized-field",
+      "type": "registry:ui",
+      "title": "Localized Field",
+      "description": "Un texte en plusieurs langues : langue de référence d'abord, autres derrière des onglets, traductions manquantes signalées.",
+      "files": [
+        {
+          "path": "src/ui/localized-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/field",
+        "@rc/field-error",
+        "@rc/input",
+        "@rc/label",
+        "@rc/textarea",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ]
+    },
+    {
+      "name": "markdown-text",
+      "type": "registry:ui",
+      "title": "Markdown Text",
+      "description": "Rendu sans HTML du petit markdown d'un assistant IA : titres, listes, gras.",
+      "files": [
+        {
+          "path": "src/ui/markdown-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "Menu d'actions Base UI derrière un bouton (actions de ligne, « plus »), groupes séparés, actions dangereuses.",
+      "files": [
+        {
+          "path": "src/ui/menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "money-input",
+      "type": "registry:ui",
+      "title": "Money Input",
+      "description": "Montant saisi en unités (« 12,50 ») et rendu en centimes, unité dans le champ ; exporte `parseCents()`.",
+      "files": [
+        {
+          "path": "src/ui/money-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/input"]
+    },
+    {
+      "name": "month-day-select",
+      "type": "registry:ui",
+      "title": "Month Day Select",
+      "description": "Jour de l'année sans année (MM-DD) en deux selects : début de saison, fermeture annuelle.",
+      "files": [
+        {
+          "path": "src/ui/month-day-select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/select", "@rc/ui-labels"]
+    },
+    {
+      "name": "numbered-step",
+      "type": "registry:ui",
+      "title": "Numbered Step",
+      "description": "Étape numérotée d'un long formulaire ou parcours, coche une fois faite.",
+      "files": [
+        {
+          "path": "src/ui/numbered-step.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "page-actions",
+      "type": "registry:ui",
+      "title": "Page Actions",
+      "description": "Portail qui laisse les routes enfants remplir les actions d'un en-tête monté par le layout.",
+      "files": [
+        {
+          "path": "src/ui/page-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-header",
+      "type": "registry:ui",
+      "title": "Page Header",
+      "description": "En-tête de page : surtitre, titre, description et zone d'actions.",
+      "files": [
+        {
+          "path": "src/ui/page-header.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/eyebrow"]
+    },
+    {
+      "name": "pending",
+      "type": "registry:ui",
+      "title": "Pending",
+      "description": "Région de chargement annoncée une seule fois, squelettes masqués aux lecteurs d'écran.",
+      "files": [
+        {
+          "path": "src/ui/pending.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/ui-labels"]
+    },
+    {
+      "name": "person-option",
+      "type": "registry:ui",
+      "title": "Person Option",
+      "description": "Fabrique d'options de Select pour une personne (avatar + nom) et pour « personne ».",
+      "files": [
+        {
+          "path": "src/ui/person-option.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/avatar", "@rc/select"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Petit panneau flottant Base UI ancré à son déclencheur, titre et description accessibles.",
+      "files": [
+        {
+          "path": "src/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0"]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress Bar",
+      "description": "Barre de progression accessible (`role=progressbar`, `aria-valuetext`) à tons sémantiques.",
+      "files": [
+        {
+          "path": "src/ui/progress-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "query-view",
+      "type": "registry:ui",
+      "title": "Query View",
+      "description": "Affichage standard d'une requête TanStack Query : squelette, erreur avec réessai, hors ligne, vide, puis données.",
+      "files": [
+        {
+          "path": "src/ui/query-view.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/error-state",
+        "@rc/pending",
+        "@rc/skeleton"
+      ],
+      "dependencies": ["@tanstack/react-query@^5.105.2"]
+    },
+    {
+      "name": "retry-button",
+      "type": "registry:ui",
+      "title": "Retry Button",
+      "description": "Bouton « Réessayer » avec état en cours.",
+      "files": [
+        {
+          "path": "src/ui/retry-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/button", "@rc/ui-labels"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich Text Editor",
+      "description": "Éditeur Tiptap restreint (paragraphes, listes, citation, gras, italique, souligné, liens sûrs ou validés par le projet) avec barre d'outils et popover de lien.",
+      "files": [
+        {
+          "path": "src/ui/rich-text-editor.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/field-error",
+        "@rc/icon-button",
+        "@rc/input",
+        "@rc/label",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@tiptap/extensions@^3.32.2",
+        "@tiptap/pm@^3.32.2",
+        "@tiptap/react@^3.32.2",
+        "@tiptap/starter-kit@^3.32.2",
+        "lucide-react@^1.66.0"
+      ]
+    },
+    {
+      "name": "save-bar",
+      "type": "registry:ui",
+      "title": "Save Bar",
+      "description": "Barre sous un panneau édité : signale les modifications en attente, Annuler / Enregistrer.",
+      "files": [
+        {
+          "path": "src/ui/save-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/button", "@rc/ui-labels", "@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "Champ de recherche de liste avec icône et bouton d'effacement.",
+      "files": [
+        {
+          "path": "src/ui/search-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/icon-button",
+        "@rc/input",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "search-select",
+      "type": "registry:ui",
+      "title": "Search Select",
+      "description": "Select long avec champ de recherche dans le popup (Base UI Combobox), options groupées et icônes.",
+      "files": [
+        {
+          "path": "src/ui/search-select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/input",
+        "@rc/select",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "section-tabs",
+      "type": "registry:ui",
+      "title": "Section Tabs",
+      "description": "Onglets de sous-pages (liens du routeur) en contrôle groupé ; état actif via `aria-current` ou `data-status`.",
+      "files": [
+        {
+          "path": "src/ui/section-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "segmented",
+      "type": "registry:ui",
+      "title": "Segmented",
+      "description": "Choix unique parmi 2 à 5 options courtes, toutes visibles (radios en contrôle segmenté).",
+      "files": [
+        {
+          "path": "src/ui/segmented.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/label", "@rc/utils"]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Liste déroulante Base UI Select pour une liste courte, feuille du bas sur mobile : options groupées, icônes, aides, contrôlée ou non ; exporte les classes partagées.",
+      "files": [
+        {
+          "path": "src/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/field", "@rc/input", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Panneau Base UI Dialog : feuille du bas sur mobile, panneau latéral sur desktop, icône de titre, garde des saisies non enregistrées.",
+      "files": [
+        {
+          "path": "src/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Squelettes de chargement animés : texte, lignes, tuiles, carte, grille, en-tête de page, colonnes de détail.",
+      "files": [
+        {
+          "path": "src/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Icône de chargement qui tourne.",
+      "files": [
+        {
+          "path": "src/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "stale-notice",
+      "type": "registry:ui",
+      "title": "Stale Notice",
+      "description": "Avis unique quand des actualisations échouent alors que les anciennes données restent affichées.",
+      "files": [
+        {
+          "path": "src/ui/stale-notice.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/retry-button",
+        "@rc/ui-labels",
+        "@rc/use-stale-queries",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "stat-tile",
+      "type": "registry:ui",
+      "title": "Stat Tile",
+      "description": "Tuile de chiffre clé avec libellé, aide, icône, chargement et lien optionnel (`render`).",
+      "files": [
+        {
+          "path": "src/ui/stat-tile.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/eyebrow", "@rc/skeleton", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Compteur avec grands boutons − / + (personnes, nuits, quantités).",
+      "files": [
+        {
+          "path": "src/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/label",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "suggestion-strip",
+      "type": "registry:ui",
+      "title": "Suggestion Strip",
+      "description": "Bandeau de suggestion prête à appliquer en un clic (réponse IA, valeur proposée).",
+      "files": [
+        {
+          "path": "src/ui/suggestion-strip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/eyebrow", "@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "swatch-picker",
+      "type": "registry:ui",
+      "title": "Swatch Picker",
+      "description": "Choix d'une couleur dans une palette fournie par le projet ; garde au besoin une couleur enregistrée hors palette.",
+      "files": [
+        {
+          "path": "src/ui/swatch-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/label", "@rc/ui-labels", "@rc/utils"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Interrupteur Base UI Switch avec libellé et aide, contrôlé ou non, ton clair ou sombre.",
+      "files": [
+        {
+          "path": "src/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/checkbox", "@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0"]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Onglets Base UI Tabs pour des panneaux d'une même page, indicateur animé et compteurs ; panneaux cachés gardés montés au besoin (formulaires multilingues).",
+      "files": [
+        {
+          "path": "src/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/utils"],
+      "dependencies": ["@base-ui/react@^1.9.0"]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Zone de texte multiligne aux mêmes styles et liaisons que `Input`.",
+      "files": [
+        {
+          "path": "src/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/input", "@rc/utils"]
+    },
+    {
+      "name": "timezone-select",
+      "type": "registry:ui",
+      "title": "Timezone Select",
+      "description": "Tous les fuseaux IANA groupés par région avec décalage du jour, préférés en tête.",
+      "files": [
+        {
+          "path": "src/ui/timezone-select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/search-select",
+        "@rc/select",
+        "@rc/ui-labels"
+      ]
+    },
+    {
+      "name": "toaster",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "Toaster sonner stylé aux tokens du kit, icônes Lucide et libellés de `ui-labels` ; `toast.success()` / `toast.error()` partout.",
+      "files": [
+        {
+          "path": "src/ui/toaster.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": ["lucide-react@^1.66.0", "sonner@^2.0.8"],
+      "registryDependencies": ["@rc/ui-labels"]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Infobulle Base UI Tooltip qui nomme aussi son déclencheur ; `TooltipProvider` à monter à la racine.",
+      "files": [
+        {
+          "path": "src/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0"]
+    },
+    {
+      "name": "weekday-picker",
+      "type": "registry:ui",
+      "title": "Weekday Picker",
+      "description": "Choix de plusieurs jours de la semaine (ISO 1 = lundi), noms localisés.",
+      "files": [
+        {
+          "path": "src/ui/weekday-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/label", "@rc/ui-labels", "@rc/utils"]
+    },
+    {
+      "name": "yes-no",
+      "type": "registry:ui",
+      "title": "Yes No",
+      "description": "Booléen lisible sans couleur (✓ Oui / – Non) pour tableaux et fiches.",
+      "files": [
+        {
+          "path": "src/ui/yes-no.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@rc/ui-labels"],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "dev-tools-contract",
+      "type": "registry:lib",
+      "title": "Dev Tools Contract",
+      "description": "Contrat typé des routes `/api/dev/*` (environnement, boîte mail de dev) partagé par la barre de dev et le plugin Elysia.",
+      "files": [
+        {
+          "path": "src/lib/dev-tools-contract.ts",
+          "type": "registry:lib",
+          "target": "~/src/lib/dev-tools-contract.ts"
+        }
+      ]
+    },
+    {
+      "name": "dev-toolbar",
+      "type": "registry:block",
+      "title": "Dev Toolbar",
+      "description": "Barre de dev flottante (local uniquement) : boîte mail de dev qui capture les e-mails, liens d'action en un clic, environnement, onglets de projet dans `project-dev-toolbar.tsx`, hors du build de production.",
+      "files": [
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-context.ts",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-context.ts"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-types.ts",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-types.ts"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-launcher.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-launcher.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-panel.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-environment-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-environment-panel.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-inbox-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-inbox-panel.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-inbox-list.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-inbox-list.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/dev-toolbar-inbox-message.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/dev-toolbar-inbox-message.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/development-devtools.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/development-devtools.tsx"
+        },
+        {
+          "path": "src/blocks/dev-toolbar/project-dev-toolbar.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/dev-toolbar/project-dev-toolbar.tsx"
+        },
+        {
+          "path": "src/hooks/use-dev-inbox.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "src/hooks/use-dev-toolbar-state.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "src/lib/dev-tools-client.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/dev-inbox-links.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/dev-tools-contract",
+        "@rc/query-view",
+        "@rc/skeleton",
+        "@rc/spinner",
+        "@rc/tooltip",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": [
+        "@tanstack/react-query@^5.105.2",
+        "lucide-react@^1.66.0",
+        "sonner@^2.0.8"
+      ]
+    },
+    {
+      "name": "dev-inbox-api",
+      "type": "registry:lib",
+      "title": "Dev Inbox API",
+      "description": "Côté serveur : plugin Elysia `devRoutes()` (404 hors ENVIRONMENT=local), boîte mail de dev sur R2 `dev-inbox/` et expéditeur qui capture les e-mails au lieu de les envoyer.",
+      "files": [
+        {
+          "path": "src/lib/dev-inbox/store.ts",
+          "type": "registry:lib",
+          "target": "~/src/lib/dev-inbox/store.ts"
+        },
+        {
+          "path": "src/lib/dev-inbox/routes.ts",
+          "type": "registry:lib",
+          "target": "~/src/lib/dev-inbox/routes.ts"
+        },
+        {
+          "path": "src/lib/dev-inbox/send.ts",
+          "type": "registry:lib",
+          "target": "~/src/lib/dev-inbox/send.ts"
+        }
+      ],
+      "registryDependencies": ["@rc/dev-tools-contract"],
+      "dependencies": ["elysia@^1.4.30"]
+    }
+  ]
+}

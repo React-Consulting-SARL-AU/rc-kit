@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "title": "Icon Button",
+  "description": "Bouton à icône seule dont le libellé obligatoire devient tooltip et nom accessible.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/spinner",
+    "@rc/tooltip",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/icon-button.tsx",
+      "content": "import type { LucideIcon } from \"lucide-react\"\nimport type { ButtonHTMLAttributes, Ref } from \"react\"\nimport { type ButtonVariant, buttonClassName } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\nimport { Tooltip, type TooltipSide } from \"@/components/ui/tooltip\"\nimport { cn } from \"@/lib/utils\"\n\nexport type IconButtonSize = \"sm\" | \"md\"\n\nconst SIZES: Record<IconButtonSize, string> = {\n  sm: \"size-9 min-h-9 px-0 pointer-coarse:size-11\",\n  md: \"size-10 px-0\",\n}\n\nexport function iconButtonSizeClassName(size: IconButtonSize): string {\n  return cn(SIZES[size], \"shrink-0\")\n}\n\nexport interface IconButtonProps extends Omit<\n  ButtonHTMLAttributes<HTMLButtonElement>,\n  \"aria-label\" | \"children\" | \"title\"\n> {\n  icon: LucideIcon\n  label: string\n  loading?: boolean\n  ref?: Ref<HTMLButtonElement>\n  size?: IconButtonSize\n  tooltipSide?: TooltipSide\n  variant?: ButtonVariant\n}\n\n/** A button whose only content is an icon: the label is required and shows as a tooltip. */\nexport function IconButton({\n  icon: Icon,\n  label,\n  loading = false,\n  disabled = false,\n  size = \"sm\",\n  variant = \"ghost\",\n  tooltipSide,\n  type = \"button\",\n  className,\n  ...props\n}: IconButtonProps) {\n  return (\n    <Tooltip label={label} side={tooltipSide}>\n      <button\n        aria-busy={loading || undefined}\n        className={buttonClassName({\n          className: cn(\n            iconButtonSizeClassName(size),\n            loading && \"disabled:cursor-progress\",\n            className\n          ),\n          variant,\n        })}\n        disabled={disabled || loading}\n        type={type}\n        {...props}\n      >\n        {loading ? <Spinner /> : <Icon aria-hidden=\"true\" className=\"size-4\" />}\n      </button>\n    </Tooltip>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

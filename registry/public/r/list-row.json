@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "list-row",
+  "title": "List Row",
+  "description": "Liste `divide-y` et ligne type : média, titre, méta, actions.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/list-row.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n/** A `divide-y` list inside a card or a framed surface. */\nexport function List({\n  children,\n  className,\n  framed = false,\n  label,\n}: {\n  children: ReactNode\n  className?: string\n  framed?: boolean\n  label?: string\n}) {\n  return (\n    <ul\n      aria-label={label}\n      className={cn(\n        \"divide-y divide-line\",\n        framed && \"rounded-lg border border-line bg-surface\",\n        className\n      )}\n    >\n      {children}\n    </ul>\n  )\n}\n\n/** One row: an optional square (avatar, swatch, icon), a title, a meta line, actions at the end. */\nexport function ListRow({\n  media,\n  title,\n  meta,\n  actions,\n  className,\n}: {\n  actions?: ReactNode\n  className?: string\n  media?: ReactNode\n  meta?: ReactNode\n  title: ReactNode\n}) {\n  return (\n    <li\n      className={cn(\n        \"flex min-h-16 items-center gap-3 px-5 py-3 sm:px-6\",\n        className\n      )}\n    >\n      {media ? <div className=\"flex shrink-0\">{media}</div> : null}\n      <div className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n        <div className=\"min-w-0 truncate font-medium leading-snug text-ink\">\n          {title}\n        </div>\n        {meta ? <div className=\"min-w-0 text-sm text-ink-3\">{meta}</div> : null}\n      </div>\n      {actions ? (\n        <div className=\"flex shrink-0 items-center gap-1\">{actions}</div>\n      ) : null}\n    </li>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

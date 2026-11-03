@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "title": "Copy Button",
+  "description": "Copie une valeur dans le presse-papiers et l'indique deux secondes ; bouton texte ou icône seule.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/icon-button",
+    "@rc/ui-labels",
+    "@rc/use-copy-to-clipboard",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/copy-button.tsx",
+      "content": "import { Check, Copy } from \"lucide-react\"\nimport {\n  Button,\n  type ButtonSize,\n  type ButtonVariant,\n} from \"@/components/ui/button\"\nimport { IconButton } from \"@/components/ui/icon-button\"\nimport { useCopyToClipboard } from \"@/hooks/use-copy-to-clipboard\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface CopyButtonProps {\n  className?: string\n  copiedLabel?: string\n  /** Icon only, the label in a tooltip: for a value already shown next to it. */\n  iconOnly?: boolean\n  label?: string\n  onCopied?: () => void\n  size?: ButtonSize\n  value: string\n  variant?: ButtonVariant\n}\n\nexport function CopyButton({\n  value,\n  label,\n  copiedLabel,\n  iconOnly = false,\n  onCopied,\n  size = \"sm\",\n  variant = iconOnly ? \"ghost\" : \"secondary\",\n  className,\n}: CopyButtonProps) {\n  const labels = useUiLabels()\n  const { copied, copy } = useCopyToClipboard()\n  const idleText = label ?? labels.copy\n  const doneText = copiedLabel ?? labels.copied\n\n  const handleCopy = async () => {\n    if (await copy(value)) {\n      onCopied?.()\n    }\n  }\n\n  if (iconOnly) {\n    return (\n      <IconButton\n        className={cn(copied && \"text-success hover:text-success\", className)}\n        icon={copied ? Check : Copy}\n        label={copied ? doneText : idleText}\n        onClick={handleCopy}\n        size={size === \"sm\" ? \"sm\" : \"md\"}\n        variant={variant}\n      />\n    )\n  }\n\n  const Icon = copied ? Check : Copy\n\n  return (\n    <Button\n      aria-live=\"polite\"\n      className={className}\n      onClick={handleCopy}\n      size={size}\n      variant={variant}\n    >\n      <Icon\n        aria-hidden=\"true\"\n        className={cn(\"size-4\", copied && \"text-success\")}\n      />\n      {copied ? doneText : idleText}\n    </Button>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

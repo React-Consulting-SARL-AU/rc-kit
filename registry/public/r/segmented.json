@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented",
+  "title": "Segmented",
+  "description": "Choix unique parmi 2 à 5 options courtes, toutes visibles (radios en contrôle segmenté).",
+  "registryDependencies": [
+    "@rc/label",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/segmented.tsx",
+      "content": "import { useId } from \"react\"\nimport { LABEL_CLASS_NAME } from \"@/components/ui/label\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface SegmentedOption<Value extends string> {\n  label: string\n  value: Value\n}\n\nexport interface SegmentedProps<Value extends string> {\n  className?: string\n  /** Page filters whose meaning is obvious may hide it; form choices always show it. */\n  hideLabel?: boolean\n  label: string\n  onChange: (value: Value) => void\n  options: readonly SegmentedOption<Value>[]\n  value: Value\n}\n\n/** One choice among two to five short options, all visible at once. */\nexport function Segmented<Value extends string>({\n  label,\n  options,\n  value,\n  onChange,\n  className,\n  hideLabel = false,\n}: SegmentedProps<Value>) {\n  const name = useId()\n\n  return (\n    <fieldset className={cn(\"min-w-0\", className)}>\n      <legend className={hideLabel ? \"sr-only\" : cn(LABEL_CLASS_NAME, \"mb-2\")}>\n        {label}\n      </legend>\n      <div className=\"flex w-full gap-0.5 overflow-x-auto rounded-md border border-line bg-paper p-0.5 [scrollbar-width:none] sm:w-fit sm:max-w-full\">\n        {options.map((option) => {\n          const active = option.value === value\n\n          return (\n            <label\n              className={cn(\n                \"flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-sm px-3.5 text-sm font-medium transition-colors duration-200 ease-out-expo has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent pointer-fine:sm:min-h-9 sm:flex-none\",\n                active\n                  ? \"bg-surface text-ink shadow-sm\"\n                  : \"text-ink-2 hover:text-ink\"\n              )}\n              key={option.value}\n            >\n              <input\n                checked={active}\n                className=\"sr-only\"\n                name={name}\n                onChange={() => onChange(option.value)}\n                type=\"radio\"\n                value={option.value}\n              />\n              {option.label}\n            </label>\n          )\n        })}\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestion-strip",
+  "title": "Suggestion Strip",
+  "description": "Bandeau de suggestion prête à appliquer en un clic (réponse IA, valeur proposée).",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/eyebrow",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/suggestion-strip.tsx",
+      "content": "import { type LucideIcon, Sparkles } from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { Eyebrow } from \"@/components/ui/eyebrow\"\nimport { cn } from \"@/lib/utils\"\n\n/** A ready-made answer one tap away: what is proposed, and the button that applies it. */\nexport function SuggestionStrip({\n  title,\n  children,\n  action,\n  icon: Icon = Sparkles,\n  className,\n}: {\n  action: ReactNode\n  children: ReactNode\n  className?: string\n  icon?: LucideIcon\n  title: string\n}) {\n  return (\n    <div\n      className={cn(\n        \"flex flex-col gap-2 rounded-md border border-accent-soft bg-accent-soft/50 p-3 sm:flex-row sm:items-center\",\n        className\n      )}\n    >\n      <div className=\"flex min-w-0 flex-1 items-center gap-2.5\">\n        <Icon aria-hidden=\"true\" className=\"size-4 shrink-0 text-accent\" />\n        <div className=\"flex min-w-0 flex-col\">\n          <Eyebrow tone=\"strong\">{title}</Eyebrow>\n          <div className=\"min-w-0 truncate text-sm text-ink\">{children}</div>\n        </div>\n      </div>\n      <div className=\"flex shrink-0 gap-2\">{action}</div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "yes-no",
+  "title": "Yes No",
+  "description": "Booléen lisible sans couleur (✓ Oui / – Non) pour tableaux et fiches.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/yes-no.tsx",
+      "content": "import { Check, Minus } from \"lucide-react\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nexport function YesNo({ value }: { value: boolean }) {\n  const labels = useUiLabels()\n\n  return value ? (\n    <span className=\"inline-flex items-center gap-1 text-success\">\n      <Check aria-hidden=\"true\" className=\"size-4\" />\n      {labels.yes}\n    </span>\n  ) : (\n    <span className=\"inline-flex items-center gap-1 text-ink-3\">\n      <Minus aria-hidden=\"true\" className=\"size-4\" />\n      {labels.no}\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

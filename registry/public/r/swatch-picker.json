@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "swatch-picker",
+  "title": "Swatch Picker",
+  "description": "Choix d'une couleur dans une palette fournie par le projet ; garde au besoin une couleur enregistrée hors palette.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/label",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/swatch-picker.tsx",
+      "content": "import { Check } from \"lucide-react\"\nimport { useId } from \"react\"\nimport { LABEL_CLASS_NAME } from \"@/components/ui/label\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface Swatch {\n  /** Any CSS colour: a hex value or a `var(--color-…)` token. */\n  color: string\n  name: string\n}\n\nfunction sameColor(a: string, b: string): boolean {\n  return a.toLowerCase() === b.toLowerCase()\n}\n\n/** A colour from a curated palette the project defines; pick swatches that keep light text readable. */\nexport function SwatchPicker({\n  label,\n  swatches,\n  value,\n  onChange,\n  hideLabel = false,\n  keepCurrent = false,\n  className,\n}: {\n  className?: string\n  hideLabel?: boolean\n  /** Shows a stored colour that is no longer in the palette as its own first swatch, so saving keeps it. */\n  keepCurrent?: boolean\n  label: string\n  onChange: (color: string) => void\n  swatches: readonly Swatch[]\n  value: string\n}) {\n  const name = useId()\n  const labels = useUiLabels()\n  const stray =\n    keepCurrent &&\n    value !== \"\" &&\n    !swatches.some((swatch) => sameColor(swatch.color, value))\n  const shown = stray\n    ? [{ color: value, name: labels.currentColor }, ...swatches]\n    : swatches\n\n  return (\n    <fieldset className={cn(\"min-w-0\", className)}>\n      <legend className={hideLabel ? \"sr-only\" : cn(LABEL_CLASS_NAME, \"mb-2\")}>\n        {label}\n      </legend>\n      <div className=\"flex flex-wrap gap-1.5\">\n        {shown.map((swatch) => {\n          const checked = sameColor(swatch.color, value)\n\n          return (\n            <label\n              className={cn(\n                \"relative grid size-10 cursor-pointer place-items-center rounded-full border-2 transition-[border-color] duration-150\",\n                \"has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent\",\n                checked ? \"border-ink\" : \"border-transparent hover:border-line\"\n              )}\n              key={swatch.color}\n            >\n              <input\n                checked={checked}\n                className=\"sr-only\"\n                name={name}\n                onChange={() => onChange(swatch.color)}\n                type=\"radio\"\n                value={swatch.color}\n              />\n              <span className=\"sr-only\">{swatch.name}</span>\n              <span\n                aria-hidden=\"true\"\n                className=\"grid size-7 place-items-center rounded-full text-chalk\"\n                style={{ backgroundColor: swatch.color }}\n              >\n                {checked ? <Check className=\"size-4\" strokeWidth={3} /> : null}\n              </span>\n            </label>\n          )\n        })}\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

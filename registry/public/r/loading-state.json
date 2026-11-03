@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "loading-state",
+  "title": "Loading State",
+  "description": "Indicateur de chargement en ligne (spinner + libellé) annoncé aux lecteurs d'écran.",
+  "registryDependencies": [
+    "@rc/spinner",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/loading-state.tsx",
+      "content": "import { Spinner } from \"@/components/ui/spinner\"\nimport { cn } from \"@/lib/utils\"\n\nexport function LoadingState({\n  label,\n  className,\n  announce = true,\n}: {\n  /** Off inside a region that already announces the wait, such as `Pending`. */\n  announce?: boolean\n  className?: string\n  label: string\n}) {\n  return (\n    <div\n      aria-hidden={announce ? undefined : true}\n      aria-live={announce ? \"polite\" : undefined}\n      className={cn(\n        \"flex items-center gap-2.5 text-sm font-medium text-ink-3\",\n        className\n      )}\n      role={announce ? \"status\" : undefined}\n    >\n      <Spinner className=\"text-accent\" />\n      {label}\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

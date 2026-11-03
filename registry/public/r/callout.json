@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "callout",
+  "title": "Callout",
+  "description": "Encadré d'alerte ou d'information (danger, warn, success, info) avec titre, texte et action.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/callout.tsx",
+      "content": "import {\n  CircleAlert,\n  CircleCheck,\n  Info,\n  type LucideIcon,\n  TriangleAlert,\n} from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type CalloutTone = \"danger\" | \"success\" | \"warn\" | \"info\"\n\nconst TONES: Record<\n  CalloutTone,\n  { box: string; icon: LucideIcon; iconClassName: string }\n> = {\n  danger: {\n    box: \"border-danger bg-danger-soft\",\n    icon: CircleAlert,\n    iconClassName: \"text-danger\",\n  },\n  info: {\n    box: \"border-accent bg-accent-soft\",\n    icon: Info,\n    iconClassName: \"text-accent\",\n  },\n  success: {\n    box: \"border-success bg-success-soft\",\n    icon: CircleCheck,\n    iconClassName: \"text-success\",\n  },\n  warn: {\n    box: \"border-warn bg-warn-soft\",\n    icon: TriangleAlert,\n    iconClassName: \"text-warn\",\n  },\n}\n\nexport interface CalloutProps {\n  /** Sits under the text: a link or a small button that resolves the situation. */\n  action?: ReactNode\n  children?: ReactNode\n  className?: string\n  icon?: LucideIcon\n  title: string\n  tone?: CalloutTone\n}\n\nexport function Callout({\n  tone = \"danger\",\n  title,\n  icon,\n  action,\n  className,\n  children,\n}: CalloutProps) {\n  const look = TONES[tone]\n  const Icon = icon ?? look.icon\n\n  return (\n    <div\n      className={cn(\n        \"reveal flex gap-3 rounded-md border-l-4 px-4 py-3 text-sm\",\n        look.box,\n        className\n      )}\n      role={tone === \"danger\" ? \"alert\" : \"status\"}\n    >\n      <Icon\n        aria-hidden=\"true\"\n        className={cn(\"mt-0.5 size-4 shrink-0\", look.iconClassName)}\n      />\n      <div className=\"flex min-w-0 flex-col gap-1\">\n        <p className=\"font-semibold leading-snug text-ink\">{title}</p>\n        {children ? (\n          <div className=\"leading-snug text-ink-2\">{children}</div>\n        ) : null}\n        {action ? (\n          <div className=\"mt-1 flex flex-wrap gap-2\">{action}</div>\n        ) : null}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

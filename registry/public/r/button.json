@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "Bouton à variantes (primary, ink, secondary, ghost, danger, destructive), tailles sm/md/lg, état `loading` ; exporte `buttonClassName()`.",
+  "registryDependencies": [
+    "@rc/spinner",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/button.tsx",
+      "content": "import type { ButtonHTMLAttributes, Ref } from \"react\"\nimport { Spinner } from \"@/components/ui/spinner\"\nimport { cn } from \"@/lib/utils\"\n\nexport type ButtonVariant =\n  | \"primary\"\n  | \"ink\"\n  | \"secondary\"\n  | \"ghost\"\n  | \"danger\"\n  | \"destructive\"\n\nexport type ButtonSize = \"sm\" | \"md\" | \"lg\"\n\nconst VARIANTS: Record<ButtonVariant, string> = {\n  primary: \"bg-accent text-accent-ink hover:bg-accent-deep disabled:bg-ink-4\",\n  ink: \"bg-ink text-chalk hover:bg-night-2 disabled:bg-ink-4\",\n  secondary:\n    \"border border-line-strong bg-surface text-ink hover:bg-paper disabled:border-line disabled:text-ink-3\",\n  ghost: \"text-ink-2 hover:bg-ink/5 hover:text-ink disabled:text-ink-3\",\n  danger:\n    \"border border-line bg-surface text-danger hover:border-danger hover:bg-danger-soft disabled:border-line disabled:text-ink-3\",\n  destructive: \"bg-danger text-chalk hover:bg-danger/90 disabled:bg-ink-4\",\n}\n\nconst SIZES: Record<ButtonSize, string> = {\n  sm: \"min-h-9 gap-1.5 px-3 text-sm pointer-coarse:min-h-11\",\n  md: \"min-h-10 gap-2 px-4 text-sm\",\n  lg: \"min-h-12 gap-2.5 px-6 text-base\",\n}\n\nexport interface ButtonLook {\n  className?: string\n  size?: ButtonSize\n  variant?: ButtonVariant\n}\n\nexport function buttonClassName({\n  variant = \"secondary\",\n  size = \"md\",\n  className,\n}: ButtonLook = {}): string {\n  return cn(\n    \"inline-flex select-none items-center justify-center rounded-md font-medium leading-none whitespace-nowrap\",\n    \"transition-[background-color,color,border-color,transform] duration-200 ease-out-expo\",\n    \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent\",\n    \"active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0\",\n    VARIANTS[variant],\n    SIZES[size],\n    className\n  )\n}\n\nexport interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  loading?: boolean\n  ref?: Ref<HTMLButtonElement>\n  size?: ButtonSize\n  variant?: ButtonVariant\n}\n\nexport function Button({\n  className,\n  variant = \"secondary\",\n  size = \"md\",\n  type = \"button\",\n  loading = false,\n  disabled = false,\n  children,\n  ...props\n}: ButtonProps) {\n  return (\n    <button\n      aria-busy={loading || undefined}\n      className={buttonClassName({\n        className: cn(loading && \"disabled:cursor-progress\", className),\n        size,\n        variant,\n      })}\n      disabled={disabled || loading}\n      type={type}\n      {...props}\n    >\n      {loading ? <Spinner /> : null}\n      {children}\n    </button>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

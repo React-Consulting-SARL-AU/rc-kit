@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "money-input",
+  "title": "Money Input",
+  "description": "Montant saisi en unités (« 12,50 ») et rendu en centimes, unité dans le champ ; exporte `parseCents()`.",
+  "registryDependencies": [
+    "@rc/input"
+  ],
+  "files": [
+    {
+      "path": "src/ui/money-input.tsx",
+      "content": "import { useEffect, useState } from \"react\"\nimport { Input, type InputProps } from \"@/components/ui/input\"\n\nconst AMOUNT_RE = /^\\d+(?:[.,]\\d{0,2})?$/\n\n/** A typed amount in cents, or null when it is empty, negative or has more than two decimals. */\nexport function parseCents(value: string): number | null {\n  const trimmed = value.trim().replaceAll(\" \", \"\").replaceAll(\" \", \"\")\n\n  if (!AMOUNT_RE.test(trimmed)) {\n    return null\n  }\n\n  return Math.round(Number(trimmed.replace(\",\", \".\")) * 100)\n}\n\nexport function unitsFromCents(cents: number): string {\n  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2)\n}\n\nfunction shown(cents: number | null): string {\n  return cents === null ? \"\" : unitsFromCents(cents)\n}\n\nexport interface MoneyInputProps extends Omit<\n  InputProps,\n  \"inputMode\" | \"onChange\" | \"type\" | \"value\"\n> {\n  /** Null while the box is empty or holds something that is not an amount. */\n  cents: number | null\n  onCentsChange: (cents: number | null) => void\n}\n\n/** An amount typed in units (« 12,50 ») and handed over in cents; the unit shows inside the box. */\nexport function MoneyInput({\n  cents,\n  onCentsChange,\n  unit = \"€\",\n  ...props\n}: MoneyInputProps) {\n  const [draft, setDraft] = useState(() => shown(cents))\n\n  useEffect(() => {\n    setDraft((typed) => (parseCents(typed) === cents ? typed : shown(cents)))\n  }, [cents])\n\n  return (\n    <Input\n      autoComplete=\"off\"\n      inputMode=\"decimal\"\n      onChange={(event) => {\n        setDraft(event.target.value)\n        onCentsChange(parseCents(event.target.value))\n      }}\n      type=\"text\"\n      unit={unit}\n      value={draft}\n      {...props}\n    />\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

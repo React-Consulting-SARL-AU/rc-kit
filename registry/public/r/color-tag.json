@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-tag",
+  "title": "Color Tag",
+  "description": "Pastille de couleur choisie par l'utilisateur devant un libellé (catégorie, équipe), en ligne ou en puce.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/color-tag.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n/** A user-chosen colour next to what it marks: a category, a team, a season. */\nexport function ColorTag({\n  color,\n  children,\n  chip = false,\n  className,\n}: {\n  /** A stored colour value or a `var(--color-…)` token. */\n  color: string\n  children: ReactNode\n  /** Framed like a badge, for a tag among other tags. */\n  chip?: boolean\n  className?: string\n}) {\n  return (\n    <span\n      className={cn(\n        \"inline-flex min-w-0 items-center gap-2\",\n        chip &&\n          \"h-7 rounded-sm border border-line bg-surface px-2 text-xs font-medium\",\n        className\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className=\"size-3 shrink-0 rounded-full\"\n        style={{ backgroundColor: color }}\n      />\n      <span className=\"min-w-0 truncate\">{children}</span>\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

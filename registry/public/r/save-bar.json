@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "save-bar",
+  "title": "Save Bar",
+  "description": "Barre sous un panneau édité : signale les modifications en attente, Annuler / Enregistrer.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/save-bar.tsx",
+      "content": "import { Save } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface SaveBarProps {\n  className?: string\n  dirty: boolean\n  /** Submits this form instead of calling `onSave`. */\n  form?: string\n  onReset: () => void\n  onSave?: () => void\n  saving?: boolean\n}\n\n/** Under an edited panel: says changes are waiting, and offers to drop or save them. */\nexport function SaveBar({\n  dirty,\n  saving = false,\n  onSave,\n  onReset,\n  form,\n  className,\n}: SaveBarProps) {\n  const labels = useUiLabels()\n\n  return (\n    <div\n      className={cn(\n        \"flex flex-wrap items-center justify-end gap-x-4 gap-y-3 border-t border-line bg-paper px-4 py-3 sm:px-6\",\n        className\n      )}\n    >\n      {dirty ? (\n        <p\n          className=\"mr-auto flex items-center gap-2 text-sm font-medium text-ink-2\"\n          role=\"status\"\n        >\n          <span\n            aria-hidden=\"true\"\n            className=\"size-2 shrink-0 rounded-full bg-accent\"\n          />\n          {labels.unsaved}\n        </p>\n      ) : null}\n      <div className=\"flex w-full gap-2 sm:w-auto\">\n        {dirty ? (\n          <Button\n            className=\"flex-1 sm:flex-none\"\n            disabled={saving}\n            onClick={onReset}\n            variant=\"ghost\"\n          >\n            {labels.cancel}\n          </Button>\n        ) : null}\n        <Button\n          className=\"flex-1 sm:flex-none\"\n          disabled={!dirty}\n          form={form}\n          loading={saving}\n          onClick={form ? undefined : onSave}\n          type={form ? \"submit\" : \"button\"}\n          variant=\"primary\"\n        >\n          <Save aria-hidden=\"true\" className=\"size-4\" />\n          {labels.save}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

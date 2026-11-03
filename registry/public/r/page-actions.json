@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-actions",
+  "title": "Page Actions",
+  "description": "Portail qui laisse les routes enfants remplir les actions d'un en-tête monté par le layout.",
+  "files": [
+    {
+      "path": "src/ui/page-actions.tsx",
+      "content": "import { createContext, type ReactNode, useContext } from \"react\"\nimport { createPortal } from \"react-dom\"\n\nconst PageActionsTarget = createContext<HTMLElement | null>(null)\n\n/** Lets the child routes of a section fill the header their layout keeps mounted. */\nexport function PageActionsProvider({\n  target,\n  children,\n}: {\n  children: ReactNode\n  target: HTMLElement | null\n}) {\n  return (\n    <PageActionsTarget.Provider value={target}>\n      {children}\n    </PageActionsTarget.Provider>\n  )\n}\n\nexport function PageActions({ children }: { children: ReactNode }) {\n  const target = useContext(PageActionsTarget)\n\n  return target ? createPortal(children, target) : null\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

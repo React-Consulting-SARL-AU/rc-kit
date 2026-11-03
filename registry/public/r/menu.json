@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu",
+  "title": "Menu",
+  "description": "Menu d'actions Base UI derrière un bouton (actions de ligne, « plus »), groupes séparés, actions dangereuses.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/menu.tsx",
+      "content": "import { Menu as BaseMenu } from \"@base-ui/react/menu\"\nimport type { LucideIcon } from \"lucide-react\"\nimport { Fragment, type ReactElement } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface MenuAction {\n  danger?: boolean\n  disabled?: boolean\n  icon?: LucideIcon\n  label: string\n  onSelect: () => void\n}\n\nexport interface MenuProps {\n  align?: \"start\" | \"center\" | \"end\"\n  /** Groups are separated by a rule: put destructive actions in the last one. */\n  groups: readonly (readonly MenuAction[])[]\n  /** The button that opens the menu: often an `IconButton` with `EllipsisVertical`. */\n  trigger: ReactElement<Record<string, unknown>>\n}\n\nexport function Menu({ trigger, groups, align = \"end\" }: MenuProps) {\n  return (\n    <BaseMenu.Root>\n      <BaseMenu.Trigger render={trigger} />\n      <BaseMenu.Portal>\n        <BaseMenu.Positioner\n          align={align}\n          className=\"z-60 outline-none\"\n          collisionPadding={12}\n          sideOffset={6}\n        >\n          <BaseMenu.Popup className=\"min-w-48 origin-(--transform-origin) rounded-md border border-line bg-surface py-1 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out-expo data-[ending-style]:opacity-0 data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0 motion-reduce:transition-none\">\n            {groups.map((group, index) => (\n              <Fragment key={group.map((action) => action.label).join(\"|\")}>\n                {index > 0 ? (\n                  <BaseMenu.Separator className=\"mx-2 my-1 h-px bg-line\" />\n                ) : null}\n                {group.map((action) => (\n                  <BaseMenu.Item\n                    className={cn(\n                      \"mx-1 flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-sm px-2.5 text-sm outline-none pointer-coarse:min-h-11\",\n                      \"data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-4\",\n                      action.danger\n                        ? \"text-danger data-[highlighted]:bg-danger-soft\"\n                        : \"text-ink data-[highlighted]:bg-accent-soft\"\n                    )}\n                    disabled={action.disabled}\n                    key={action.label}\n                    onClick={action.onSelect}\n                  >\n                    {action.icon ? (\n                      <action.icon\n                        aria-hidden=\"true\"\n                        className=\"size-4 shrink-0\"\n                      />\n                    ) : null}\n                    {action.label}\n                  </BaseMenu.Item>\n                ))}\n              </Fragment>\n            ))}\n          </BaseMenu.Popup>\n        </BaseMenu.Positioner>\n      </BaseMenu.Portal>\n    </BaseMenu.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

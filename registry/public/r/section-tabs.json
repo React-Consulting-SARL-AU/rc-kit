@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "section-tabs",
+  "title": "Section Tabs",
+  "description": "Onglets de sous-pages (liens du routeur) en contrôle groupé ; état actif via `aria-current` ou `data-status`.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/section-tabs.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n/** The class for each link: the router marks the current one with `aria-current=\"page\"` or `data-status=\"active\"`. */\nexport const SECTION_TAB_CLASS_NAME =\n  \"flex min-h-9 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-4 text-sm font-medium text-ink-3 transition-colors duration-200 ease-out-expo hover:text-ink focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-sm data-[status=active]:bg-surface data-[status=active]:text-ink data-[status=active]:shadow-sm pointer-coarse:min-h-11 sm:flex-none\"\n\n/** Sub-pages of a section as one grouped control; pass router links styled with `SECTION_TAB_CLASS_NAME`. */\nexport function SectionTabs({\n  label,\n  className,\n  children,\n}: {\n  children: ReactNode\n  className?: string\n  label: string\n}) {\n  return (\n    <nav\n      aria-label={label}\n      className={cn(\n        \"mb-6 flex w-full gap-0.5 overflow-x-auto rounded-md border border-line bg-paper p-0.5 [scrollbar-width:none] sm:inline-flex sm:w-auto\",\n        className\n      )}\n    >\n      {children}\n    </nav>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

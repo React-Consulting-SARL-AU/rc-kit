@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "title": "Badge",
+  "description": "Petite étiquette de statut à tons sémantiques (neutral, ink, accent, success, warn, danger).",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/badge.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport type BadgeTone =\n  | \"neutral\"\n  | \"ink\"\n  | \"accent\"\n  | \"success\"\n  | \"warn\"\n  | \"danger\"\n\nconst TONES: Record<BadgeTone, string> = {\n  neutral: \"border-line text-ink-2\",\n  ink: \"border-transparent bg-ink text-chalk\",\n  accent: \"border-transparent bg-accent-soft text-accent-deep\",\n  success: \"border-transparent bg-success-soft text-success\",\n  warn: \"border-transparent bg-warn-soft text-warn\",\n  danger: \"border-transparent bg-danger-soft text-danger\",\n}\n\nexport interface BadgeProps {\n  children: ReactNode\n  className?: string\n  tone?: BadgeTone\n}\n\nexport function Badge({ tone = \"neutral\", children, className }: BadgeProps) {\n  return (\n    <span\n      className={cn(\n        \"inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 text-xs font-medium leading-none\",\n        TONES[tone],\n        className\n      )}\n    >\n      {children}\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

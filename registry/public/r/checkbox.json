@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "Case à cocher Base UI avec libellé et aide cliquables sur toute la ligne ; `CheckboxBox` pour la case seule.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/field",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/checkbox.tsx",
+      "content": "import { Checkbox as BaseCheckbox } from \"@base-ui/react/checkbox\"\nimport { Check, Minus } from \"lucide-react\"\nimport type { ReactNode } from \"react\"\nimport { joinIds } from \"@/components/ui/field\"\nimport { cn } from \"@/lib/utils\"\n\nexport const CHOICE_ROW_CLASS_NAME =\n  \"flex min-h-11 cursor-pointer items-start gap-3 py-2.5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-data-[disabled]:cursor-not-allowed has-data-[disabled]:opacity-55\"\n\nexport const CHOICE_TEXT_CLASS_NAME = \"text-sm font-medium leading-6 text-ink\"\n\nexport const CHOICE_HINT_CLASS_NAME = \"text-sm leading-snug text-ink-3\"\n\nexport interface CheckboxBoxProps {\n  \"aria-describedby\"?: string\n  \"aria-invalid\"?: boolean\n  \"aria-label\"?: string\n  checked?: boolean\n  className?: string\n  defaultChecked?: boolean\n  disabled?: boolean\n  id?: string\n  indeterminate?: boolean\n  name?: string\n  onCheckedChange?: (checked: boolean) => void\n  required?: boolean\n  value?: string\n}\n\n/** The bare box, for a table row or a custom layout; give it an `aria-label` when no label wraps it. */\nexport function CheckboxBox({\n  className,\n  onCheckedChange,\n  indeterminate,\n  ...props\n}: CheckboxBoxProps) {\n  return (\n    <BaseCheckbox.Root\n      className={cn(\n        \"grid size-5 shrink-0 place-items-center rounded-sm border-2 border-line-strong bg-surface text-transparent\",\n        \"transition-[background-color,border-color,color] duration-150 ease-out-expo\",\n        \"data-[checked]:border-accent data-[checked]:bg-accent data-[checked]:text-accent-ink\",\n        \"data-[indeterminate]:border-accent data-[indeterminate]:bg-accent data-[indeterminate]:text-accent-ink\",\n        \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent\",\n        \"aria-invalid:border-danger\",\n        className\n      )}\n      indeterminate={indeterminate}\n      onCheckedChange={(checked) => onCheckedChange?.(checked)}\n      {...props}\n    >\n      <BaseCheckbox.Indicator keepMounted>\n        {indeterminate ? (\n          <Minus aria-hidden=\"true\" className=\"size-3.5\" strokeWidth={3.5} />\n        ) : (\n          <Check aria-hidden=\"true\" className=\"size-3.5\" strokeWidth={3.5} />\n        )}\n      </BaseCheckbox.Indicator>\n    </BaseCheckbox.Root>\n  )\n}\n\nexport interface CheckboxProps extends Omit<CheckboxBoxProps, \"aria-label\"> {\n  hint?: ReactNode\n  label: ReactNode\n}\n\n/** A box centred on the first line of its label; the whole row toggles it. */\nexport function Checkbox({\n  label,\n  hint,\n  className,\n  id,\n  \"aria-describedby\": describedBy,\n  ...props\n}: CheckboxProps) {\n  const hintId = hint && id ? `${id}-hint` : undefined\n\n  return (\n    <label\n      className={cn(CHOICE_ROW_CLASS_NAME, className)}\n      data-inline-control=\"\"\n      htmlFor={id}\n    >\n      <span className=\"flex h-6 shrink-0 items-center\">\n        <CheckboxBox\n          aria-describedby={joinIds(describedBy, hintId)}\n          id={id}\n          {...props}\n        />\n      </span>\n      <span className=\"flex min-w-0 flex-col gap-0.5\">\n        <span className={CHOICE_TEXT_CLASS_NAME}>{label}</span>\n        {hint ? (\n          <span className={CHOICE_HINT_CLASS_NAME} id={hintId}>\n            {hint}\n          </span>\n        ) : null}\n      </span>\n    </label>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

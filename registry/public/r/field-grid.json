@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-grid",
+  "title": "Field Grid",
+  "description": "Grille de champs côte à côte qui aligne libellés, contrôles et aides (subgrid), 2 à 4 colonnes.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/field-grid.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nconst COLUMNS = {\n  2: \"sm:grid-cols-2\",\n  3: \"sm:grid-cols-2 lg:grid-cols-3\",\n  4: \"grid-cols-2 lg:grid-cols-4\",\n} as const\n\nconst SHARED_ROWS =\n  \"[&>*:not([data-inline-control])]:row-span-3 [&>*:not([data-inline-control])]:grid [&>*:not([data-inline-control])]:grid-rows-subgrid [&>*:not([data-inline-control])]:content-start [&>*:not([data-inline-control])]:gap-y-2\"\n\n/** Side-by-side fields share label, control and hint rows; checkboxes and switches keep their own. */\nexport function FieldGrid({\n  children,\n  columns = 2,\n  className,\n}: {\n  children: ReactNode\n  className?: string\n  columns?: keyof typeof COLUMNS\n}) {\n  return (\n    <div\n      className={cn(\n        \"grid gap-x-4 gap-y-5\",\n        SHARED_ROWS,\n        COLUMNS[columns],\n        className\n      )}\n    >\n      {children}\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

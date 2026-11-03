@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "back-link",
+  "title": "Back Link",
+  "description": "Lien « ← Retour » au-dessus d'un en-tête de détail ; le lien du routeur se passe en `render`.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/back-link.tsx",
+      "content": "import { useRender } from \"@base-ui/react/use-render\"\nimport { ArrowLeft } from \"lucide-react\"\nimport type { ReactElement } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n/** Back to the parent list, above a detail header; pass the router link as `render`. */\nexport function BackLink({\n  label,\n  render,\n  className,\n}: {\n  className?: string\n  label: string\n  /** `<Link to=\"/customers\" />`, or `<a href=\"…\" />`. */\n  render: ReactElement\n}) {\n  return useRender({\n    defaultTagName: \"a\",\n    props: {\n      children: (\n        <>\n          <ArrowLeft aria-hidden=\"true\" className=\"size-4\" />\n          {label}\n        </>\n      ),\n      className: cn(\n        \"reveal mb-4 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-medium text-ink-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent\",\n        className\n      ),\n    },\n    render,\n  })\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

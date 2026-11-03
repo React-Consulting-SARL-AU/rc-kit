@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "query-view",
+  "title": "Query View",
+  "description": "Affichage standard d'une requête TanStack Query : squelette, erreur avec réessai, hors ligne, vide, puis données.",
+  "dependencies": [
+    "@tanstack/react-query@^5.105.2"
+  ],
+  "registryDependencies": [
+    "@rc/error-state",
+    "@rc/pending",
+    "@rc/skeleton"
+  ],
+  "files": [
+    {
+      "path": "src/ui/query-view.tsx",
+      "content": "import type { UseQueryResult } from \"@tanstack/react-query\"\nimport type { ReactNode } from \"react\"\nimport {\n  ErrorState,\n  type ErrorStateProps,\n  type ErrorStateSize,\n} from \"@/components/ui/error-state\"\nimport { Pending } from \"@/components/ui/pending\"\nimport { SkeletonRows } from \"@/components/ui/skeleton\"\n\nexport interface QueryViewProps<T> {\n  children: (data: T) => ReactNode\n  className?: string\n  /** Shown instead of `children` when `isEmpty(data)`; without it, `children` gets the empty data. */\n  empty?: ReactNode\n  /** Extra props for the error, such as `details`, the API's `message` or a `dark` tone. */\n  errorProps?: Pick<ErrorStateProps, \"details\" | \"kind\" | \"message\" | \"tone\">\n  errorSize?: ErrorStateSize\n  errorTitle?: string\n  isEmpty?: (data: T) => boolean\n  /** Defaults to `SkeletonRows`; `null` shows nothing while loading. */\n  pending?: ReactNode\n  pendingLabel?: string\n  query: UseQueryResult<T>\n}\n\nfunction hasNoItems(data: unknown): boolean {\n  return Array.isArray(data) && data.length === 0\n}\n\n/** One way to show a read everywhere: skeleton, error with retry, empty, then the data. */\nexport function QueryView<T>({\n  query,\n  pending,\n  pendingLabel,\n  empty,\n  isEmpty = hasNoItems,\n  errorProps,\n  errorSize = \"section\",\n  errorTitle,\n  className,\n  children,\n}: QueryViewProps<T>) {\n  const { data } = query\n\n  const retry = () => {\n    void query.refetch()\n  }\n\n  if (data === undefined) {\n    if (query.isError) {\n      return (\n        <ErrorState\n          className={className}\n          error={query.error}\n          onRetry={retry}\n          retrying={query.isFetching}\n          size={errorSize}\n          title={errorTitle}\n          {...errorProps}\n        />\n      )\n    }\n\n    // A disabled query waits for its input: there is nothing to load yet.\n    if (query.fetchStatus === \"idle\" || pending === null) {\n      return null\n    }\n\n    if (query.fetchStatus === \"paused\") {\n      return (\n        <ErrorState\n          className={className}\n          error={null}\n          offline\n          onRetry={retry}\n          size={errorSize}\n          tone={errorProps?.tone}\n        />\n      )\n    }\n\n    return (\n      <Pending className={className} label={pendingLabel}>\n        {pending ?? <SkeletonRows />}\n      </Pending>\n    )\n  }\n\n  return empty !== undefined && isEmpty(data) ? empty : children(data)\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

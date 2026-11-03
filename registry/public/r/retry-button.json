@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "retry-button",
+  "title": "Retry Button",
+  "description": "Bouton « Réessayer » avec état en cours.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/retry-button.tsx",
+      "content": "import { RotateCcw } from \"lucide-react\"\nimport {\n  Button,\n  type ButtonSize,\n  type ButtonVariant,\n} from \"@/components/ui/button\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nexport function RetryButton({\n  onRetry,\n  retrying = false,\n  size = \"sm\",\n  variant = \"secondary\",\n  className,\n}: {\n  className?: string\n  onRetry: () => void\n  retrying?: boolean\n  size?: ButtonSize\n  variant?: ButtonVariant\n}) {\n  const labels = useUiLabels()\n\n  return (\n    <Button\n      className={className}\n      loading={retrying}\n      onClick={onRetry}\n      size={size}\n      variant={variant}\n    >\n      {retrying ? null : <RotateCcw aria-hidden=\"true\" className=\"size-4\" />}\n      {labels.retry}\n    </Button>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

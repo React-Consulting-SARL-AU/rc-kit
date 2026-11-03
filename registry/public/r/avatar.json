@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "Photo ronde ou initiales en repli (Base UI Avatar), tailles xs→xl, couleur choisie par la personne ; exporte aussi `initials()`.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/avatar.tsx",
+      "content": "import { Avatar as BaseAvatar } from \"@base-ui/react/avatar\"\nimport { cn } from \"@/lib/utils\"\n\nexport type AvatarSize = \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"\n\nexport type AvatarTone = \"ink\" | \"accent\" | \"soft\"\n\nconst SIZES: Record<AvatarSize, string> = {\n  xs: \"size-6 text-xs\",\n  sm: \"size-8 text-sm\",\n  md: \"size-10 text-base\",\n  lg: \"size-16 text-2xl\",\n  xl: \"size-24 text-4xl\",\n}\n\nconst PIXELS: Record<AvatarSize, number> = {\n  xs: 24,\n  sm: 32,\n  md: 40,\n  lg: 64,\n  xl: 96,\n}\n\nconst TONES: Record<AvatarTone, string> = {\n  ink: \"bg-ink text-chalk\",\n  accent: \"bg-accent text-accent-ink\",\n  soft: \"bg-accent-soft text-accent-deep\",\n}\n\nconst WORD_RE = /\\s+/\n\nexport function initials(name: string): string {\n  return name\n    .trim()\n    .split(WORD_RE)\n    .filter(Boolean)\n    .slice(0, 2)\n    .map((word) => word[0]?.toUpperCase() ?? \"\")\n    .join(\"\")\n}\n\nexport interface AvatarProps {\n  className?: string\n  /** A colour the person picked, behind the initials when there is no picture. */\n  color?: string\n  image?: string | null\n  name: string\n  size?: AvatarSize\n  tone?: AvatarTone\n}\n\nexport function Avatar({\n  name,\n  image,\n  color,\n  size = \"md\",\n  tone = \"ink\",\n  className,\n}: AvatarProps) {\n  return (\n    <BaseAvatar.Root\n      aria-hidden=\"true\"\n      className={cn(\n        \"relative grid shrink-0 select-none place-items-center overflow-hidden rounded-full font-semibold leading-none\",\n        SIZES[size],\n        color ? \"text-chalk\" : TONES[tone],\n        className\n      )}\n      style={color ? { backgroundColor: color } : undefined}\n    >\n      {image ? (\n        <BaseAvatar.Image\n          alt=\"\"\n          className=\"absolute inset-0 size-full object-cover\"\n          decoding=\"async\"\n          draggable={false}\n          height={PIXELS[size]}\n          loading=\"lazy\"\n          src={image}\n          width={PIXELS[size]}\n        />\n      ) : null}\n      <BaseAvatar.Fallback>{initials(name)}</BaseAvatar.Fallback>\n    </BaseAvatar.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "character-counter",
+  "title": "Character Counter",
+  "description": "Jauge de longueur avec zone idéale (titres et meta descriptions SEO), statut court/idéal/long.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/character-counter.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\nexport interface LengthLimits {\n  idealMax: number\n  idealMin: number\n  max: number\n}\n\nexport type LengthStatus = \"empty\" | \"short\" | \"ideal\" | \"long\"\n\nexport const SEO_TITLE_LIMITS: LengthLimits = {\n  idealMin: 50,\n  idealMax: 60,\n  max: 70,\n}\n\nexport const SEO_DESCRIPTION_LIMITS: LengthLimits = {\n  idealMin: 140,\n  idealMax: 160,\n  max: 170,\n}\n\nexport function lengthStatus(\n  length: number,\n  limits: LengthLimits\n): LengthStatus {\n  if (length === 0) {\n    return \"empty\"\n  }\n\n  if (length < limits.idealMin) {\n    return \"short\"\n  }\n\n  return length <= limits.idealMax ? \"ideal\" : \"long\"\n}\n\nconst STATUS_STYLES: Record<LengthStatus, { bar: string; text: string }> = {\n  empty: { bar: \"bg-line-strong\", text: \"text-ink-3\" },\n  short: { bar: \"bg-warn\", text: \"text-warn\" },\n  ideal: { bar: \"bg-success\", text: \"text-success\" },\n  long: { bar: \"bg-danger\", text: \"text-danger\" },\n}\n\nexport const FRENCH_LENGTH_LABELS: Record<LengthStatus, string> = {\n  empty: \"automatique\",\n  short: \"un peu court\",\n  ideal: \"idéal\",\n  long: \"risque d'être coupé\",\n}\n\nexport interface CharacterCounterProps {\n  className?: string\n  id?: string\n  /** Words for each status; French by default. */\n  labels?: Record<LengthStatus, string>\n  length: number\n  limits: LengthLimits\n}\n\n/** A length gauge with its ideal band, for a title or a meta description; link it to the field with `aria-describedby`. */\nexport function CharacterCounter({\n  length,\n  limits,\n  labels = FRENCH_LENGTH_LABELS,\n  className,\n  id,\n}: CharacterCounterProps) {\n  const status = lengthStatus(length, limits)\n  const style = STATUS_STYLES[status]\n\n  return (\n    <span\n      className={cn(\"mt-1.5 flex items-center gap-2.5 text-xs\", className)}\n      id={id}\n    >\n      <span\n        aria-hidden=\"true\"\n        className=\"relative h-1 flex-1 overflow-hidden rounded-full bg-line\"\n      >\n        <span\n          className=\"absolute inset-y-0 bg-success-soft\"\n          style={{\n            left: `${(limits.idealMin / limits.max) * 100}%`,\n            width: `${((limits.idealMax - limits.idealMin) / limits.max) * 100}%`,\n          }}\n        />\n        <span\n          className={cn(\n            \"absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-300\",\n            style.bar\n          )}\n          style={{ width: `${Math.min(100, (length / limits.max) * 100)}%` }}\n        />\n      </span>\n      <span className={cn(\"shrink-0 font-medium tabular-nums\", style.text)}>\n        {length} / {limits.max} · {labels[status]}\n      </span>\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

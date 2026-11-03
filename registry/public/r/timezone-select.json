@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timezone-select",
+  "title": "Timezone Select",
+  "description": "Tous les fuseaux IANA groupés par région avec décalage du jour, préférés en tête.",
+  "registryDependencies": [
+    "@rc/search-select",
+    "@rc/select",
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/timezone-select.tsx",
+      "content": "import { useMemo } from \"react\"\nimport { SearchSelect } from \"@/components/ui/search-select\"\nimport type {\n  SelectControlProps,\n  SelectGroup,\n  SelectOption,\n} from \"@/components/ui/select\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nconst DEFAULT_PREFERRED = [\"Europe/Paris\", \"Africa/Casablanca\", \"UTC\"]\n\n/** IANA areas as UN M49 regions, so `Intl.DisplayNames` names them in the reader's language. */\nconst AREA_REGIONS: Record<string, string> = {\n  Africa: \"002\",\n  America: \"019\",\n  Antarctica: \"AQ\",\n  Asia: \"142\",\n  Australia: \"AU\",\n  Europe: \"150\",\n  Pacific: \"009\",\n}\n\nfunction offsetLabel(zone: string, at: Date): string {\n  const part = new Intl.DateTimeFormat(\"en-GB\", {\n    timeZone: zone,\n    timeZoneName: \"shortOffset\",\n  })\n    .formatToParts(at)\n    .find((entry) => entry.type === \"timeZoneName\")\n\n  return part?.value.replace(\"GMT\", \"UTC\") ?? \"UTC\"\n}\n\nfunction supportedZones(preferred: readonly string[]): string[] {\n  const all =\n    typeof Intl.supportedValuesOf === \"function\"\n      ? Intl.supportedValuesOf(\"timeZone\")\n      : [...preferred]\n\n  return all.includes(\"UTC\") ? all : [...all, \"UTC\"]\n}\n\nexport type TimezoneSelectProps = Omit<\n  SelectControlProps<string>,\n  \"options\"\n> & {\n  /** The group of zones that belong to no continent (oceans, UTC offsets). */\n  otherLabel: string\n  /** Zones listed first, in this order. */\n  preferred?: readonly string[]\n  preferredLabel: string\n}\n\n/** Every IANA zone, the usual ones first, grouped by region, each with today's offset. */\nexport function TimezoneSelect({\n  preferredLabel,\n  otherLabel,\n  preferred = DEFAULT_PREFERRED,\n  ...props\n}: TimezoneSelectProps) {\n  const { locale } = useUiLabels()\n\n  const options = useMemo((): SelectGroup[] => {\n    const now = new Date()\n    const names = new Intl.DisplayNames([locale], { type: \"region\" })\n    const byRegion = new Map<string, SelectOption[]>()\n\n    for (const zone of supportedZones(preferred)) {\n      if (preferred.includes(zone)) {\n        continue\n      }\n\n      const area = AREA_REGIONS[zone.split(\"/\")[0] ?? \"\"]\n      const region = area ? (names.of(area) ?? otherLabel) : otherLabel\n      const city = zone.slice(zone.indexOf(\"/\") + 1).replaceAll(\"_\", \" \")\n      const list = byRegion.get(region) ?? []\n\n      list.push({ hint: offsetLabel(zone, now), label: city, value: zone })\n      byRegion.set(region, list)\n    }\n\n    const first = {\n      label: preferredLabel,\n      options: preferred.map((zone) => ({\n        hint: offsetLabel(zone, now),\n        label: zone.replaceAll(\"_\", \" \"),\n        value: zone,\n      })),\n    }\n    const regions = [...byRegion.entries()]\n      .toSorted(([a], [b]) => {\n        if (a === otherLabel || b === otherLabel) {\n          return Number(a === otherLabel) - Number(b === otherLabel)\n        }\n\n        return a.localeCompare(b, locale)\n      })\n      .map(([label, zones]) => ({ label, options: zones }))\n\n    return [first, ...regions]\n  }, [preferredLabel, otherLabel, preferred, locale])\n\n  return <SearchSelect options={options} {...props} />\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

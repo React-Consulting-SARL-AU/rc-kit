@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-section",
+  "title": "Form Section",
+  "description": "Section titrée d'un formulaire long, avec description et action.",
+  "registryDependencies": [
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/form-section.tsx",
+      "content": "import type { ReactNode } from \"react\"\nimport { cn } from \"@/lib/utils\"\n\nexport function FormSection({\n  title,\n  description,\n  action,\n  children,\n  className,\n}: {\n  action?: ReactNode\n  children: ReactNode\n  className?: string\n  description?: ReactNode\n  title: string\n}) {\n  return (\n    <section className={cn(\"flex flex-col gap-4\", className)}>\n      <header className=\"flex flex-col gap-1 border-b border-line pb-2.5\">\n        <div className=\"flex items-center justify-between gap-3\">\n          <h3 className=\"font-display text-base font-semibold leading-tight text-ink\">\n            {title}\n          </h3>\n          {action}\n        </div>\n        {description ? (\n          <p className=\"text-sm leading-snug text-ink-3\">{description}</p>\n        ) : null}\n      </header>\n      {children}\n    </section>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stale-notice",
+  "title": "Stale Notice",
+  "description": "Avis unique quand des actualisations échouent alors que les anciennes données restent affichées.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/retry-button",
+    "@rc/ui-labels",
+    "@rc/use-stale-queries",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/stale-notice.tsx",
+      "content": "import { CloudOff } from \"lucide-react\"\nimport { RetryButton } from \"@/components/ui/retry-button\"\nimport { useStaleQueries } from \"@/hooks/use-stale-queries\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\n/** One notice for the whole page when refreshes fail but the last data loaded is still on screen. */\nexport function StaleNotice({ className }: { className?: string }) {\n  const labels = useUiLabels()\n  const { stale, retry, retrying } = useStaleQueries()\n\n  if (!stale) {\n    return null\n  }\n\n  return (\n    <div\n      className={cn(\n        \"reveal flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border-l-4 border-warn bg-warn-soft py-1.5 pr-1.5 pl-4 text-sm\",\n        className\n      )}\n      role=\"status\"\n    >\n      <CloudOff aria-hidden=\"true\" className=\"size-4 shrink-0 text-warn\" />\n      <p className=\"min-w-0 flex-1 py-1 leading-snug text-ink-2\">\n        {labels.stale}\n      </p>\n      <RetryButton onRetry={retry} retrying={retrying} variant=\"ghost\" />\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

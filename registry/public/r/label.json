@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label",
+  "title": "Label",
+  "description": "Libellé de champ avec marque obligatoire ou mention facultatif.",
+  "registryDependencies": [
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/label.tsx",
+      "content": "import type { LabelHTMLAttributes } from \"react\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {\n  optional?: boolean\n  required?: boolean\n}\n\nexport const LABEL_CLASS_NAME = \"text-sm font-medium leading-5 text-ink\"\n\nexport function Label({\n  className,\n  children,\n  optional = false,\n  required = false,\n  ...props\n}: LabelProps) {\n  const labels = useUiLabels()\n\n  return (\n    <label className={cn(LABEL_CLASS_NAME, className)} {...props}>\n      {children}\n      {required ? (\n        <>\n          <span aria-hidden=\"true\" className=\"ml-0.5 text-danger\">\n            *\n          </span>\n          <span className=\"sr-only\"> ({labels.required})</span>\n        </>\n      ) : null}\n      {optional && !required ? (\n        <span className=\"ml-1.5 text-xs font-normal text-ink-3\">\n          {labels.optional}\n        </span>\n      ) : null}\n    </label>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

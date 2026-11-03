@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-sheet",
+  "title": "Form Sheet",
+  "description": "Sheet d'édition d'un enregistrement branchée sur react-hook-form : vrai formulaire, reset à l'ouverture, garde des modifications, pied standard.",
+  "dependencies": [
+    "react-hook-form@^7.91.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/sheet",
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/form-sheet.tsx",
+      "content": "import { type ReactNode, type RefObject, useEffect, useId, useRef } from \"react\"\nimport type { FieldValues, UseFormReturn } from \"react-hook-form\"\nimport { Button } from \"@/components/ui/button\"\nimport { Sheet } from \"@/components/ui/sheet\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nexport interface FormSheetProps<Input extends FieldValues, Output> {\n  children: ReactNode\n  /** Sits at the start of the footer: usually a `ConfirmButton` that deletes. */\n  danger?: ReactNode\n  /** Values the form starts from each time the sheet opens; leave it out to reset the form yourself. */\n  defaults?: NoInfer<Input>\n  description?: string\n  /** Unsaved state the form does not hold (picked files, a list edited apart). */\n  dirty?: boolean\n  form: UseFormReturn<Input, unknown, Output>\n  initialFocus?: RefObject<HTMLElement | null>\n  onOpenChange: (open: boolean) => void\n  onSubmit: (values: Output) => unknown\n  open: boolean\n  size?: \"md\" | \"lg\"\n  submitLabel?: string\n  submitting?: boolean\n  title: string\n}\n\n/** A sheet that edits one thing: a real form (Enter submits), field errors through `Field`, a guard on unsaved input, the standard footer. */\nexport function FormSheet<Input extends FieldValues, Output = Input>({\n  open,\n  onOpenChange,\n  title,\n  description,\n  form,\n  defaults,\n  dirty = false,\n  children,\n  onSubmit,\n  submitting = false,\n  submitLabel,\n  danger,\n  initialFocus,\n  size,\n}: FormSheetProps<Input, Output>) {\n  const labels = useUiLabels()\n  const formId = useId()\n  const latestDefaults = useRef(defaults)\n\n  latestDefaults.current = defaults\n\n  useEffect(() => {\n    if (open && latestDefaults.current) {\n      form.reset(latestDefaults.current)\n    }\n  }, [open, form])\n\n  const submit = form.handleSubmit(async (values) => {\n    try {\n      await onSubmit(values)\n    } catch {\n      // The caller's mutation already reported the error; the form only has to stay open.\n    }\n  })\n\n  return (\n    <Sheet\n      description={description}\n      dirty={(form.formState.isDirty || dirty) && !submitting}\n      footer={\n        <>\n          {danger ? <div className=\"mr-auto flex\">{danger}</div> : null}\n          <Button onClick={() => onOpenChange(false)} variant=\"ghost\">\n            {labels.cancel}\n          </Button>\n          <Button\n            form={formId}\n            loading={submitting}\n            type=\"submit\"\n            variant=\"primary\"\n          >\n            {submitLabel ?? labels.save}\n          </Button>\n        </>\n      }\n      initialFocus={initialFocus}\n      onOpenChange={onOpenChange}\n      open={open}\n      size={size}\n      title={title}\n    >\n      <form\n        className=\"flex flex-col gap-6\"\n        id={formId}\n        noValidate\n        onSubmit={(event) => {\n          event.stopPropagation()\n          void submit(event)\n        }}\n      >\n        {children}\n      </form>\n    </Sheet>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

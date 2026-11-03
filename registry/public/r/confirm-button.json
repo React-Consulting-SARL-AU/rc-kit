@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-button",
+  "title": "Confirm Button",
+  "description": "Action destructive confirmée par un second clic dans les 4 s, sans boîte de dialogue ; texte ou icône seule.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/button",
+    "@rc/icon-button",
+    "@rc/tooltip",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/confirm-button.tsx",
+      "content": "import { Check, type LucideIcon } from \"lucide-react\"\nimport { type ReactNode, useEffect, useState } from \"react\"\nimport { Button, type ButtonProps } from \"@/components/ui/button\"\nimport { iconButtonSizeClassName } from \"@/components/ui/icon-button\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nconst CONFIRM_WINDOW_MS = 4000\n\ninterface ConfirmButtonBaseProps extends Omit<\n  ButtonProps,\n  \"aria-label\" | \"children\" | \"onClick\"\n> {\n  confirmLabel?: string\n  /** What the second tap will do, shown while the button waits for it. */\n  description?: string\n  onConfirm: () => void\n}\n\nexport type ConfirmButtonProps = ConfirmButtonBaseProps &\n  (\n    | { children: ReactNode; icon?: never; label?: never }\n    | { children?: never; icon: LucideIcon; label: string }\n  )\n\n/** A destructive action asks for a second tap instead of a browser dialog. */\nexport function ConfirmButton({\n  onConfirm,\n  confirmLabel,\n  description,\n  children,\n  icon: Icon,\n  label,\n  className,\n  size = \"md\",\n  variant = \"danger\",\n  ...props\n}: ConfirmButtonProps) {\n  const labels = useUiLabels()\n  const [armed, setArmed] = useState(false)\n  const confirmText = confirmLabel ?? labels.confirm\n  const announced = description ? `${confirmText}. ${description}` : confirmText\n\n  useEffect(() => {\n    if (!armed) {\n      return\n    }\n\n    const timer = setTimeout(() => setArmed(false), CONFIRM_WINDOW_MS)\n\n    return () => clearTimeout(timer)\n  }, [armed])\n\n  const iconOnly = Icon !== undefined && label !== undefined\n\n  let content: ReactNode = children ?? null\n\n  if (iconOnly) {\n    content = armed ? (\n      <Check aria-hidden=\"true\" className=\"size-4\" />\n    ) : (\n      <Icon aria-hidden=\"true\" className=\"size-4\" />\n    )\n  } else if (armed) {\n    content = confirmText\n  }\n\n  const button = (\n    <Button\n      {...props}\n      className={cn(\n        iconOnly && iconButtonSizeClassName(size === \"sm\" ? \"sm\" : \"md\"),\n        className\n      )}\n      onClick={() => {\n        if (armed) {\n          setArmed(false)\n          onConfirm()\n        } else {\n          setArmed(true)\n        }\n      }}\n      size={size}\n      variant={armed ? \"destructive\" : variant}\n    >\n      {content}\n    </Button>\n  )\n\n  const status = (\n    <span className=\"sr-only\" role=\"status\">\n      {armed ? announced : \"\"}\n    </span>\n  )\n\n  if (iconOnly) {\n    return (\n      <>\n        <Tooltip label={armed ? announced : label}>{button}</Tooltip>\n        {status}\n      </>\n    )\n  }\n\n  if (!description) {\n    return (\n      <>\n        {button}\n        {status}\n      </>\n    )\n  }\n\n  return (\n    <span className=\"inline-flex flex-wrap items-center gap-x-3 gap-y-1\">\n      {button}\n      {armed ? (\n        <span aria-hidden=\"true\" className=\"text-sm text-ink-2\">\n          {description}\n        </span>\n      ) : null}\n      {status}\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

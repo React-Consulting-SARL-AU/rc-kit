@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-error",
+  "title": "Field Error",
+  "description": "Message d'erreur de champ en `role=alert`, couleur danger et icône.",
+  "dependencies": [
+    "lucide-react@^1.66.0"
+  ],
+  "files": [
+    {
+      "path": "src/ui/field-error.tsx",
+      "content": "import { CircleAlert } from \"lucide-react\"\n\nexport function FieldError({\n  children,\n  id,\n}: {\n  children?: string | null\n  id?: string\n}) {\n  if (!children) {\n    return null\n  }\n\n  return (\n    <p\n      className=\"flex items-start gap-1.5 text-sm font-medium leading-snug text-danger\"\n      id={id}\n      role=\"alert\"\n    >\n      <CircleAlert aria-hidden=\"true\" className=\"mt-0.5 size-3.5 shrink-0\" />\n      {children}\n    </p>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

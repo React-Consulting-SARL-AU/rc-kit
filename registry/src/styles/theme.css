@@ -1,0 +1,156 @@
+@theme {
+  --color-paper: oklch(0.985 0 0);
+  --color-surface: oklch(1 0 0);
+  --color-ink: oklch(0.21 0.006 286);
+  --color-ink-2: oklch(0.37 0.013 286);
+  --color-ink-3: oklch(0.5 0.014 286);
+  /* Decorative only (icons, rules, placeholders): too light for text on paper. */
+  --color-ink-4: oklch(0.7 0.012 286);
+  --color-line: oklch(0.92 0.004 286);
+  --color-line-strong: oklch(0.82 0.008 286);
+
+  --color-accent: oklch(0.55 0.2 262);
+  --color-accent-deep: oklch(0.47 0.2 262);
+  --color-accent-soft: oklch(0.95 0.03 262);
+  --color-accent-ink: oklch(1 0 0);
+
+  --color-danger: oklch(0.55 0.21 27);
+  --color-danger-soft: oklch(0.96 0.03 27);
+  --color-success: oklch(0.52 0.13 152);
+  --color-success-soft: oklch(0.96 0.04 152);
+  --color-warn: oklch(0.58 0.13 70);
+  --color-warn-soft: oklch(0.96 0.05 85);
+
+  --color-night: oklch(0.18 0.005 286);
+  --color-night-2: oklch(0.24 0.006 286);
+  --color-night-line: oklch(0.32 0.008 286);
+  --color-chalk: oklch(0.97 0.002 286);
+  --color-chalk-2: oklch(0.72 0.01 286);
+
+  --font-sans:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: var(--font-sans);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-pop-in: pop-in 0.18s var(--ease-out-expo) both;
+  --animate-rise: rise 0.5s var(--ease-out-expo) both;
+  --animate-sheet-up: sheet-up 0.3s var(--ease-out-expo) both;
+
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+@utility reveal {
+  animation: var(--animate-rise);
+  animation-delay: calc(var(--reveal-index, 0) * 60ms);
+}
+
+@utility shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(
+        --shimmer-color,
+        color-mix(in oklab, var(--color-surface) 70%, transparent)
+      )
+      50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Unlayered on purpose: it must win over the controls' own utility classes. */
+[data-field-highlight]
+  :is(
+    input:not([type="hidden"], [type="checkbox"]),
+    textarea,
+    [role="combobox"]:not(input),
+    [contenteditable="true"]
+  ),
+[data-field-highlight] [data-inline-control] {
+  border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-soft) 28%,
+    var(--color-surface)
+  );
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 8%, transparent);
+}
+
+@layer base {
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

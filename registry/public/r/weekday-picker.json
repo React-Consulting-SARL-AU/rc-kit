@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "weekday-picker",
+  "title": "Weekday Picker",
+  "description": "Choix de plusieurs jours de la semaine (ISO 1 = lundi), noms localisés.",
+  "registryDependencies": [
+    "@rc/label",
+    "@rc/ui-labels",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/weekday-picker.tsx",
+      "content": "import { LABEL_CLASS_NAME } from \"@/components/ui/label\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\nimport { cn } from \"@/lib/utils\"\n\nconst WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const\n\n/** ISO weekday 1 (Monday) to 7; 2024-01-01 is a Monday, so day n falls on 2024-01-0n. */\nexport function weekdayName(\n  day: number,\n  locale: string,\n  width: \"long\" | \"short\" = \"long\"\n): string {\n  return new Intl.DateTimeFormat(locale, {\n    timeZone: \"UTC\",\n    weekday: width,\n  }).format(new Date(Date.UTC(2024, 0, day)))\n}\n\n/** Several days of the week, as ISO numbers (1 = Monday). */\nexport function WeekdayPicker({\n  label,\n  onChange,\n  value,\n  className,\n}: {\n  className?: string\n  label: string\n  onChange: (weekdays: number[]) => void\n  value: number[]\n}) {\n  const { locale } = useUiLabels()\n\n  const toggle = (day: number) =>\n    onChange(\n      value.includes(day)\n        ? value.filter((entry) => entry !== day)\n        : [...value, day].toSorted((a, b) => a - b)\n    )\n\n  return (\n    <fieldset className={cn(\"flex min-w-0 flex-col\", className)}>\n      <legend className={cn(LABEL_CLASS_NAME, \"mb-2\")}>{label}</legend>\n      <div className=\"grid grid-cols-7 gap-1.5\">\n        {WEEKDAYS.map((day) => {\n          const active = value.includes(day)\n\n          return (\n            <button\n              aria-label={weekdayName(day, locale)}\n              aria-pressed={active}\n              className={cn(\n                \"grid min-h-10 place-items-center rounded-md border text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-coarse:min-h-11\",\n                active\n                  ? \"border-accent bg-accent text-accent-ink\"\n                  : \"border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink\"\n              )}\n              key={day}\n              onClick={() => toggle(day)}\n              type=\"button\"\n            >\n              {weekdayName(day, locale, \"short\").replace(\".\", \"\")}\n            </button>\n          )\n        })}\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

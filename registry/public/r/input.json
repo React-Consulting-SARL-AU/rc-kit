@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "title": "Input",
+  "description": "Champ texte aux tokens du kit, unité optionnelle dans le champ (€, km), relié au `Field` ; exporte `CONTROL_CLASS_NAME`.",
+  "registryDependencies": [
+    "@rc/field",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/input.tsx",
+      "content": "import type { ComponentProps, CSSProperties, InputHTMLAttributes } from \"react\"\nimport { joinIds, useFieldControl } from \"@/components/ui/field\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface InputProps extends ComponentProps<\"input\"> {\n  /** A short unit shown inside the end of the box: €, km, min. */\n  unit?: string\n}\n\nexport const CONTROL_CLASS_NAME = cn(\n  \"min-h-10 w-full rounded-md border border-line bg-surface text-base leading-snug text-ink sm:text-sm\",\n  \"transition-[border-color,box-shadow,background-color] duration-200 ease-out-expo\",\n  \"hover:border-line-strong\",\n  \"focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/20\",\n  \"disabled:cursor-not-allowed disabled:border-dashed disabled:bg-paper disabled:text-ink-3 disabled:hover:border-line\",\n  \"aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20\"\n)\n\nexport function useControlAria({\n  id,\n  \"aria-describedby\": describedBy,\n  \"aria-invalid\": invalid,\n}: {\n  \"aria-describedby\"?: string\n  \"aria-invalid\"?: InputHTMLAttributes<HTMLElement>[\"aria-invalid\"]\n  id?: string\n}) {\n  const field = useFieldControl(id)\n\n  return {\n    \"aria-describedby\": joinIds(describedBy, field.describedBy),\n    \"aria-invalid\": invalid ?? field.invalid,\n    id: field.id,\n  }\n}\n\nexport function Input({ className, unit, ...props }: InputProps) {\n  const aria = useControlAria(props)\n\n  if (!unit) {\n    return (\n      <input\n        className={cn(\n          CONTROL_CLASS_NAME,\n          \"px-3 placeholder:text-ink-4\",\n          className\n        )}\n        {...props}\n        {...aria}\n      />\n    )\n  }\n\n  const unitStyle = { \"--unit-chars\": unit.length } as CSSProperties\n\n  return (\n    <div className={cn(\"relative\", className)} style={unitStyle}>\n      <input\n        className={cn(\n          CONTROL_CLASS_NAME,\n          \"pr-[max(2.75rem,calc(var(--unit-chars)*1ch+1.5rem))] pl-3 placeholder:text-ink-4\"\n        )}\n        {...props}\n        {...aria}\n      />\n      <span\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute inset-y-0 right-0 grid min-w-10 place-items-center px-3 text-sm font-medium text-ink-3\"\n      >\n        {unit}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-header",
+  "title": "Page Header",
+  "description": "En-tête de page : surtitre, titre, description et zone d'actions.",
+  "registryDependencies": [
+    "@rc/eyebrow"
+  ],
+  "files": [
+    {
+      "path": "src/ui/page-header.tsx",
+      "content": "import type { ReactNode, Ref } from \"react\"\nimport { Eyebrow } from \"@/components/ui/eyebrow\"\n\nexport interface PageHeaderProps {\n  actions?: ReactNode\n  /** The node `PageActionsProvider` portals into, when child routes fill the actions. */\n  actionsRef?: Ref<HTMLDivElement>\n  description?: string\n  eyebrow?: string\n  title: string\n}\n\nexport function PageHeader({\n  title,\n  eyebrow,\n  description,\n  actions,\n  actionsRef,\n}: PageHeaderProps) {\n  return (\n    <header className=\"reveal mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between\">\n      <div className=\"flex min-w-0 flex-col gap-2\">\n        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}\n        <h1 className=\"font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl\">\n          {title}\n        </h1>\n        {description ? (\n          <p className=\"max-w-prose leading-snug text-ink-2\">{description}</p>\n        ) : null}\n      </div>\n      <div className=\"flex shrink-0 gap-2 empty:hidden\" ref={actionsRef}>\n        {actions}\n      </div>\n    </header>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-stack",
+  "title": "Avatar Stack",
+  "description": "Quelques avatars superposés suivis d'un « +n » pour le reste.",
+  "registryDependencies": [
+    "@rc/avatar",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/avatar-stack.tsx",
+      "content": "import { Avatar, type AvatarSize } from \"@/components/ui/avatar\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface StackedPerson {\n  id: string\n  image?: string | null\n  name: string\n}\n\nexport function AvatarStack({\n  people,\n  max = 3,\n  size = \"xs\",\n  className,\n}: {\n  className?: string\n  max?: number\n  people: StackedPerson[]\n  size?: AvatarSize\n}) {\n  const shown = people.slice(0, max)\n  const hidden = people.length - shown.length\n\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={cn(\"flex shrink-0 -space-x-1.5\", className)}\n    >\n      {shown.map((person) => (\n        <Avatar\n          className=\"ring-2 ring-surface\"\n          image={person.image}\n          key={person.id}\n          name={person.name}\n          size={size}\n        />\n      ))}\n      {hidden > 0 ? (\n        <span className=\"z-0 grid size-6 place-items-center rounded-full bg-line text-xs font-medium text-ink-2 ring-2 ring-surface\">\n          +{hidden}\n        </span>\n      ) : null}\n    </span>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

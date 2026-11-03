@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "month-day-select",
+  "title": "Month Day Select",
+  "description": "Jour de l'année sans année (MM-DD) en deux selects : début de saison, fermeture annuelle.",
+  "registryDependencies": [
+    "@rc/select",
+    "@rc/ui-labels"
+  ],
+  "files": [
+    {
+      "path": "src/ui/month-day-select.tsx",
+      "content": "import { Select } from \"@/components/ui/select\"\nimport { useUiLabels } from \"@/lib/ui-labels\"\n\nconst MONTHS = Array.from({ length: 12 }, (_, index) => index + 1)\n\n// A leap year, so 29 February stays a valid day of a yearly period.\nconst REFERENCE_YEAR = 2024\n\nconst pad = (value: number) => String(value).padStart(2, \"0\")\n\nfunction partsOf(value: string): [number, number] {\n  const [month = \"1\", day = \"1\"] = value.split(\"-\")\n\n  return [Number(month) || 1, Number(day) || 1]\n}\n\nexport function daysInMonth(month: number): number {\n  return new Date(Date.UTC(REFERENCE_YEAR, month, 0)).getUTCDate()\n}\n\nexport function formatMonthDay(value: string, locale: string): string {\n  const [month, day] = partsOf(value)\n\n  return new Intl.DateTimeFormat(locale, {\n    day: \"numeric\",\n    month: \"long\",\n    timeZone: \"UTC\",\n  }).format(new Date(Date.UTC(REFERENCE_YEAR, month - 1, day)))\n}\n\n/** A day of the year without its year, stored as MM-DD: the start of a season, a yearly closing. */\nexport function MonthDaySelect({\n  id,\n  dayLabel,\n  monthLabel,\n  onChange,\n  value,\n}: {\n  /** Accessible names of the two selects, such as \"Jour de début\" and \"Mois de début\". */\n  dayLabel: string\n  id: string\n  monthLabel: string\n  onChange: (value: string) => void\n  value: string\n}) {\n  const { locale } = useUiLabels()\n  const [month, day] = partsOf(value)\n  const lastDay = daysInMonth(month)\n  const monthName = new Intl.DateTimeFormat(locale, {\n    month: \"long\",\n    timeZone: \"UTC\",\n  })\n\n  return (\n    <div className=\"grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2\">\n      <Select\n        aria-label={dayLabel}\n        id={id}\n        onValueChange={(next) => onChange(`${pad(month)}-${pad(next)}`)}\n        options={Array.from({ length: lastDay }, (_, index) => ({\n          label: String(index + 1),\n          value: index + 1,\n        }))}\n        value={Math.min(day, lastDay)}\n      />\n      <Select\n        aria-label={monthLabel}\n        id={`${id}-month`}\n        onValueChange={(next) =>\n          onChange(`${pad(next)}-${pad(Math.min(day, daysInMonth(next)))}`)\n        }\n        options={MONTHS.map((option) => ({\n          label: monthName.format(\n            new Date(Date.UTC(REFERENCE_YEAR, option - 1, 1))\n          ),\n          value: option,\n        }))}\n        value={month}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
