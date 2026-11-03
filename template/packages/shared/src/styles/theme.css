@@ -1,0 +1,9 @@
+@import "./rc-theme.css";
+
+/* The project's palette: override here the tokens of rc-theme.css (registry @rc/theme), never in components. */
+@theme {
+  --color-accent: oklch(0.27 0.006 286);
+  --color-accent-deep: oklch(0.18 0.005 286);
+  --color-accent-soft: oklch(0.95 0.003 286);
+  --color-accent-ink: oklch(0.985 0 0);
+}

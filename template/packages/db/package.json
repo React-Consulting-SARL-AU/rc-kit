@@ -1,0 +1,34 @@
+{
+  "name": "@tpl/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/generated/prisma/client.ts",
+    "./cloudflare/client": "./src/generated/prisma-cloudflare/client.ts",
+    "./d1": "./src/d1.ts",
+    "./scope": "./src/scope.ts"
+  },
+  "scripts": {
+    "build": "bun run db:generate",
+    "check:types": "tsgo --noEmit --pretty false",
+    "db:generate": "prisma generate",
+    "db:migrate": "bun scripts/migrate.ts",
+    "db:migrate:new": "bun scripts/new-migration.ts",
+    "db:reset": "bun scripts/reset.ts",
+    "db:seed": "bun scripts/seed.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@prisma/adapter-d1": "catalog:",
+    "@prisma/client": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native-preview": "catalog:",
+    "prisma": "catalog:",
+    "typescript": "catalog:"
+  }
+}

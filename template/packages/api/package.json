@@ -1,0 +1,30 @@
+{
+  "name": "@tpl/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts",
+    "./media": "./src/media.ts",
+    "./cloudflare-env": "./src/cloudflare-env.d.ts"
+  },
+  "scripts": {
+    "check:types": "tsgo --noEmit --pretty false"
+  },
+  "dependencies": {
+    "@elysiajs/eden": "^1.4.9",
+    "@sinclair/typebox": "^0.34.52",
+    "@tpl/db": "workspace:*",
+    "@tpl/shared": "workspace:*",
+    "better-auth": "catalog:",
+    "elysia": "catalog:",
+    "exact-mirror": "^1.2.6",
+    "file-type": "^22.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@typescript/native-preview": "catalog:",
+    "typescript": "catalog:"
+  }
+}

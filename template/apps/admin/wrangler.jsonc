@@ -1,0 +1,80 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tpl-admin-local",
+  "account_id": "0123456789abcdef0123456789abcdef",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // The top level is local development: miniflare keeps D1 and R2 under .wrangler/state, keyed by the ids below.
+  // Production is env.production, which inherits no binding and no var: every addition goes to both levels.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tpl-d1-local",
+      "database_id": "tpl-d1-local",
+      "migrations_dir": "../../packages/db/migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tpl-r2-media-local" }],
+  // Locally no e-mail leaves the machine: ENVIRONMENT=local files each one in the dev toolbar's inbox.
+  "send_email": [{ "name": "EMAIL" }],
+  "ratelimits": [
+    {
+      "name": "MESSAGES_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  "vars": {
+    "ENVIRONMENT": "local",
+    "PUBLIC_SITE_URL": "http://localhost:4321",
+    "ADMIN_URL": "http://localhost:3000",
+    "EMAIL_FROM": "no-reply@example.com",
+    "ADMIN_EMAILS": "admin@example.com",
+  },
+  // Secrets come from .dev.vars (`rc op:sync` or `bun run bootstrap:local`); wrangler loads only those listed.
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "TURNSTILE_SECRET_KEY"],
+  },
+  "env": {
+    "production": {
+      "name": "tpl-admin-prod",
+      "upload_source_maps": true,
+      "routes": [{ "pattern": "admin.example.com", "custom_domain": true }],
+      // The id comes from `wrangler d1 create tpl-d1-prod`; enable read replication on it.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tpl-d1-prod",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../packages/db/migrations",
+        },
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "tpl-r2-media-prod" },
+      ],
+      // Cloudflare Email Service: the sending domain of EMAIL_FROM must be onboarded on the account.
+      "send_email": [{ "name": "EMAIL" }],
+      "ratelimits": [
+        {
+          "name": "MESSAGES_RATE_LIMITER",
+          "namespace_id": "1001",
+          "simple": { "limit": 5, "period": 60 },
+        },
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "PUBLIC_SITE_URL": "https://www.example.com",
+        "ADMIN_URL": "https://admin.example.com",
+        "EMAIL_FROM": "no-reply@example.com",
+        "ADMIN_EMAILS": "admin@example.com",
+      },
+      "secrets": {
+        "required": ["BETTER_AUTH_SECRET", "TURNSTILE_SECRET_KEY"],
+      },
+    },
+  },
+}

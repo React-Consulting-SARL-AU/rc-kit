@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@tpl/shared/theme.css";
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+}

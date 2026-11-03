@@ -1,0 +1,78 @@
+---
+import {
+  TURNSTILE_SITE_KEY,
+  TURNSTILE_TEST_SITE_KEY,
+} from "@tpl/shared/edge/turnstile"
+import { MESSAGE_LIMITS } from "@tpl/shared/message-rules"
+
+const siteKey = import.meta.env.DEV ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY
+
+const FIELD_CLASS =
+  "min-h-10 w-full rounded-md border border-line bg-surface px-3 text-base text-ink placeholder:text-ink-4 hover:border-line-strong focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/20"
+---
+
+<form
+  data-contact-form
+  data-turnstile-site-key={siteKey}
+  data-state="idle"
+  class="group flex flex-col gap-5 rounded-lg border border-line bg-surface p-6"
+  novalidate
+>
+  <div class="flex flex-col gap-2">
+    <label for="contact-name" class="text-sm font-medium text-ink">Nom</label>
+    <input
+      id="contact-name"
+      name="name"
+      required
+      autocomplete="name"
+      minlength={MESSAGE_LIMITS.name.min}
+      maxlength={MESSAGE_LIMITS.name.max}
+      class={FIELD_CLASS}
+    />
+  </div>
+  <div class="flex flex-col gap-2">
+    <label for="contact-email" class="text-sm font-medium text-ink">E-mail</label>
+    <input
+      id="contact-email"
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      maxlength={MESSAGE_LIMITS.email.max}
+      class={FIELD_CLASS}
+    />
+  </div>
+  <div class="flex flex-col gap-2">
+    <label for="contact-body" class="text-sm font-medium text-ink">Message</label>
+    <textarea
+      id="contact-body"
+      name="body"
+      required
+      rows="5"
+      minlength={MESSAGE_LIMITS.body.min}
+      maxlength={MESSAGE_LIMITS.body.max}
+      class:list={[FIELD_CLASS, "py-2"]}></textarea>
+  </div>
+  <div class="hidden" aria-hidden="true">
+    <label for="contact-website">Site web</label>
+    <input id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <div data-turnstile-slot></div>
+  <p
+    data-form-status
+    role="status"
+    aria-live="polite"
+    class="hidden text-sm group-data-[state=error]:block group-data-[state=error]:text-danger group-data-[state=sent]:block group-data-[state=sent]:text-success"
+  >
+  </p>
+  <button
+    type="submit"
+    class="inline-flex min-h-10 items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-deep disabled:cursor-progress disabled:bg-ink-4"
+  >
+    Envoyer
+  </button>
+</form>
+
+<script>
+  import "@/scripts/contact-form"
+</script>

@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
+  "project": "rc-template",
+  "prefix": "tpl",
+  "account": "react-consulting",
+  "apps": {
+    "admin": { "path": "apps/admin" },
+    "web": { "path": "apps/web", "dependsOn": ["admin"] }
+  },
+  "onePassword": {
+    "vault": "DEV - React Consulting",
+    "items": {
+      "dev": "rc-template",
+      "production": "rc-template-prod"
+    }
+  },
+  "devEnvFiles": [
+    { "path": "apps/admin/.dev.vars" },
+    { "path": "apps/web/.env", "include": ["PUBLIC_*"] }
+  ],
+  "naming": {
+    "legacy": []
+  }
+}

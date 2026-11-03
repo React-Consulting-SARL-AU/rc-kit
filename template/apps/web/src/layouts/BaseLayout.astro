@@ -1,0 +1,29 @@
+---
+import { PROJECT_TITLE } from "@tpl/shared/project"
+import { DEFAULT_LOCALE, LOCALE_TAGS } from "@tpl/shared/locales"
+import "@/styles/global.css"
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = PROJECT_TITLE,
+  description = `${PROJECT_TITLE} : site public.`,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang={LOCALE_TAGS[DEFAULT_LOCALE]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-dvh bg-paper text-ink antialiased">
+    <slot />
+  </body>
+</html>

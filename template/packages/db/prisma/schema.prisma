@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client"
+  runtime  = "bun"
+  output   = "../src/generated/prisma"
+}
+
+// The small query compiler trades a little speed for a Worker that fits the size limit and starts faster.
+generator cloudflareClient {
+  provider      = "prisma-client"
+  runtime       = "cloudflare"
+  output        = "../src/generated/prisma-cloudflare"
+  compilerBuild = "small"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// User through Verification follow Better Auth's core schema: keep them in step with its version.
+
+model User {
+  id            String   @id
+  name          String
+  email         String
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// A message sent from the public site's contact form.
+model Message {
+  id        String   @id
+  name      String
+  email     String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("message")
+}

@@ -1,0 +1,26 @@
+---
+import { PROJECT_TITLE } from "@tpl/shared/project"
+import ContactForm from "@/components/ContactForm.astro"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+---
+
+<BaseLayout>
+  <main class="mx-auto flex max-w-3xl flex-col gap-16 px-4 py-20">
+    <header class="flex flex-col gap-4">
+      <p class="text-sm font-semibold text-ink-3">{PROJECT_TITLE}</p>
+      <h1 class="font-display text-4xl font-semibold tracking-tight text-balance">
+        Un site public Astro, un back office TanStack Start, une API Elysia.
+      </h1>
+      <p class="max-w-xl text-lg text-ink-2">
+        Le site lit tout par le binding de service vers l'admin. Écrivez-nous :
+        le message arrive dans le back office.
+      </p>
+    </header>
+    <section aria-labelledby="contact-title" class="flex flex-col gap-6">
+      <h2 id="contact-title" class="font-display text-2xl font-semibold">
+        Contact
+      </h2>
+      <ContactForm />
+    </section>
+  </main>
+</BaseLayout>

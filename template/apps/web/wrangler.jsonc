@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tpl-web-local",
+  "account_id": "0123456789abcdef0123456789abcdef",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // The top level is local development; production is env.production, which inherits no binding and no var.
+  // The site reads everything through the admin Worker, which alone holds D1, R2 and the secrets.
+  "services": [{ "binding": "API", "service": "tpl-admin-local" }],
+  "env": {
+    "production": {
+      "name": "tpl-web-prod",
+      "upload_source_maps": true,
+      "routes": [
+        { "pattern": "example.com", "custom_domain": true },
+        { "pattern": "www.example.com", "custom_domain": true },
+      ],
+      "services": [{ "binding": "API", "service": "tpl-admin-prod" }],
+    },
+  },
+}

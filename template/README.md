@@ -1,0 +1,48 @@
+# RC Template
+
+Modèle de départ des projets React Consulting : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `~/Projets/rc-kit/rules`.
+
+## Créer un projet
+
+Réserver d'abord un préfixe de 3 lettres dans `~/Projets/rc-kit/rules/cloudflare.md`, puis :
+
+```bash
+bun ~/Projets/rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
+```
+
+`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, scope npm des workspaces, slug du projet (notes 1Password) et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
+
+## Premiers pas
+
+1. **Installer et démarrer en local**
+
+   ```bash
+   bun install
+   bun run bootstrap:local   # .dev.vars, client Prisma, migrations D1 locales, données de démo
+   bun dev
+   ```
+
+   Site sur http://localhost:4321, back office sur http://localhost:3000. Le lien de connexion arrive dans la dev toolbar (bouton « Dev » de l'admin).
+
+2. **Notes 1Password** dans le coffre « DEV - React Consulting » : `<slug>` (dev) et `<slug>-prod` (production), avec un champ par clé de `apps/admin/.dev.vars.example` (`BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`). `bun dev` les synchronise ensuite par `rc op:sync`.
+
+3. **Ressources Cloudflare** sur le compte React Consulting (`0123456789abcdef0123456789abcdef`), nommées selon la convention :
+
+   ```bash
+   bunx wrangler d1 create <pfx>-d1-prod            # reporter l'id dans env.production de apps/admin/wrangler.jsonc, activer la réplication en lecture
+   bunx wrangler r2 bucket create <pfx>-r2-media-prod
+   ```
+
+   Créer aussi le widget Turnstile `<pfx>-turnstile` (hostnames du site et de l'admin), reporter sa clé publique dans `packages/shared/src/edge/turnstile.ts` et son secret dans la note `<slug>-prod`, puis activer le domaine d'envoi de `EMAIL_FROM` dans Cloudflare Email Service.
+
+4. **Domaine** : remplacer `example.com` dans `packages/shared/src/edge/origins.ts` et dans `env.production` des deux `wrangler.jsonc` (routes, `PUBLIC_SITE_URL`, `ADMIN_URL`, `EMAIL_FROM`), ainsi que `ADMIN_EMAILS`.
+
+5. **Mise en production**
+
+   ```bash
+   bun run secrets:push admin production
+   ALLOW_MIGRATE_ON=production bun run db:migrate production
+   bun run deploy   # admin puis web
+   ```
+
+Commandes et conventions du projet : [CLAUDE.md](./CLAUDE.md).
