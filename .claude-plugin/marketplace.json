@@ -1,0 +1,17 @@
+{
+  "name": "rc-kit",
+  "description": "Plugins internes React Consulting",
+  "owner": {
+    "name": "Jordan Monier"
+  },
+  "plugins": [
+    {
+      "name": "rc",
+      "description": "Conventions React Consulting : nommage Cloudflare, catalogue de composants @rc, création de projet et audit de conformité",
+      "source": "./claude",
+      "version": "0.1.0",
+      "category": "development",
+      "tags": ["cloudflare", "components", "conventions"]
+    }
+  ]
+}

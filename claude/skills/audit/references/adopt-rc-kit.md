@@ -1,0 +1,23 @@
+# Adopter rc-kit dans un projet existant
+
+Premier chantier de toute mise en conformité : il ne change pas le comportement de l'application. Détail des commandes : `~/Projets/rc-kit/devkit/README.md`.
+
+## 1. Dépendance et configuration
+
+1. `package.json` racine : `"packageManager": "bun@1.4.4"` au minimum (Bun 1.4.2 lit `link:../rc-kit` comme un lien global et pointe dans `~/.bun/install/global`), `"@rc/kit": "link:../rc-kit"` en devDependency (jamais `file:`), puis `bun install` ; vérifier que `node_modules/@rc/kit` pointe sur `../../../rc-kit` et que `node_modules/.bin/rc` existe.
+2. CI : la dépendance locale n'existe pas sur le runner. Cloner rc-kit dans le workspace puis le déplacer à côté du projet (`actions/checkout` avec `repository`, `token` et `path: .rc-kit`, puis `mv .rc-kit ../rc-kit`), et `bun install --cwd ../rc-kit --frozen-lockfile` avant l'installation du projet.
+3. Créer `rc.config.json` (`~/Projets/rc-kit/docs/rc-config.md`) : `project`, `prefix`, `account`, `apps` (avec `dependsOn` pour le site qui dépend de l'admin), `onePassword` repris de `op.config.json` (`items.dev`, `items.production`, et une entrée par `environments.<env>`), `devEnvFiles` repris du script `op-sync` local (fichiers écrits, filtre `PUBLIC_*`, clés générées comme `BETTER_AUTH_SECRET`), `optionalSecrets` pour les secrets facultatifs de production.
+4. Supprimer `op.config.json` et les gabarits `.env.1password*.tpl`.
+
+## 2. Scripts
+
+1. Remplacer dans `package.json` : `op:sync` → `rc op:sync`, `secrets:push` → `rc secrets:push`, `deploy*` → `rc deploy <app|all>`, `check:deploy-config` → `rc check:deploy-config`, ajouter `secrets:check` et `audit` (`rc audit`). `dev` = `rc op:sync && turbo run dev`. `lint` commence par `rc check:naming && rc check:deploy-config`.
+2. Supprimer les scripts locaux devenus doublons (`scripts/op-sync.ts`, `op-push-secrets.ts`, `deploy*.ts`, `check-deploy-config.ts` et leurs `lib/` s'ils ne servent plus) ; garder les scripts propres au projet.
+3. Vérifier en local : `bun run dev` (avec et sans 1Password ouvert), `bunx rc secrets:push all --dry-run`, `bunx rc deploy all --dry-run`.
+
+## 3. Règles et Claude
+
+1. Première ligne du CLAUDE.md du projet : `@~/Projets/rc-kit/rules/index.md`.
+2. Retirer du CLAUDE.md ce que les règles communes couvrent déjà (Bun, catalogue, un composant par fichier, artefacts générés, secrets 1Password, nommage Cloudflare générique, Git, Elysia `aot: false`, environnements Wrangler non hérités) ; garder la structure, les commandes et les spécificités du projet.
+3. `.claude/settings.json` : `"enabledPlugins": { "rc@rc-kit": true }`.
+4. `bunx rc audit` : les points « Outillage » et « Règles » doivent passer.
