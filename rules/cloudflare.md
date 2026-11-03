@@ -75,6 +75,6 @@ Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (
 | Jeton | le jeton « Workers Builds » du compte, avec le droit D1 : Edit en plus des droits par défaut |
 
 - `SKIP_DEPENDENCY_INSTALL` et `--filter` : la machine de build ne clone que le dépôt, sans `../rc-kit` ; une installation complète échoue sur `link:../rc-kit`, l'installation filtrée n'installe que l'app et ses paquets internes.
-- `build:cloudflare` (script de chaque app déployée) génère ce que le build attend (client Prisma) puis construit. Pas de `BUN_VERSION` : la version vient de `packageManager`.
+- `build:cloudflare` (script de chaque app déployée) génère ce que le build attend (client Prisma) puis construit ; `CLOUDFLARE_ENV=<env> bun run build:cloudflare` à la racine (tâche Turbo `build:cloudflare`, sans cache) rejoue les builds de toutes les apps en local. Pas de `BUN_VERSION` : la version vient de `packageManager`.
 - Migrations D1 : **uniquement par le build de l'app qui porte la base**, avant son build, comme l'API de React Box. Le seed rejoué ensuite n'écrit que sur une base vide. Une migration reste compatible avec la version précédente du Worker (ajouter, puis retirer dans une migration suivante) ; en cas de dégât, `wrangler d1 time-travel restore`. Aucun autre Worker ne migre.
 - La CI GitHub ne build ni ne déploie : Workers Builds construit et déploie chaque Worker à chaque push (voir `git.md`).

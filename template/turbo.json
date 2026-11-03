@@ -9,6 +9,11 @@
   ],
   "globalEnv": ["CI"],
   "tasks": {
+    "build:cloudflare": {
+      "cache": false,
+      "env": ["CLOUDFLARE_ENV", "VITE_*", "PUBLIC_*"],
+      "outputs": ["dist/**"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "env": ["CLOUDFLARE_ENV", "VITE_*", "PUBLIC_*"],

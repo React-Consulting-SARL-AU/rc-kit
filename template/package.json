@@ -37,6 +37,7 @@
     "dev": "rc op:sync && turbo run dev",
     "bootstrap:local": "bun scripts/bootstrap-local.ts",
     "build": "turbo run build",
+    "build:cloudflare": "turbo run build:cloudflare",
     "lint": "rc check:naming && rc check:deploy-config && vp lint && vp fmt --check",
     "lint:fix": "vp lint --fix && vp fmt",
     "format": "vp fmt",
