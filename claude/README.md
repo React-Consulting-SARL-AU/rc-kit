@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin interne React Consulting, adossé à `~/Projets/rc-kit`. Il apporte quatre skills, chargés seulement quand ils servent :
+Plugin interne React Consulting, adossé à `~/Projets/_rc-kit`. Il apporte quatre skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|
@@ -9,14 +9,14 @@ Plugin interne React Consulting, adossé à `~/Projets/rc-kit`. Il apporte quatr
 | `rc:new-project` | générer un nouveau projet depuis le modèle avec `rc new` (invocation manuelle : `/rc:new-project`) |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
 
-Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@~/Projets/rc-kit/rules/index.md`.
+Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@~/Projets/_rc-kit/rules/index.md`.
 
 ## Installation
 
 Une fois par poste :
 
 ```bash
-claude plugin marketplace add ~/Projets/rc-kit
+claude plugin marketplace add ~/Projets/_rc-kit
 claude plugin install rc@rc-kit
 ```
 

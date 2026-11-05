@@ -1,4 +1,4 @@
-@~/Projets/rc-kit/rules/index.md
+@~/Projets/_rc-kit/rules/index.md
 
 # RC Template
 
@@ -41,7 +41,7 @@ bun run deploy            # rc deploy all : admin puis web
 - Connexion au back office par magic link uniquement (`packages/api/src/lib/auth.ts`) : seules les adresses de la var `ADMIN_EMAILS` reçoivent un lien, la réponse est identique pour les autres et un hook refuse la création de tout autre compte.
 - En local, se connecter par la dev toolbar (bouton « Dev » de l'admin) : onglet Environnement, « Lien de connexion », puis « Me connecter » dans la boîte mail.
 - Chaque message reçu notifie les `ADMIN_EMAILS` (boîte de dev en local).
-- Registre `@rc` : `apps/admin/components.json` pointe sur `http://localhost:4873/r/{name}.json`, servi par `bun --cwd=../rc-kit/registry run serve` (URL GitHub une fois rc-kit poussé).
+- Registre `@rc` : `apps/admin/components.json` pointe sur `http://localhost:4873/r/{name}.json`, servi par `bun --cwd=../_rc-kit/registry run serve` (URL GitHub une fois rc-kit poussé).
 - Copies du registre : `apps/admin` (`components/ui`, `components/dev-toolbar`, hooks et lib de la barre), `packages/api` (`@rc/dev-inbox-api` dans `src/lib/dev-inbox`) et `packages/shared` (`@rc/theme` → `src/styles/rc-theme.css`, surchargé par `theme.css`). Mise à jour : `bunx shadcn@latest add @rc/<nom> --overwrite` dans le dossier concerné, puis relire le diff.
 - L'action « Lien de connexion » de la barre de dev est propre au projet : `apps/admin/src/components/dev-sign-in-links.tsx` et la route `/api/dev/accounts`.
 - Production : domaine `example.com`, clé Turnstile `TURNSTILE_SITE_KEY` (`packages/shared/src/edge/turnstile.ts`) et id D1 de `apps/admin/wrangler.jsonc` sont des placeholders (voir README).

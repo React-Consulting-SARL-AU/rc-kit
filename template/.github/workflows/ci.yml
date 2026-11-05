@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # @rc/kit is linked from ../rc-kit: the private repository is checked out beside the project.
+      # @rc/kit is linked from ../_rc-kit: the private repository is checked out beside the project.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: React-Consulting-SARL-AU/rc-kit
@@ -39,7 +39,7 @@ jobs:
           path: .rc-kit
 
       - name: Place rc-kit beside the project
-        run: mv .rc-kit ../rc-kit
+        run: mv .rc-kit ../_rc-kit
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -52,7 +52,7 @@ jobs:
 
       - name: Install
         run: |
-          bun install --cwd ../rc-kit --frozen-lockfile
+          bun install --cwd ../_rc-kit --frozen-lockfile
           bun install --frozen-lockfile
 
       - name: Restore turbo cache

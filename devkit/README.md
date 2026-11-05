@@ -10,7 +10,7 @@ Dans le `package.json` racine du projet :
 {
   "devDependencies": {
     // aujourd'hui : rc-kit cloné à côté du projet (lien symbolique, modifications visibles tout de suite)
-    "@rc/kit": "link:../rc-kit",
+    "@rc/kit": "link:../_rc-kit",
     // une fois rc-kit poussé : "@rc/kit": "github:<owner>/rc-kit#<tag>"
   },
   "scripts": {
@@ -146,8 +146,8 @@ rc audit --output docs/conformity/audit.md
 Crée un projet depuis `rc-kit/template` :
 
 ```bash
-bun ~/Projets/rc-kit/devkit/cli.ts new ../contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
-bun ~/Projets/rc-kit/devkit/cli.ts new ../client-x --name client-x --prefix cx1 --account paperlessia --kit-spec github:<owner>/rc-kit#v0.1.0
+bun ~/Projets/_rc-kit/devkit/cli.ts new ../contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
+bun ~/Projets/_rc-kit/devkit/cli.ts new ../client-x --name client-x --prefix cx1 --account paperlessia --kit-spec github:<owner>/rc-kit#v0.1.0
 ```
 
 Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:<chemin relatif vers rc-kit>` (ou `--kit-spec`). Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.

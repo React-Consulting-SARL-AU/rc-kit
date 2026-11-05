@@ -5,7 +5,7 @@
 Kit commun des projets React Consulting : les règles que chaque CLAUDE.md importe, le registre de composants `@rc`, la CLI `rc`, le modèle de départ et le plugin Claude Code `rc`.
 
 ```txt
-rules/            règles communes, importées par les projets (@~/Projets/rc-kit/rules/index.md)
+rules/            règles communes, importées par les projets (@~/Projets/_rc-kit/rules/index.md)
 registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (paquet à part)
 devkit/           CLI rc (bin de @rc/kit) : op:sync, secrets:push, secrets:check, deploy, check:naming, check:deploy-config, audit, new
 presets/          preset Vite+ (@rc/kit/vite-plus)

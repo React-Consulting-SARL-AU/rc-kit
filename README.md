@@ -14,23 +14,23 @@ Kit commun des projets React Consulting : une seule base pour les règles, les c
 
 ## Brancher un projet
 
-1. `"@rc/kit": "link:../rc-kit"` en devDependency racine, puis `bun install`.
+1. `"@rc/kit": "link:../_rc-kit"` en devDependency racine, puis `bun install`.
 2. `rc.config.json` à la racine (`docs/rc-config.md`).
-3. Première ligne du CLAUDE.md : `@~/Projets/rc-kit/rules/index.md`.
+3. Première ligne du CLAUDE.md : `@~/Projets/_rc-kit/rules/index.md`.
 4. `vite.config.ts` : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"`.
 5. `bunx rc audit` pour voir ce qui reste.
 
 Plugin Claude Code, une fois par poste :
 
 ```bash
-claude plugin marketplace add ~/Projets/rc-kit
+claude plugin marketplace add ~/Projets/_rc-kit
 claude plugin install rc@rc-kit
 ```
 
 ## Nouveau projet
 
 ```bash
-bun ~/Projets/rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
+bun ~/Projets/_rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
 ```
 
 ## Publication

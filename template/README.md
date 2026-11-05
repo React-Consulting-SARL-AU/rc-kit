@@ -1,13 +1,13 @@
 # RC Template
 
-Modèle de départ des projets React Consulting : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `~/Projets/rc-kit/rules`.
+Modèle de départ des projets React Consulting : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `~/Projets/_rc-kit/rules`.
 
 ## Créer un projet
 
-Réserver d'abord un préfixe de 3 lettres dans `~/Projets/rc-kit/rules/cloudflare.md`, puis :
+Réserver d'abord un préfixe de 3 lettres dans `~/Projets/_rc-kit/rules/cloudflare.md`, puis :
 
 ```bash
-bun ~/Projets/rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
+bun ~/Projets/_rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
 ```
 
 `rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, scope npm des workspaces, slug du projet (notes 1Password) et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.

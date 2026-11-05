@@ -73,7 +73,7 @@ function options(
     ...TOKENS,
     templateDir,
     targetDir,
-    kitRoot: join(targetDir, "..", "rc-kit"),
+    kitRoot: join(targetDir, "..", "_rc-kit"),
     reservedPrefixes: ["adv", "gio", "gfa", "rbx"].filter(
       (prefix) => prefix !== "gfa"
     ),
@@ -161,7 +161,7 @@ describe("scaffold", () => {
       dependencies: { "@contoso-mode/shared": "workspace:*" },
     })
     expect(JSON.parse(read("package.json")).devDependencies).toEqual({
-      "@rc/kit": "link:../rc-kit",
+      "@rc/kit": "link:../_rc-kit",
       "@contoso-mode/shared": "workspace:*",
     })
     expect(JSON.parse(read("rc.config.json"))).toMatchObject({

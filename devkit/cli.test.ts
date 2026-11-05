@@ -136,7 +136,7 @@ describe("rc", () => {
     const template = writeTree(tempDir(), {
       "package.json": {
         name: "rc-template",
-        devDependencies: { "@rc/kit": "link:../rc-kit" },
+        devDependencies: { "@rc/kit": "link:../_rc-kit" },
       },
       "apps/admin/wrangler.jsonc": '{ "name": "tpl-admin-local" }',
     })

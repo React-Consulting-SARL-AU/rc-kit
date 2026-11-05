@@ -27,7 +27,7 @@ export interface AuditInput {
   config?: string
 }
 
-export const RULES_IMPORT = "@~/Projets/rc-kit/rules/index.md"
+export const RULES_IMPORT = "@~/Projets/_rc-kit/rules/index.md"
 
 export const THEMES = {
   config: "Configuration rc",
@@ -130,7 +130,7 @@ function configChecks(project: Project): AuditCheck[] {
       theme,
       "dépendance @rc/kit à la racine",
       kit ? [] : ["package.json racine : @rc/kit absent des dependencies"],
-      'Ajoute "@rc/kit": "link:../rc-kit" aux devDependencies du package.json racine, puis bun install.'
+      'Ajoute "@rc/kit": "link:../_rc-kit" aux devDependencies du package.json racine, puis bun install.'
     ),
     check(
       theme,
@@ -333,7 +333,7 @@ function uiChecks(project: Project): AuditCheck[] {
             ? `${workspace.rel}/components.json : pas de registre @rc`
             : `${workspace.rel}/components.json absent`
         ),
-      'Ajoute à components.json : "registries": { "@rc": "http://localhost:4873/r/{name}.json" } (registre servi par bun --cwd=../rc-kit/registry run serve, voir registry/README.md).'
+      'Ajoute à components.json : "registries": { "@rc": "http://localhost:4873/r/{name}.json" } (registre servi par bun --cwd=../_rc-kit/registry run serve, voir registry/README.md).'
     ),
   ]
 }

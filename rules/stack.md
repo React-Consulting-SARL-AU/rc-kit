@@ -4,7 +4,7 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 
 | Domaine | Choix |
 |---|---|
-| Runtime et paquets | Bun uniquement (`bun install`, `bun run`, `bunx`), `packageManager: "bun@1.4.4"` au minimum (avant, `link:../rc-kit` est lu comme un lien global), workspaces Bun, `catalog` racine |
+| Runtime et paquets | Bun uniquement (`bun install`, `bun run`, `bunx`), `packageManager: "bun@1.4.4"` au minimum (avant, `link:../_rc-kit` est lu comme un lien global), workspaces Bun, `catalog` racine |
 | Orchestration | Turborepo (`turbo run <tâche>`), un `package.json` par workspace |
 | Langage | TypeScript 6, vérification par `tsgo --noEmit` (`@typescript/native-preview`) |
 | Lint et format | Vite+ : `vp lint` (Oxlint) et `vp fmt` (Oxfmt), une seule config dans le `vite.config.ts` racine, preset `@rc/kit/vite-plus`. Pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes. Hooks Git dans `.vite-hooks/` (`vp config`, `vp staged`) |

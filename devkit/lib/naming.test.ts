@@ -526,6 +526,7 @@ describe("naming helpers", () => {
       "rac",
       "rco",
       "ppt",
+      "gbo",
     ])
   })
 })

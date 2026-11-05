@@ -46,7 +46,7 @@ Les éléments dépendent les uns des autres sous la forme `@rc/<nom>` : le proj
 shadcn n'accepte dans `registries` ni chemin local ni URL `file://` (vérifié avec shadcn 4.23 : le chemin est préfixé par `https://ui.shadcn.com/r/`, `file://` répond « not implemented »). Le registre se sert donc en HTTP sur la machine :
 
 ```bash
-bun --cwd ~/Projets/rc-kit/registry run serve   # http://127.0.0.1:4873/r/{name}.json (RC_REGISTRY_PORT pour changer de port)
+bun --cwd ~/Projets/_rc-kit/registry run serve   # http://127.0.0.1:4873/r/{name}.json (RC_REGISTRY_PORT pour changer de port)
 ```
 
 Puis, dans le projet (dans un autre terminal) :
@@ -59,7 +59,7 @@ bunx shadcn@latest add @rc/dev-toolbar
 
 shadcn résout les dépendances `@rc/*`, installe les paquets npm avec Bun et écrit les fichiers sous `src/components/ui`, `src/lib`, `src/hooks`, `src/components/dev-toolbar`.
 
-Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ~/Projets/rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
+Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ~/Projets/_rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
 
 ### 3. Une fois le dépôt poussé sur GitHub (cible)
 
