@@ -523,6 +523,7 @@ describe("naming helpers", () => {
       "gio",
       "gfa",
       "rbx",
+      "rst",
       "rac",
       "rco",
       "ppt",
