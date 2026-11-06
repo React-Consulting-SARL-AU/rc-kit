@@ -33,6 +33,12 @@ export interface UiLabels {
   removeFile: (name: string) => string
   previousMonth: string
   nextMonth: string
+  previousYear: string
+  nextYear: string
+  chooseMonth: string
+  pickDate: string
+  pickPeriod: string
+  clearDate: string
   startTime: string
   endTime: string
   openEnd: string
@@ -126,6 +132,12 @@ export const FRENCH_UI_LABELS: UiLabels = {
   removeFile: (name) => `Retirer ${name}`,
   previousMonth: "Mois précédent",
   nextMonth: "Mois suivant",
+  previousYear: "Année précédente",
+  nextYear: "Année suivante",
+  chooseMonth: "Choisir le mois",
+  pickDate: "Choisir une date",
+  pickPeriod: "Choisir une période",
+  clearDate: "Effacer",
   startTime: "Heure de début",
   endTime: "Heure de fin",
   openEnd: "Sans date de fin",

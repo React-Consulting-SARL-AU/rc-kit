@@ -250,6 +250,8 @@ Améliorations reprises d'Fabrikam Motors et de Contoso, APIs rétrocompatibles 
 - `rich-text-editor` : `isAllowedLink` (validateur de liens injectable, `isSafeLink` par défaut).
 - `swatch-picker` : `keepCurrent` garde une couleur enregistrée hors palette comme première pastille (`UiLabels.currentColor`).
 - `avatar` : `width` / `height` sur l'image. `date-range-picker` : `summaryFormat`.
+- Depuis Rihla Stay : `calendar`, `calendar-popover`, `date-picker` et `calendar-days` ; `date-range-picker` réécrit dessus ; `select` exporte `SHEET_POSITIONER_CLASS_NAME`, `SHEET_POPUP_CLASS_NAME` et `SHEET_BACKDROP_CLASS_NAME`.
+- Placeholders en `ink-3` au lieu d'`ink-4`, pour le contraste AA : `input`, `textarea`, `select`, `combobox`, `search-select`, `rich-text-editor`.
 - Depuis Contoso : `FieldGroup`, `Field` avec `htmlFor` facultatif, `badge` et `highlight` (style dans `rc-theme.css`, attribut `data-field-highlight`), `Select` en feuille du bas sous `sm` avec `defaultValue` et `onValueChange` facultatif, `Switch` avec `defaultChecked` et `id` facultatif, `Sheet` avec `icon` et `[data-autofocus]`, `Tabs` avec `keepMounted`.
 
 Changements de comportement à vérifier en reprenant ces éléments (`--overwrite`, relire le diff) :
@@ -297,5 +299,6 @@ Depuis Contoso (`apps/admin/src/components/ui`, `devtools`) :
 - `badge`, `button`, `card`, `field`, `select`, `sheet`, `skeleton`, `switch`, `tooltip` : tokens de palette (`sand`, `terracotta`…) ; les versions AW, déjà en Base UI, servent de base.
 - `character-counter` : repris, statuts et seuils SEO rendus génériques (`limits`, `labels`).
 - Panneau Environnement : l'envoi de liens de connexion aux adresses admin devient un `environmentActions` du projet.
+- `date-range-picker` : plus de prop `label` (le libellé passe par `Field` ou `aria-label`, `id` devient facultatif), `onChange` devient `onValueChange`, la valeur peut être vide (`EMPTY_DATE_RANGE`, `from` à `""`). `monthStart` et `addMonths` passent dans `@/lib/calendar-days`, `monthDays` est remplacé par `monthWeeks`.
 
-Depuis React Box (`apps/app/src/components/ui`) : seuls `alert-dialog`/`confirm-dialog`, `popover` et `tabs` ont inspiré `confirm-dialog`, `popover`, `tabs` (et `dialog`, `menu`), réécrits en tokens du kit. Le reste (tableaux asynchrones, kanban, PDF, comptabilité, sélecteurs de membres, OCR…) est propre à React Box ou trop lourd pour un registre commun ; le `date-picker` simple n'est pas repris (`date-range-picker` couvre le besoin actuel).
+Depuis React Box (`apps/app/src/components/ui`) : seuls `alert-dialog`/`confirm-dialog`, `popover` et `tabs` ont inspiré `confirm-dialog`, `popover`, `tabs` (et `dialog`, `menu`), réécrits en tokens du kit. Le reste (tableaux asynchrones, kanban, PDF, comptabilité, sélecteurs de membres, OCR…) est propre à React Box ou trop lourd pour un registre commun.

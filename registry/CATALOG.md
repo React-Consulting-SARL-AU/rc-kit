@@ -8,6 +8,7 @@ Installer un élément : `bunx shadcn@latest add @rc/<nom>` (voir README.md).
 | `theme` | theme | Tokens sémantiques du contrat rules/ui.md (`@theme` Tailwind 4, valeurs neutres) et animations des composants (shimmer, fade-in, pop-in, rise, sheet-up). À importer puis surcharger dans le thème du projet. | — | — |
 | `utils` | lib | `cn()` : fusion de classes clsx + tailwind-merge, importée par tous les composants depuis `@/lib/utils`. | — | `clsx`, `tailwind-merge` |
 | `ui-labels` | lib | Textes et locale des composants partagés (français par défaut) et `UiLabelsProvider` pour brancher l'i18n du projet. | — | — |
+| `calendar-days` | lib | Calcul sur des jours ISO `YYYY-MM-DD` sans décalage de fuseau : mois, semaines commençant le lundi, bornes, format `Intl`. | — | — |
 | `use-online` | hook | Hook : connexion du navigateur (online/offline) via useSyncExternalStore. | — | — |
 | `use-copy-to-clipboard` | hook | Hook : copie dans le presse-papiers, `copied` vrai deux secondes, toast d'erreur si refusé. | `ui-labels` | `sonner` |
 | `use-stale-queries` | hook | Hook TanStack Query : requêtes affichées dont la dernière actualisation a échoué, avec `retry()`. | — | `@tanstack/react-query` |
@@ -17,6 +18,8 @@ Installer un élément : `bunx shadcn@latest add @rc/<nom>` (voir README.md).
 | `badge` | ui | Petite étiquette de statut à tons sémantiques (neutral, ink, accent, success, warn, danger). | `utils` | — |
 | `button` | ui | Bouton à variantes (primary, ink, secondary, ghost, danger, destructive), tailles sm/md/lg, état `loading` ; exporte `buttonClassName()`. | `spinner`, `utils` | — |
 | `callout` | ui | Encadré d'alerte ou d'information (danger, warn, success, info) avec titre, texte et action. | `utils` | `lucide-react` |
+| `calendar` | ui | Grille de calendrier commune : navigation clavier, vue des mois, bornes `min` / `max`, aperçu d'une période au survol. | `calendar-days`, `icon-button`, `ui-labels`, `utils` | `lucide-react` |
+| `calendar-popover` | ui | Champ déclencheur et popover d'un calendrier, en feuille basse sur mobile, focus posé sur le jour actif : la base de `date-picker` et `date-range-picker`. | `calendar`, `input`, `select`, `utils` | `@base-ui/react`, `lucide-react` |
 | `card` | ui | Surface bordée avec en-tête optionnel (surtitre, titre, description, actions) et corps paddé ou `flush`. | `eyebrow`, `utils` | — |
 | `character-counter` | ui | Jauge de longueur avec zone idéale (titres et meta descriptions SEO), statut court/idéal/long. | `utils` | — |
 | `checkbox` | ui | Case à cocher Base UI avec libellé et aide cliquables sur toute la ligne ; `CheckboxBox` pour la case seule. | `field`, `utils` | `@base-ui/react`, `lucide-react` |
@@ -26,7 +29,8 @@ Installer un élément : `bunx shadcn@latest add @rc/<nom>` (voir README.md).
 | `confirm-button` | ui | Action destructive confirmée par un second clic dans les 4 s, sans boîte de dialogue ; texte ou icône seule. | `button`, `icon-button`, `tooltip`, `ui-labels`, `utils` | `lucide-react` |
 | `confirm-dialog` | ui | Boîte de confirmation Base UI AlertDialog (danger ou neutre) qui attend un `onConfirm` asynchrone avant de se fermer. | `button`, `ui-labels`, `utils` | `@base-ui/react`, `lucide-react` |
 | `copy-button` | ui | Copie une valeur dans le presse-papiers et l'indique deux secondes ; bouton texte ou icône seule. | `button`, `icon-button`, `ui-labels`, `use-copy-to-clipboard`, `utils` | `lucide-react` |
-| `date-range-picker` | ui | Choix d'une période dans un calendrier en popover (début puis fin), heures et fin ouverte optionnelles, format du résumé configurable. | `button`, `checkbox`, `input`, `label`, `tooltip`, `ui-labels`, `utils` | `@base-ui/react`, `lucide-react` |
+| `date-picker` | ui | Choix d'un jour dans le calendrier commun, valeur ISO, bornes `min` / `max`, effacement optionnel, feuille basse sur mobile. | `button`, `calendar`, `calendar-days`, `calendar-popover`, `ui-labels` | `lucide-react` |
+| `date-range-picker` | ui | Choix d'une période dans le calendrier commun (`onValueChange`, valeur vide possible, nom accessible par `aria-label` ou `Field`), heures, fin ouverte et effacement optionnels, feuille basse sur mobile. | `button`, `calendar`, `calendar-days`, `calendar-popover`, `checkbox`, `date-picker`, `input`, `ui-labels` | `@base-ui/react`, `lucide-react` |
 | `detail-header` | ui | En-tête de page de détail : surtitre, badges, titre, sous-titre, média et actions (deux par ligne sur mobile). | `eyebrow` | — |
 | `detail-row` | ui | Ligne libellé / valeur alignée pour les faits d'une carte. | `utils` | — |
 | `dialog` | ui | Modale centrée Base UI Dialog avec titre, description, corps défilant et pied d'actions. | `tooltip`, `ui-labels`, `utils` | `@base-ui/react`, `lucide-react` |

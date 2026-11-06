@@ -103,7 +103,7 @@ export function SearchSelect<V extends SelectValue>({
               />
               <Combobox.Input
                 aria-label={labels.search}
-                className="h-11 w-full bg-transparent pr-3 pl-9 text-base text-ink outline-none placeholder:text-ink-4 sm:text-sm"
+                className="h-11 w-full bg-transparent pr-3 pl-9 text-base text-ink outline-none placeholder:text-ink-3 sm:text-sm"
                 placeholder={labels.search}
               />
             </div>

@@ -42,7 +42,7 @@ export function Input({ className, unit, ...props }: InputProps) {
       <input
         className={cn(
           CONTROL_CLASS_NAME,
-          "px-3 placeholder:text-ink-4",
+          "px-3 placeholder:text-ink-3",
           className
         )}
         {...props}
@@ -58,7 +58,7 @@ export function Input({ className, unit, ...props }: InputProps) {
       <input
         className={cn(
           CONTROL_CLASS_NAME,
-          "pr-[max(2.75rem,calc(var(--unit-chars)*1ch+1.5rem))] pl-3 placeholder:text-ink-4"
+          "pr-[max(2.75rem,calc(var(--unit-chars)*1ch+1.5rem))] pl-3 placeholder:text-ink-3"
         )}
         {...props}
         {...aria}

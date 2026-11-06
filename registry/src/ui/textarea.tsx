@@ -11,7 +11,7 @@ export function Textarea({ className, rows = 3, ...props }: TextareaProps) {
     <textarea
       className={cn(
         CONTROL_CLASS_NAME,
-        "min-h-0 resize-y px-3 py-2.5 leading-relaxed placeholder:text-ink-4",
+        "min-h-0 resize-y px-3 py-2.5 leading-relaxed placeholder:text-ink-3",
         className
       )}
       rows={rows}

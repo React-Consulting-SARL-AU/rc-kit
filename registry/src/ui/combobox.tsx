@@ -141,7 +141,7 @@ export function Combobox({
           autoComplete="off"
           className={cn(
             CONTROL_CLASS_NAME,
-            "pr-10 placeholder:text-ink-4",
+            "pr-10 placeholder:text-ink-3",
             icon ? "pl-9" : "pl-3"
           )}
           maxLength={maxLength}

@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/ui/textarea.tsx",
-      "content": "import type { ComponentProps } from \"react\"\nimport { CONTROL_CLASS_NAME, useControlAria } from \"@/components/ui/input\"\nimport { cn } from \"@/lib/utils\"\n\nexport type TextareaProps = ComponentProps<\"textarea\">\n\nexport function Textarea({ className, rows = 3, ...props }: TextareaProps) {\n  const aria = useControlAria(props)\n\n  return (\n    <textarea\n      className={cn(\n        CONTROL_CLASS_NAME,\n        \"min-h-0 resize-y px-3 py-2.5 leading-relaxed placeholder:text-ink-4\",\n        className\n      )}\n      rows={rows}\n      {...props}\n      {...aria}\n    />\n  )\n}\n",
+      "content": "import type { ComponentProps } from \"react\"\nimport { CONTROL_CLASS_NAME, useControlAria } from \"@/components/ui/input\"\nimport { cn } from \"@/lib/utils\"\n\nexport type TextareaProps = ComponentProps<\"textarea\">\n\nexport function Textarea({ className, rows = 3, ...props }: TextareaProps) {\n  const aria = useControlAria(props)\n\n  return (\n    <textarea\n      className={cn(\n        CONTROL_CLASS_NAME,\n        \"min-h-0 resize-y px-3 py-2.5 leading-relaxed placeholder:text-ink-3\",\n        className\n      )}\n      rows={rows}\n      {...props}\n      {...aria}\n    />\n  )\n}\n",
       "type": "registry:ui"
     }
   ],

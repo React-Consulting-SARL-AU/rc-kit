@@ -42,6 +42,18 @@
       ]
     },
     {
+      "name": "calendar-days",
+      "type": "registry:lib",
+      "title": "Calendar Days",
+      "description": "Calcul sur des jours ISO `YYYY-MM-DD` sans décalage de fuseau : mois, semaines commençant le lundi, bornes, format `Intl`.",
+      "files": [
+        {
+          "path": "src/lib/calendar-days.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "use-online",
       "type": "registry:hook",
       "title": "useOnline",
@@ -160,6 +172,44 @@
       ],
       "registryDependencies": ["@rc/utils"],
       "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Grille de calendrier commune : navigation clavier, vue des mois, bornes `min` / `max`, aperçu d'une période au survol.",
+      "files": [
+        {
+          "path": "src/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/calendar-days",
+        "@rc/icon-button",
+        "@rc/ui-labels",
+        "@rc/utils"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
+      "name": "calendar-popover",
+      "type": "registry:ui",
+      "title": "Calendar Popover",
+      "description": "Champ déclencheur et popover d'un calendrier, en feuille basse sur mobile, focus posé sur le jour actif : la base de `date-picker` et `date-range-picker`.",
+      "files": [
+        {
+          "path": "src/ui/calendar-popover.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/calendar",
+        "@rc/input",
+        "@rc/select",
+        "@rc/utils"
+      ],
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
     },
     {
       "name": "card",
@@ -302,10 +352,30 @@
       "dependencies": ["lucide-react@^1.66.0"]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Choix d'un jour dans le calendrier commun, valeur ISO, bornes `min` / `max`, effacement optionnel, feuille basse sur mobile.",
+      "files": [
+        {
+          "path": "src/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@rc/button",
+        "@rc/calendar",
+        "@rc/calendar-days",
+        "@rc/calendar-popover",
+        "@rc/ui-labels"
+      ],
+      "dependencies": ["lucide-react@^1.66.0"]
+    },
+    {
       "name": "date-range-picker",
       "type": "registry:ui",
       "title": "Date Range Picker",
-      "description": "Choix d'une période dans un calendrier en popover (début puis fin), heures et fin ouverte optionnelles, format du résumé configurable.",
+      "description": "Choix d'une période dans le calendrier commun (`onValueChange`, valeur vide possible, nom accessible par `aria-label` ou `Field`), heures, fin ouverte et effacement optionnels, feuille basse sur mobile.",
       "files": [
         {
           "path": "src/ui/date-range-picker.tsx",
@@ -314,12 +384,13 @@
       ],
       "registryDependencies": [
         "@rc/button",
+        "@rc/calendar",
+        "@rc/calendar-days",
+        "@rc/calendar-popover",
         "@rc/checkbox",
+        "@rc/date-picker",
         "@rc/input",
-        "@rc/label",
-        "@rc/tooltip",
-        "@rc/ui-labels",
-        "@rc/utils"
+        "@rc/ui-labels"
       ],
       "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
     },

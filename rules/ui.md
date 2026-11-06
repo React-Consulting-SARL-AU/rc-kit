@@ -8,8 +8,8 @@
 |---|---|
 | `paper` | fond de page |
 | `surface` | cartes, champs, feuilles |
-| `ink`, `ink-2`, `ink-3` | texte principal, secondaire, tertiaire |
-| `ink-4` | gris décoratif (icônes, filets, placeholders), jamais pour du texte |
+| `ink`, `ink-2`, `ink-3` | texte principal, secondaire, tertiaire (placeholders compris, pour le contraste AA) |
+| `ink-4` | gris décoratif (icônes, filets), jamais pour du texte ni pour un placeholder |
 | `line`, `line-strong` | bordures légères et appuyées |
 | `accent`, `accent-deep`, `accent-soft`, `accent-ink` | couleur de marque, survol, fond teinté, texte posé sur l'accent |
 | `danger`, `danger-soft` | destructif et erreurs |

@@ -69,11 +69,14 @@ export const SELECT_ITEM_CLASS_NAME = cn(
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-3"
 )
 
-const SHEET_POSITIONER_CLASS_NAME =
+export const SHEET_POSITIONER_CLASS_NAME =
   "max-sm:!fixed max-sm:!inset-x-0 max-sm:!top-auto max-sm:!bottom-0 max-sm:!left-0 max-sm:!transform-none"
 
-const SHEET_POPUP_CLASS_NAME =
+export const SHEET_POPUP_CLASS_NAME =
   "max-sm:max-h-[75dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-lg max-sm:border-0 max-sm:pb-safe max-sm:shadow-2xl max-sm:transition-[translate,opacity] max-sm:duration-300 max-sm:data-[ending-style]:translate-y-full max-sm:data-[starting-style]:translate-y-full"
+
+export const SHEET_BACKDROP_CLASS_NAME =
+  "fixed inset-0 z-70 bg-night/50 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:hidden"
 
 export const SELECT_GROUP_LABEL_CLASS_NAME =
   "select-none px-3.5 pt-3 pb-1 text-xs font-medium text-ink-3"
@@ -139,7 +142,7 @@ export function SelectedValue<V extends SelectValue>({
   placeholder?: string
 }) {
   if (!option) {
-    return <span className="truncate text-ink-4">{placeholder}</span>
+    return <span className="truncate text-ink-3">{placeholder}</span>
   }
 
   return <OptionContent compact option={option} />
@@ -230,7 +233,7 @@ export function Select<V extends SelectValue>({
         />
       ) : null}
       <BaseSelect.Portal>
-        <BaseSelect.Backdrop className="fixed inset-0 z-70 bg-night/50 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:hidden" />
+        <BaseSelect.Backdrop className={SHEET_BACKDROP_CLASS_NAME} />
         <BaseSelect.Positioner
           align="start"
           alignItemWithTrigger={false}

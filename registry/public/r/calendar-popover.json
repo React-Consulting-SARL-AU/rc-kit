@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar-popover",
+  "title": "Calendar Popover",
+  "description": "Champ déclencheur et popover d'un calendrier, en feuille basse sur mobile, focus posé sur le jour actif : la base de `date-picker` et `date-range-picker`.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.66.0"
+  ],
+  "registryDependencies": [
+    "@rc/calendar",
+    "@rc/input",
+    "@rc/select",
+    "@rc/utils"
+  ],
+  "files": [
+    {
+      "path": "src/ui/calendar-popover.tsx",
+      "content": "import { Popover } from \"@base-ui/react/popover\"\nimport type { LucideIcon } from \"lucide-react\"\nimport { type ReactNode, useRef } from \"react\"\nimport { CALENDAR_ACTIVE_DAY_SELECTOR } from \"@/components/ui/calendar\"\nimport { CONTROL_CLASS_NAME, useControlAria } from \"@/components/ui/input\"\nimport {\n  SHEET_BACKDROP_CLASS_NAME,\n  SHEET_POPUP_CLASS_NAME,\n  SHEET_POSITIONER_CLASS_NAME,\n} from \"@/components/ui/select\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface CalendarControlProps {\n  \"aria-describedby\"?: string\n  \"aria-invalid\"?: boolean\n  \"aria-label\"?: string\n  className?: string\n  disabled?: boolean\n  id?: string\n  placeholder?: string\n}\n\nexport function CalendarPopover({\n  \"aria-label\": ariaLabel,\n  children,\n  className,\n  disabled,\n  icon: Icon,\n  id,\n  onOpenChange,\n  open,\n  placeholder,\n  summary,\n  ...ariaProps\n}: CalendarControlProps & {\n  children: ReactNode\n  icon: LucideIcon\n  onOpenChange: (\n    open: boolean,\n    details: Popover.Root.ChangeEventDetails\n  ) => void\n  open: boolean\n  summary: string | null\n}) {\n  const aria = useControlAria({ id, ...ariaProps })\n  const popupRef = useRef<HTMLDivElement>(null)\n\n  const shown = summary ?? placeholder\n\n  return (\n    <Popover.Root onOpenChange={onOpenChange} open={open}>\n      <Popover.Trigger\n        {...aria}\n        aria-label={\n          ariaLabel && summary ? `${ariaLabel} : ${summary}` : ariaLabel\n        }\n        className={cn(\n          CONTROL_CLASS_NAME,\n          \"flex cursor-pointer items-center gap-2.5 px-3 text-left data-[popup-open]:border-accent\",\n          className\n        )}\n        disabled={disabled}\n      >\n        <Icon aria-hidden=\"true\" className=\"size-4 shrink-0 text-ink-3\" />\n        <span\n          className={cn(\n            \"min-w-0 flex-1 truncate tabular-nums\",\n            !summary && \"text-ink-3\"\n          )}\n        >\n          {shown}\n        </span>\n      </Popover.Trigger>\n      <Popover.Portal>\n        <Popover.Backdrop className={SHEET_BACKDROP_CLASS_NAME} />\n        <Popover.Positioner\n          align=\"start\"\n          className={cn(\"z-70\", SHEET_POSITIONER_CLASS_NAME)}\n          collisionPadding={12}\n          sideOffset={6}\n        >\n          <Popover.Popup\n            className={cn(\n              \"w-[min(20rem,calc(100vw-1.5rem))] origin-(--transform-origin) overflow-y-auto rounded-lg border border-line bg-surface p-3 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out-expo data-[ending-style]:opacity-0 data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0 motion-reduce:transition-none\",\n              SHEET_POPUP_CLASS_NAME\n            )}\n            initialFocus={() =>\n              popupRef.current?.querySelector<HTMLElement>(\n                CALENDAR_ACTIVE_DAY_SELECTOR\n              ) ?? true\n            }\n            ref={popupRef}\n          >\n            {children}\n          </Popover.Popup>\n        </Popover.Positioner>\n      </Popover.Portal>\n    </Popover.Root>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
