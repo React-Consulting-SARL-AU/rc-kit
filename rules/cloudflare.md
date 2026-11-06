@@ -5,7 +5,7 @@
 | Compte | `account_id` | Projets |
 |---|---|---|
 | React Consulting SARL AU (`react-consulting`) | `0123456789abcdef0123456789abcdef` | `adv`, `gio`, `rac`, `rco`, `ppt`, `gfa`, `gbo` |
-| Paperlessia SARL (`paperlessia`) | `fedcba9876543210fedcba9876543210` | `rbx`, `rst` |
+| Paperlessia SARL (`paperlessia`) | `fedcba9876543210fedcba9876543210` | `rbx`, `rhs` |
 
 Chaque `wrangler.jsonc` déclare son `account_id` explicitement.
 
@@ -19,7 +19,7 @@ Trois caractères, minuscules, uniques sur tous les comptes. Un nouveau projet o
 | `gio` | Contoso Immo |
 | `gfa` | Contoso Mode |
 | `rbx` | React Box |
-| `rst` | Rihla Stay |
+| `rhs` | Rihla Stay |
 | `rac` | React Accounting |
 | `rco` | site React Consulting |
 | `ppt` | Pupitre |
