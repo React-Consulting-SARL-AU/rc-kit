@@ -58,7 +58,10 @@ function conformingProject(): string {
         packages: ["apps/*", "packages/*"],
         catalog: { "vite-plus": "1.4.0" },
       },
-      devDependencies: { "@rc/kit": "link:../_rc-kit", "vite-plus": "catalog:" },
+      devDependencies: {
+        "@rc/kit": "link:../_rc-kit",
+        "vite-plus": "catalog:",
+      },
     },
     "vite.config.ts": 'import { rcFmt, rcLint } from "@rc/kit/vite-plus"\n',
     "apps/admin/package.json": {
