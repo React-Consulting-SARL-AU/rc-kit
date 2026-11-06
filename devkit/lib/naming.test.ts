@@ -51,7 +51,7 @@ const CONFORMING: WranglerConfig = {
       database_id: "gio-d1-local",
     },
   ],
-  r2_buckets: [{ binding: "MEDIA", bucket_name: "gio-r2-media-local" }],
+  r2_buckets: [{ binding: "MEDIA", bucket_name: "gio-media-local" }],
   kv_namespaces: [{ binding: "AUTH_KV", id: "gio-kv-auth-local" }],
   ratelimits: [{ name: "LEADS_RATE_LIMITER", namespace_id: "1001" }],
   send_email: [{ name: "EMAIL" }],
@@ -68,7 +68,7 @@ const CONFORMING: WranglerConfig = {
           database_id: "4f0c2a7e-1111-2222-3333-444455556666",
         },
       ],
-      r2_buckets: [{ binding: "MEDIA", bucket_name: "gio-r2-media-prod" }],
+      r2_buckets: [{ binding: "MEDIA", bucket_name: "gio-media-prod" }],
       kv_namespaces: [
         { binding: "AUTH_KV", id: "5555555555555555aaaaaaaaaaaaaaaa" },
       ],
@@ -189,8 +189,8 @@ describe("checkWranglerNaming", () => {
       })
     ).toEqual({
       "fabrikam-motors-admin-local": "adv-kv-local",
-      "fabrikam-motors-admin-files-local": "adv-r2-files-local",
-      "fabrikam-motors-admin-media-local": "adv-r2-media-local",
+      "fabrikam-motors-admin-files-local": "adv-files-local",
+      "fabrikam-motors-admin-media-local": "adv-media-local",
     })
   })
 
@@ -260,8 +260,8 @@ describe("checkWranglerNaming", () => {
         { prefix: "rac", role: "app", project: "react-accounting" }
       )
     ).toEqual({
-      "rac-assets-prod": "rac-r2-assets-prod",
-      "rbx-assets-prod": "rac-r2-assets-prod",
+      "rac-r2-docs-prod": "rac-docs-prod",
+      "rbx-assets-prod": "rac-assets-prod",
     })
   })
 
@@ -503,7 +503,7 @@ describe("naming helpers", () => {
   test("suggests a usage from the legacy name", () => {
     expect(
       suggestResourceName("r2", "bucket", { prefix: "adv", env: "prod" })
-    ).toBe("adv-r2-<usage>-prod")
+    ).toBe("adv-<usage>-prod")
     expect(
       suggestResourceName("d1", "fabrikam-motors-admin-local", {
         prefix: "adv",

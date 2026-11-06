@@ -19,6 +19,6 @@ Le modèle vit dans `~/Projets/_rc-kit/template` et suit `~/Projets/_rc-kit/rule
 4. **Installer et vérifier** dans le nouveau dossier : `bun install`, `bun run db:generate`, `bun run bootstrap:local`, `bun run lint`, `bun run check:types`, `bun run build`.
 5. **Ce que l'utilisateur fait lui-même** (donne-lui la liste exacte, ne le fais pas sans demande explicite) :
    - créer les notes 1Password `<slug>` et `<slug>-prod` dans le coffre « DEV - React Consulting » avec les champs de `.dev.vars.example` ;
-   - créer les ressources de production (`<pfx>-d1-prod`, `<pfx>-r2-media-prod`, widget `<pfx>-turnstile`, domaine d'envoi d'e-mails) et reporter l'id D1 dans `apps/admin/wrangler.jsonc` ;
+   - créer les ressources de production (`<pfx>-d1-prod`, `<pfx>-media-prod`, widget `<pfx>-turnstile`, domaine d'envoi d'e-mails) et reporter l'id D1 dans `apps/admin/wrangler.jsonc` ;
    - créer le dépôt Git distant.
 6. Rappelle que le CLAUDE.md du projet importe déjà les règles communes : n'y ajoute que ce qui est propre au projet.

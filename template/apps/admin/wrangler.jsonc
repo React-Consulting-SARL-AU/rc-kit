@@ -18,7 +18,7 @@
       "migrations_dir": "../../packages/db/migrations",
     },
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tpl-r2-media-local" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tpl-media-local" }],
   // Locally no e-mail leaves the machine: ENVIRONMENT=local files each one in the dev toolbar's inbox.
   "send_email": [{ "name": "EMAIL" }],
   "ratelimits": [
@@ -54,7 +54,7 @@
         },
       ],
       "r2_buckets": [
-        { "binding": "MEDIA", "bucket_name": "tpl-r2-media-prod" },
+        { "binding": "MEDIA", "bucket_name": "tpl-media-prod" },
       ],
       // Cloudflare Email Service: the sending domain of EMAIL_FROM must be onboarded on the account.
       "send_email": [{ "name": "EMAIL" }],

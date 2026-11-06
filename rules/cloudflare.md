@@ -34,7 +34,7 @@ Forme : `<pfx>-<rôle>[-<usage>]-<env>`, tout en minuscules, `usage` en kebab-ca
 | Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime` | `gio-web-prod`, `rbx-api-prod` |
 | D1 | `<pfx>-d1[-<usage>]-<env>` | `adv-d1-prod`, `gio-d1-local` |
 | KV | `<pfx>-kv[-<usage>]-<env>` | `adv-kv-prod`, `rbx-kv-auth-prod` |
-| R2 | `<pfx>-r2-<usage>-<env>` | `gio-r2-media-prod`, `adv-r2-files-local` |
+| R2 | `<pfx>-<usage>-<env>`, jamais de `r2` dans le nom | `gio-media-prod`, `adv-files-local` |
 | Queue | `<pfx>-queue-<usage>-<env>` | `rac-queue-storage-optimization-prod` |
 | Workflow | `<pfx>-wf-<usage>-<env>` | `rbx-wf-purchase-ocr-prod` |
 | Hyperdrive | `<pfx>-hyperdrive[-<usage>]-<env>` | `rbx-hyperdrive-prod` |

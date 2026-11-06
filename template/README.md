@@ -30,7 +30,7 @@ bun ~/Projets/_rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix 
 
    ```bash
    bunx wrangler d1 create <pfx>-d1-prod            # reporter l'id dans env.production de apps/admin/wrangler.jsonc, activer la réplication en lecture
-   bunx wrangler r2 bucket create <pfx>-r2-media-prod
+   bunx wrangler r2 bucket create <pfx>-media-prod
    ```
 
    Créer aussi le widget Turnstile `<pfx>-turnstile` (hostnames du site et de l'admin), reporter sa clé publique dans `packages/shared/src/edge/turnstile.ts` et son secret dans la note `<slug>-prod`, puis activer le domaine d'envoi de `EMAIL_FROM` dans Cloudflare Email Service.

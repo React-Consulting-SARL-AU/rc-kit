@@ -10,7 +10,7 @@ La règle complète est dans `~/Projets/_rc-kit/rules/cloudflare.md` : lis-la av
 ## Ajouter une ressource
 
 1. Lis `prefix` et `account` dans `rc.config.json` à la racine du projet.
-2. Compose le nom avec la table de `rules/cloudflare.md` (par exemple un bucket de factures en production : `<pfx>-r2-invoices-prod`, et `<pfx>-r2-invoices-local` en local).
+2. Compose le nom avec la table de `rules/cloudflare.md` (par exemple un bucket de factures en production : `<pfx>-invoices-prod`, et `<pfx>-invoices-local` en local).
 3. Déclare-la **à chaque niveau** de `wrangler.jsonc` : niveau haut (local) et chaque `env.*`. Un environnement n'hérite ni des bindings ni des `vars`.
 4. Nomme le binding par usage (`INVOICES`), avec le suffixe imposé pour les limiteurs (`_RATE_LIMITER`), Workflows (`_WORKFLOW`) et queues (`_QUEUE`).
 5. Lance `bunx rc check:naming` puis `bunx rc check:deploy-config` et corrige jusqu'au vert.

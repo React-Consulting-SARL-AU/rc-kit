@@ -49,7 +49,7 @@ const RESOURCE_RULES: Record<ResourceKind, ResourceRule> = {
   },
   kv: { token: "kv", usage: "optional", synonyms: ["kv"], label: "KV" },
   r2: {
-    token: "r2",
+    token: "",
     usage: "required",
     synonyms: ["r2", "bucket"],
     label: "R2",
@@ -149,19 +149,24 @@ function envAlternation(envs: readonly string[]): string {
   return `(?:${envs.map(escape).join("|")})`
 }
 
+function resourceHead(rule: ResourceRule, prefix: string): string {
+  return rule.token ? `${prefix}-${rule.token}` : prefix
+}
+
 export function resourcePattern(
   kind: ResourceKind,
   prefix: string,
   envs: readonly string[]
 ): RegExp {
   const rule = RESOURCE_RULES[kind]
-  const head = `${escape(prefix)}-${escape(rule.token)}`
+  const head = escape(resourceHead(rule, prefix))
+  const bannedLead = rule.token ? "" : `(?!(?:${rule.synonyms.join("|")})-)`
   const usage =
     rule.usage === "none"
       ? ""
       : rule.usage === "optional"
         ? `(?:-${USAGE})?`
-        : `-${USAGE}`
+        : `-${bannedLead}${USAGE}`
 
   return new RegExp(`^${head}${usage}-${envAlternation(envs)}$`)
 }
@@ -193,7 +198,7 @@ export function resourceForm(
         ? "[-<usage>]"
         : "-<usage>"
 
-  return `${prefix}-${rule.token}${usage}-${env}`
+  return `${resourceHead(rule, prefix)}${usage}-${env}`
 }
 
 export function suggestResourceName(
@@ -202,9 +207,10 @@ export function suggestResourceName(
   context: { prefix: string; env: string; project?: string }
 ): string {
   const rule = RESOURCE_RULES[kind]
+  const head = resourceHead(rule, context.prefix)
 
   if (rule.usage === "none") {
-    return `${context.prefix}-${rule.token}-${context.env}`
+    return `${head}-${context.env}`
   }
 
   const leadingNoise = new Set([
@@ -225,12 +231,12 @@ export function suggestResourceName(
     .join("-")
 
   if (usage) {
-    return `${context.prefix}-${rule.token}-${usage}-${context.env}`
+    return `${head}-${usage}-${context.env}`
   }
 
   return rule.usage === "optional"
-    ? `${context.prefix}-${rule.token}-${context.env}`
-    : `${context.prefix}-${rule.token}-<usage>-${context.env}`
+    ? `${head}-${context.env}`
+    : `${head}-<usage>-${context.env}`
 }
 
 export interface NamingOptions {
