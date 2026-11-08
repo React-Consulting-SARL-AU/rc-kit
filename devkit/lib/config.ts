@@ -22,6 +22,20 @@ export interface DevEnvFile {
   generate?: string[]
 }
 
+export interface DevTarget {
+  path: string
+  label: string
+  url?: string
+  companions?: string[]
+}
+
+export interface DevConfig {
+  targets: Record<string, DevTarget>
+  presets?: Record<string, string[]>
+  defaultPreset?: string
+  bootstrap?: string[]
+}
+
 export interface RcConfig {
   project: string
   prefix: string
@@ -30,6 +44,7 @@ export interface RcConfig {
   onePassword?: { vault?: string; items?: Record<string, string> }
   devEnvFiles?: DevEnvFile[]
   naming?: { legacy?: string[]; clients?: Record<string, string> }
+  dev?: DevConfig
 }
 
 export interface LoadedConfig {
@@ -77,6 +92,49 @@ function dependencyErrors(apps: Record<string, AppConfig>): string[] {
   return errors
 }
 
+function devErrors(dev: DevConfig | undefined): string[] {
+  if (!dev) {
+    return []
+  }
+
+  const targets = Object.keys(dev.targets)
+  const presets = Object.entries(dev.presets ?? {})
+  const errors: string[] = []
+
+  for (const [name, target] of Object.entries(dev.targets)) {
+    for (const companion of target.companions ?? []) {
+      if (!targets.includes(companion)) {
+        errors.push(
+          `/dev/targets/${name}/companions : cible inconnue « ${companion} »`
+        )
+      }
+    }
+  }
+
+  for (const [preset, members] of presets) {
+    if (targets.includes(preset)) {
+      errors.push(`/dev/presets/${preset} : même nom qu'une cible`)
+    }
+
+    for (const member of members) {
+      if (!targets.includes(member)) {
+        errors.push(`/dev/presets/${preset} : cible inconnue « ${member} »`)
+      }
+    }
+  }
+
+  if (
+    dev.defaultPreset &&
+    !Object.hasOwn(dev.presets ?? {}, dev.defaultPreset)
+  ) {
+    errors.push(
+      `/dev/defaultPreset : préréglage inconnu « ${dev.defaultPreset} »`
+    )
+  }
+
+  return errors
+}
+
 export function validateConfig(value: unknown): string[] {
   const errors = validateSchema(value, rcConfigSchema()).map(
     (error) => `${error.path || "/"} : ${error.message}`
@@ -88,9 +146,11 @@ export function validateConfig(value: unknown): string[] {
 
   const config = value as RcConfig
 
-  return isAccount(config.account)
-    ? dependencyErrors(config.apps)
-    : [`/account : compte inconnu`]
+  if (!isAccount(config.account)) {
+    return [`/account : compte inconnu`]
+  }
+
+  return [...dependencyErrors(config.apps), ...devErrors(config.dev)]
 }
 
 export function parseConfig(source: string, configPath: string): RcConfig {

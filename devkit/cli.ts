@@ -4,6 +4,7 @@ import { resolve } from "node:path"
 import { audit, checkDeployConfig, checkNaming } from "./commands/checks"
 import type { Command } from "./commands/context"
 import { deploy } from "./commands/deploy"
+import { dev } from "./commands/dev"
 import { newProject } from "./commands/new"
 import { opSync } from "./commands/op-sync"
 import { secretsCheck, secretsPush } from "./commands/secrets"
@@ -15,6 +16,7 @@ const COMMANDS: Record<string, Command> = {
   "secrets:push": secretsPush,
   "secrets:check": secretsCheck,
   deploy,
+  dev,
   "check:naming": checkNaming,
   "check:deploy-config": checkDeployConfig,
   audit,

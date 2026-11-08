@@ -152,6 +152,22 @@ bun ~/Projets/_rc-kit/devkit/cli.ts new ../client-x --name client-x --prefix cx1
 
 Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:<chemin relatif vers rc-kit>` (ou `--kit-spec`). Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.
 
+### `rc dev [service|préréglage ...] [--no-bootstrap]`
+
+Démarre les services de développement déclarés dans `dev.targets` (voir [`docs/rc-config.md`](../docs/rc-config.md)). Sans argument, dans un terminal, un menu propose les services : `↑↓` pour naviguer, `espace` pour cocher, `a` pour tout cocher, `1`-`9` pour un préréglage, `entrée` pour lancer, `q` pour quitter. Le dernier choix est présélectionné (`.turbo/dev-selection.json`). Les services lancés avec un autre (`companions`) démarrent avec lui. Le menu affiche l'`url` de chaque service pour ouvrir l'ensemble d'un coup. Avec des arguments, ou hors terminal, pas de menu : les noms sont des services ou des préréglages, hors terminal c'est `defaultPreset` (sinon tous les services).
+
+`dev.bootstrap` tourne avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine. `NO_COLOR` retire les couleurs.
+
+```bash
+rc dev
+rc dev web
+rc dev app api --no-bootstrap
+```
+
+### Passerelle de dev (`@rc/kit/dev-gateway`)
+
+`createDevGateway({ upstreamPorts, resolve })` transmet les requêtes HTTP et les WebSockets vers le service que `resolve(request)` désigne, avec le chemin à lui donner (`{ upstream, path }`). Le projet garde ses règles de routage ; le kit fournit le transport, les en-têtes `x-forwarded-*` et la page 502 quand le service ne répond pas. `listenDevGateway({ gateway, port, name })` écoute sur `127.0.0.1` et `::1` et sort en 1 avec un message clair si le port est pris.
+
 ## Preset Vite+
 
 `@rc/kit/vite-plus` fournit la configuration Oxfmt / Oxlint commune (pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes, ignore des sorties de build, des fichiers générés et des migrations).

@@ -13,6 +13,7 @@
       "default": "./presets/vite-plus.js"
     },
     "./naming": "./devkit/lib/naming.ts",
+    "./dev-gateway": "./devkit/lib/dev-gateway.ts",
     "./rc.config.schema.json": "./schema/rc.config.schema.json",
     "./package.json": "./package.json"
   },

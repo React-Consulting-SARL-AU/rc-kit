@@ -63,9 +63,68 @@
           "additionalProperties": { "type": "string", "pattern": "^[a-z]{3}$" }
         }
       }
+    },
+    "dev": {
+      "description": "Services de développement lancés par rc dev.",
+      "type": "object",
+      "required": ["targets"],
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "description": "Services démarrables : la clé est le nom donné à la CLI, path le dossier du service (script dev via turbo).",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "$ref": "#/$defs/devTarget" }
+        },
+        "presets": {
+          "description": "Ensembles de services nommés, lancés d'un coup (rc dev web).",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" },
+            "uniqueItems": true
+          }
+        },
+        "defaultPreset": {
+          "description": "Préréglage présélectionné dans le menu et lancé hors terminal.",
+          "type": "string"
+        },
+        "bootstrap": {
+          "description": "Commande (argv) lancée avant les services, sauf avec --no-bootstrap.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
     }
   },
   "$defs": {
+    "devTarget": {
+      "type": "object",
+      "required": ["path", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "label": {
+          "description": "Libellé affiché dans le menu.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "description": "Adresse de dev affichée dans le menu.",
+          "type": "string",
+          "minLength": 1
+        },
+        "companions": {
+          "description": "Services lancés avec celui-ci.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
     "app": {
       "type": "object",
       "required": ["path"],
