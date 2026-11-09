@@ -17,6 +17,7 @@ const RC = ACCOUNTS["react-consulting"]
 
 const RC_CONFIG = {
   project: "contoso-mode",
+  kit: ">=0.1.0",
   prefix: "gfa",
   account: "react-consulting",
   apps: { admin: { path: "apps/admin" } },
@@ -52,6 +53,7 @@ function conformingProject(): string {
   return writeTree(tempDir(), {
     "rc.config.json": RC_CONFIG,
     "CLAUDE.md": `${RULES_IMPORT}\n\n# Contoso Mode\n`,
+    ".gitattributes": "* text=auto eol=lf\n",
     "package.json": {
       name: "contoso-mode",
       workspaces: {
@@ -150,6 +152,7 @@ describe("runAudit", () => {
       "dépendance @rc/kit à la racine",
       "op.config.json migré vers rc.config.json",
       "CLAUDE.md importe les règles communes",
+      ".gitattributes impose les fins de ligne LF",
       "pas de Biome ni d'Ultracite",
       "Vite+ avec le preset @rc/kit/vite-plus",
       "pas de Drizzle",
@@ -174,6 +177,33 @@ describe("runAudit", () => {
         (entry) => entry.status !== "fail" || Boolean(entry.fix)
       )
     ).toBe(true)
+  })
+
+  test("flags a machine-bound rc-kit setup", () => {
+    const root = conformingProject()
+
+    writeTree(root, {
+      "CLAUDE.md": "@~/Projets/_rc-kit/rules/index.md\n",
+      "rc.config.json": { ...RC_CONFIG, kit: ">=99.0.0" },
+      "package.json": {
+        name: "contoso-mode",
+        workspaces: { catalog: { "vite-plus": "1.4.0" } },
+        devDependencies: {
+          "@rc/kit": "file:../_rc-kit",
+          "vite-plus": "catalog:",
+        },
+      },
+    })
+
+    const checks = byTitle(runAudit({ root }))
+
+    expect(checks["@rc/kit en link:../_rc-kit"]?.details).toEqual([
+      "package.json racine : @rc/kit vaut « file:../_rc-kit »",
+    ])
+    expect(checks["clone rc-kit assez récent"]?.status).toBe("fail")
+    expect(checks["import des règles par un chemin relatif"]?.details).toEqual([
+      "@~/Projets/_rc-kit/rules/index.md dépend du poste",
+    ])
   })
 
   test("reports naming and deploy-config failures", () => {

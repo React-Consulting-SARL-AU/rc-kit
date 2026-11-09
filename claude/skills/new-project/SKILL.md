@@ -6,14 +6,15 @@ disable-model-invocation: true
 
 # Nouveau projet
 
-Le modèle vit dans `~/Projets/_rc-kit/template` et suit `~/Projets/_rc-kit/rules/architecture.md` (duo `apps/web` + `apps/admin`, API dans l'admin).
+rc-kit est cloné sous le nom `_rc-kit` dans le dossier qui contient les projets. Le modèle vit dans `_rc-kit/template` et suit `_rc-kit/rules/architecture.md` (duo `apps/web` + `apps/admin`, API dans l'admin).
 
 1. **Cadrer.** Demande le slug du projet (`kebab-case`), son titre, le compte Cloudflare (`react-consulting` par défaut, `paperlessia`) et si le duo site + admin suffit. Si l'utilisateur décrit un produit qui coche les critères de découpage de `rules/architecture.md` (app mobile, tâches de fond lourdes, temps réel), signale-le avant de générer.
 2. **Préfixe.** Propose un préfixe de 3 lettres libre (table de `rules/cloudflare.md`), fais-le valider, ajoute-le à la table.
 3. **Générer.**
 
    ```bash
-   bun ~/Projets/_rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
+   # depuis le dossier qui contient _rc-kit et les projets
+   bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>"
    ```
 
 4. **Installer et vérifier** dans le nouveau dossier : `bun install`, `bun run db:generate`, `bun run bootstrap:local`, `bun run lint`, `bun run check:types`, `bun run build`.

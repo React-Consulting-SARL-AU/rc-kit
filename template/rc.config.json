@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
   "project": "rc-template",
+  "kit": ">=0.2.0",
   "prefix": "tpl",
   "account": "react-consulting",
   "apps": {

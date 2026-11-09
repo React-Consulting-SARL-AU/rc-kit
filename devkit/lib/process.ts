@@ -39,3 +39,40 @@ export const runCommand: Runner = (command, options = {}) => {
     }
   }
 }
+
+const FORWARDED_SIGNALS = ["SIGINT", "SIGTERM"] as const
+
+export async function runInheritedAsync(
+  command: readonly string[],
+  options: { cwd?: string; env?: Record<string, string | undefined> } = {}
+): Promise<number> {
+  let child: ReturnType<typeof Bun.spawn>
+
+  try {
+    child = Bun.spawn([...command], {
+      cwd: options.cwd,
+      env: { ...process.env, ...options.env },
+      stdio: ["inherit", "inherit", "inherit"],
+    })
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+
+    return 1
+  }
+
+  const forward = (signal: NodeJS.Signals): void => {
+    child.kill(signal)
+  }
+
+  for (const signal of FORWARDED_SIGNALS) {
+    process.on(signal, forward)
+  }
+
+  try {
+    return await child.exited
+  } finally {
+    for (const signal of FORWARDED_SIGNALS) {
+      process.off(signal, forward)
+    }
+  }
+}

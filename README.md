@@ -12,27 +12,54 @@ Kit commun des projets React Consulting : une seule base pour les règles, les c
 | `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`) | `claude/README.md` |
 | `docs/` | contrat `rc.config.json`, listes de mise en conformité des projets | `docs/` |
 
+## Où vit rc-kit
+
+Une seule convention, identique sur macOS, Linux (VPS) et Windows : rc-kit est cloné sous le nom `_rc-kit` **dans le même dossier que les projets**, quel que soit ce dossier. Tout le reste s'en déduit par des chemins relatifs : `link:../_rc-kit` dans `package.json`, `@../_rc-kit/rules/index.md` dans CLAUDE.md, `bunx rc …` pour la CLI. Aucun chemin absolu ni `~/…`.
+
+Nouvelle machine :
+
+```bash
+git clone git@github.com:React-Consulting-SARL-AU/rc-kit.git _rc-kit
+```
+
+```bash
+git clone git@github.com:React-Consulting-SARL-AU/<projet>.git
+```
+
+```bash
+cd <projet> && bun install && bunx rc doctor
+```
+
+Itérer sur rc-kit : modifier `_rc-kit`, le changement se voit tout de suite dans chaque projet (lien). Partager : pousser rc-kit, puis `git pull` dans `_rc-kit` sur les autres machines. Quand un projet dépend d'un changement, augmenter `version` dans `package.json` de rc-kit et la clé `kit` du `rc.config.json` du projet : `rc` refusera un clone en retard.
+
 ## Brancher un projet
 
-1. `"@rc/kit": "link:../_rc-kit"` en devDependency racine, puis `bun install`.
-2. `rc.config.json` à la racine (`docs/rc-config.md`).
-3. Première ligne du CLAUDE.md : `@~/Projets/_rc-kit/rules/index.md`.
-4. `vite.config.ts` : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"`.
-5. `bunx rc audit` pour voir ce qui reste.
+1. `"@rc/kit": "link:../_rc-kit"` en devDependency racine, `packageManager` en `bun@1.4.4` au moins, puis `bun install`.
+2. `rc.config.json` à la racine (`docs/rc-config.md`), avec `"kit": ">=<version>"`.
+3. Première ligne du CLAUDE.md : `@../_rc-kit/rules/index.md`.
+4. `.gitattributes` : `* text=auto eol=lf`.
+5. `vite.config.ts` : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"`.
+6. `bunx rc doctor`, puis `bunx rc audit` pour voir ce qui reste.
 
 Plugin Claude Code, une fois par poste :
 
 ```bash
-claude plugin marketplace add ~/Projets/_rc-kit
+claude plugin marketplace add React-Consulting-SARL-AU/rc-kit
+```
+
+```bash
 claude plugin install rc@rc-kit
 ```
 
 ## Nouveau projet
 
+Depuis le dossier qui contient `_rc-kit` et les projets :
+
 ```bash
-bun ~/Projets/_rc-kit/devkit/cli.ts new ~/Projets/<slug> --name <slug> --prefix <pfx> --title "<Titre>"
+bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>"
 ```
 
-## Publication
+## CI et déploiement
 
-rc-kit n'existe aujourd'hui qu'en local. Une fois poussé sur un dépôt GitHub privé : dépendance `github:<owner>/rc-kit#<tag>`, registre `https://raw.githubusercontent.com/<owner>/rc-kit/main/registry/public/r/{name}.json`, marketplace `claude plugin marketplace add <owner>/rc-kit`.
+- rc-kit : `.github/workflows/ci.yml` vérifie le kit et un projet généré sur Ubuntu, macOS et Windows.
+- Projets : la CI clone rc-kit à côté du projet (secret `RC_KIT_TOKEN`) ; Workers Builds installe en filtrant (`--filter`), sans rc-kit (`rules/cloudflare.md`).

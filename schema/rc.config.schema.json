@@ -13,6 +13,11 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
+    "kit": {
+      "description": "Version de rc-kit attendue, en plage semver (\">=0.2.0\") ; rc refuse de tourner avec un clone plus ancien.",
+      "type": "string",
+      "minLength": 1
+    },
     "prefix": {
       "description": "Préfixe Cloudflare de 3 caractères, réservé dans rules/cloudflare.md.",
       "type": "string",

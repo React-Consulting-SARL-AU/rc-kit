@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 
+import { toPosixPath } from "./kit-link"
+
 export interface PackageJson {
   name?: string
   scripts?: Record<string, string>
@@ -79,7 +81,7 @@ export function listWorkspaces(root: string): Workspace[] {
     ...[...dirs].toSorted().flatMap((dir) => {
       const pkg = readPackageJson(dir)
 
-      return pkg ? [{ dir, rel: relative(root, dir), pkg }] : []
+      return pkg ? [{ dir, rel: toPosixPath(relative(root, dir)), pkg }] : []
     }),
   ]
 }

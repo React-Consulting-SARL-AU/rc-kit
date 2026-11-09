@@ -2,6 +2,15 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { ConfigError, loadConfig, type LoadedConfig } from "./config"
+import {
+  GITATTRIBUTES,
+  hasLfAttributes,
+  isPortableImport,
+  KIT_LINK_SPEC,
+  RULES_IMPORT,
+  rulesImportsOf,
+} from "./kit-link"
+import { kitVersionError } from "./kit-version"
 import { formatNamingViolation } from "./naming"
 import { deployConfigForProject, namingForProject } from "./project-checks"
 import {
@@ -27,7 +36,7 @@ export interface AuditInput {
   config?: string
 }
 
-export const RULES_IMPORT = "@~/Projets/_rc-kit/rules/index.md"
+export { RULES_IMPORT }
 
 export const THEMES = {
   config: "Configuration rc",
@@ -130,8 +139,17 @@ function configChecks(project: Project): AuditCheck[] {
       theme,
       "dépendance @rc/kit à la racine",
       kit ? [] : ["package.json racine : @rc/kit absent des dependencies"],
-      'Ajoute "@rc/kit": "link:../_rc-kit" aux devDependencies du package.json racine, puis bun install.'
+      `Ajoute "@rc/kit": "${KIT_LINK_SPEC}" aux devDependencies du package.json racine, puis bun install.`
     ),
+    check(
+      theme,
+      `@rc/kit en ${KIT_LINK_SPEC}`,
+      !kit || kit === KIT_LINK_SPEC
+        ? []
+        : [`package.json racine : @rc/kit vaut « ${kit} »`],
+      `Remplace la valeur par "${KIT_LINK_SPEC}" (clone _rc-kit voisin, sur macOS, Linux et Windows), passe packageManager à bun@1.4.4 au moins, puis bun install.`
+    ),
+    ...kitVersionChecks(project),
     check(
       theme,
       "op.config.json migré vers rc.config.json",
@@ -139,6 +157,33 @@ function configChecks(project: Project): AuditCheck[] {
         ? ["op.config.json existe encore"]
         : [],
       "Reporte vault et items dans la clé onePassword de rc.config.json (items.dev, items.production), puis supprime op.config.json."
+    ),
+  ]
+}
+
+function kitVersionChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.config
+
+  if (!project.loaded) {
+    return []
+  }
+
+  const range = project.loaded.config.kit
+  const error = kitVersionError(range)
+
+  return [
+    check(
+      theme,
+      "version de rc-kit déclarée",
+      range ? [] : ["rc.config.json : clé kit absente"],
+      'Ajoute "kit": ">=<version du package.json de rc-kit>" à rc.config.json : rc refusera un clone plus ancien.',
+      "warn"
+    ),
+    check(
+      theme,
+      "clone rc-kit assez récent",
+      error ? [error] : [],
+      "Lance git pull dans le clone _rc-kit."
     ),
   ]
 }
@@ -163,6 +208,9 @@ function agentChecks(project: Project): AuditCheck[] {
     : null
   const imports =
     claude.includes(RULES_IMPORT) || Boolean(agents?.includes(RULES_IMPORT))
+  const nonPortable = rulesImportsOf(`${claude}\n${agents ?? ""}`).filter(
+    (spec) => !isPortableImport(spec)
+  )
 
   return [
     check(
@@ -176,6 +224,12 @@ function agentChecks(project: Project): AuditCheck[] {
               : `ni CLAUDE.md ni AGENTS.md ne contient ${RULES_IMPORT}`,
           ],
       `Ajoute la ligne \`${RULES_IMPORT}\` en tête de CLAUDE.md et retire ce qui doublonne les règles communes.`
+    ),
+    check(
+      theme,
+      "import des règles par un chemin relatif",
+      nonPortable.map((spec) => `@${spec} dépend du poste`),
+      `Remplace l'import par \`${RULES_IMPORT}\` : il marche sur macOS, Linux et Windows quel que soit le dossier parent.`
     ),
   ]
 }
@@ -210,6 +264,14 @@ function toolingChecks(project: Project): AuditCheck[] {
   ]
 
   return [
+    check(
+      theme,
+      ".gitattributes impose les fins de ligne LF",
+      hasLfAttributes(readText(join(project.root, ".gitattributes")))
+        ? []
+        : [".gitattributes absent ou sans eol=lf"],
+      `Ajoute la ligne \`${GITATTRIBUTES.trim()}\` à .gitattributes, puis git add --renormalize . : Git sous Windows extrait sinon en CRLF et vp fmt --check échoue.`
+    ),
     check(
       theme,
       "pas de Biome ni d'Ultracite",

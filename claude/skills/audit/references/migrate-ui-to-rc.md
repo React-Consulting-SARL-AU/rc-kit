@@ -1,10 +1,10 @@
 # Aligner l'interface sur Base UI, les tokens sémantiques et le registre @rc
 
-Règle : `~/Projets/_rc-kit/rules/ui.md`. Catalogue : `~/Projets/_rc-kit/registry/CATALOG.md`. Installation : skill `rc:components`.
+Règle : `../_rc-kit/rules/ui.md`. Catalogue : `../_rc-kit/registry/CATALOG.md`. Installation : skill `rc:components`.
 
 ## 1. Thème
 
-1. Partir de `~/Projets/_rc-kit/registry/src/styles/theme.css` : chaque token du contrat existe dans le `@theme` du projet.
+1. Partir de `../_rc-kit/registry/src/styles/theme.css` : chaque token du contrat existe dans le `@theme` du projet.
 2. Relier les tokens à la palette de la marque, sans toucher aux composants dans un premier temps. Exemple pour une palette sable/terracotta :
 
    ```css

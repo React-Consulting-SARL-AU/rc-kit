@@ -1,6 +1,6 @@
 {
   "name": "rc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Conventions React Consulting : nommage Cloudflare, catalogue de composants @rc, création de projet et audit de conformité, adossés à rc-kit.",
   "author": {
     "name": "Jordan Monier"

@@ -5,8 +5,10 @@ import { audit, checkDeployConfig, checkNaming } from "./commands/checks"
 import type { Command } from "./commands/context"
 import { deploy } from "./commands/deploy"
 import { dev } from "./commands/dev"
+import { doctor } from "./commands/doctor"
 import { newProject } from "./commands/new"
 import { opSync } from "./commands/op-sync"
+import { registry } from "./commands/registry"
 import { secretsCheck, secretsPush } from "./commands/secrets"
 import { booleanFlag, parseArgs, stringFlag } from "./lib/args"
 import { ConfigError } from "./lib/config"
@@ -20,6 +22,8 @@ const COMMANDS: Record<string, Command> = {
   "check:naming": checkNaming,
   "check:deploy-config": checkDeployConfig,
   audit,
+  doctor,
+  registry,
   new: newProject,
 }
 

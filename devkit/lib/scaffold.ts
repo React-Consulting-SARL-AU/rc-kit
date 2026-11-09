@@ -7,9 +7,10 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { basename, dirname, join, relative } from "node:path"
 
 import { parseJsonc } from "./jsonc"
+import { KIT_DIR_NAME, sameDirectory, toPosixPath } from "./kit-link"
 import { type Account, ACCOUNTS, isAccount, isValidPrefix } from "./naming"
 import type { Runner } from "./process"
 
@@ -19,7 +20,10 @@ export const TEMPLATE_TOKENS = {
   slug: "rc-template",
   title: "RC Template",
   account: "react-consulting" as Account,
+  rulesImport: "@../rules/index.md",
 }
+
+const AGENT_FILES = new Set(["CLAUDE.md", "AGENTS.md"])
 
 const EXCLUDED_NAMES = new Set([
   "node_modules",
@@ -56,6 +60,7 @@ export interface ScaffoldOptions extends ScaffoldTokens {
   targetDir: string
   kitRoot: string
   kitSpec?: string
+  kitVersion?: string
   reservedPrefixes: readonly string[]
 }
 
@@ -137,10 +142,19 @@ function isBinary(buffer: Buffer): boolean {
   return buffer.subarray(0, 8000).includes(0)
 }
 
+function kitPathFrom(dir: string, options: ScaffoldOptions): string {
+  const sibling = join(dirname(options.targetDir), KIT_DIR_NAME)
+  const kitRoot = sameDirectory(sibling, options.kitRoot)
+    ? sibling
+    : options.kitRoot
+
+  return toPosixPath(relative(dir, kitRoot))
+}
+
 function rewriteKitDependency(file: string, options: ScaffoldOptions): void {
   const pkg = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>
   const spec =
-    options.kitSpec ?? `link:${relative(dirname(file), options.kitRoot) || "."}`
+    options.kitSpec ?? `link:${kitPathFrom(dirname(file), options) || "."}`
   let changed = false
 
   for (const field of DEPENDENCY_FIELDS) {
@@ -157,12 +171,29 @@ function rewriteKitDependency(file: string, options: ScaffoldOptions): void {
   }
 }
 
+function rewriteRulesImport(file: string, options: ScaffoldOptions): void {
+  const text = readFileSync(file, "utf8")
+  const rules = `${kitPathFrom(dirname(file), options)}/rules/index.md`
+
+  if (text.includes(TEMPLATE_TOKENS.rulesImport)) {
+    writeFileSync(
+      file,
+      text.replaceAll(TEMPLATE_TOKENS.rulesImport, `@${rules}`)
+    )
+  }
+}
+
 function rewriteRcConfig(file: string, options: ScaffoldOptions): void {
   const config = parseJsonc<Record<string, unknown>>(readFileSync(file, "utf8"))
 
   config.project = options.slug
   config.prefix = options.prefix
   config.account = options.account
+
+  if (options.kitVersion) {
+    config.kit = `>=${options.kitVersion}`
+  }
+
   writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`)
 }
 
@@ -211,8 +242,15 @@ export function scaffold(options: ScaffoldOptions): string[] {
   copyTree(options.templateDir, options.targetDir, options, written)
 
   for (const file of written) {
-    if (file.endsWith("/package.json")) {
+    if (basename(file) === "package.json") {
       rewriteKitDependency(file, options)
+    }
+
+    if (
+      dirname(file) === options.targetDir &&
+      AGENT_FILES.has(basename(file))
+    ) {
+      rewriteRulesImport(file, options)
     }
   }
 

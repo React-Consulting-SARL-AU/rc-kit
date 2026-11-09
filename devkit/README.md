@@ -9,9 +9,8 @@ Dans le `package.json` racine du projet :
 ```jsonc
 {
   "devDependencies": {
-    // aujourd'hui : rc-kit cloné à côté du projet (lien symbolique, modifications visibles tout de suite)
+    // rc-kit cloné sous le nom _rc-kit à côté du projet : modifications visibles tout de suite
     "@rc/kit": "link:../_rc-kit",
-    // une fois rc-kit poussé : "@rc/kit": "github:<owner>/rc-kit#<tag>"
   },
   "scripts": {
     "dev": "rc op:sync && turbo run dev",
@@ -23,7 +22,25 @@ Dans le `package.json` racine du projet :
 }
 ```
 
-Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Préférer `link:` à `file:` : avec Bun, `file:` sur un dossier copie tout rc-kit (`.git` et `template/` compris) dans `node_modules`.
+Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Toujours `link:`, jamais `file:` : avec Bun, `file:` sur un dossier copie tout rc-kit (`.git` et `template/` compris) dans `node_modules`, et les modifications de rc-kit ne se voient plus.
+
+### Sur une nouvelle machine (macOS, Linux, Windows)
+
+rc-kit et les projets sont clonés côte à côte, dans n'importe quel dossier parent (`~/Projets`, `/home/<user>/code`, `C:\code`) :
+
+```bash
+git clone git@github.com:React-Consulting-SARL-AU/rc-kit.git _rc-kit
+```
+
+```bash
+git clone git@github.com:React-Consulting-SARL-AU/<projet>.git
+```
+
+```bash
+cd <projet> && bun install && bunx rc doctor
+```
+
+Mettre rc-kit à jour : `git pull` dans `_rc-kit`, rien d'autre (le lien suit le clone). `rc` refuse de tourner quand le clone est plus ancien que la clé `kit` de `rc.config.json`.
 
 Options communes à toutes les commandes :
 
@@ -141,22 +158,35 @@ rc audit --format text
 rc audit --output docs/conformity/audit.md
 ```
 
-### `rc new <dossier> --name <slug> --prefix <pfx> [--no-install]`
+### `rc doctor [--fetch]`
 
-Crée un projet depuis `rc-kit/template` :
+Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `op`, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
 
 ```bash
-bun ~/Projets/_rc-kit/devkit/cli.ts new ../contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
-bun ~/Projets/_rc-kit/devkit/cli.ts new ../client-x --name client-x --prefix cx1 --account paperlessia --kit-spec github:<owner>/rc-kit#v0.1.0
+bunx rc doctor
+bunx rc doctor --fetch
 ```
 
-Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:<chemin relatif vers rc-kit>` (ou `--kit-spec`). Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.
+### `rc registry [--port <port>]`
+
+Sert le registre `@rc` du clone `_rc-kit` sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`.
+
+### `rc new <dossier> --name <slug> --prefix <pfx> [--no-install]`
+
+Crée un projet depuis `rc-kit/template`, depuis le dossier qui contient `_rc-kit` et les projets :
+
+```bash
+bun _rc-kit/devkit/cli.ts new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
+bun _rc-kit/devkit/cli.ts new client-x --name client-x --prefix cx1 --account paperlessia
+```
+
+Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.
 
 ### `rc dev [service|préréglage ...] [--no-bootstrap]`
 
 Démarre les services de développement déclarés dans `dev.targets` (voir [`docs/rc-config.md`](../docs/rc-config.md)). Sans argument, dans un terminal, un menu propose les services : `↑↓` pour naviguer, `espace` pour cocher, `a` pour tout cocher, `1`-`9` pour un préréglage, `entrée` pour lancer, `q` pour quitter. Le dernier choix est présélectionné (`.turbo/dev-selection.json`). Les services lancés avec un autre (`companions`) démarrent avec lui. Le menu affiche l'`url` de chaque service pour ouvrir l'ensemble d'un coup. Avec des arguments, ou hors terminal, pas de menu : les noms sont des services ou des préréglages, hors terminal c'est `defaultPreset` (sinon tous les services).
 
-`dev.bootstrap` tourne avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine. `NO_COLOR` retire les couleurs.
+`dev.bootstrap` tourne avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine (`node_modules/.bin/turbo`, `turbo.exe` sous Windows). `NO_COLOR` retire les couleurs.
 
 ```bash
 rc dev
@@ -199,3 +229,5 @@ bun run check:types
 bun test devkit
 bun devkit/cli.ts --help
 ```
+
+La CI (`.github/workflows/ci.yml`) rejoue lint, types et tests sur Ubuntu, macOS et Windows, puis génère un projet avec `rc new` et le vérifie (lint, types, tests, build, `rc doctor`) sur les trois systèmes. Code portable : règle « Portable sur macOS, Linux et Windows » de `rules/code.md`.

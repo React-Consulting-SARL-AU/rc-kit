@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin interne React Consulting, adossé à `~/Projets/_rc-kit`. Il apporte quatre skills, chargés seulement quand ils servent :
+Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des projets. Il apporte quatre skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|
@@ -9,26 +9,31 @@ Plugin interne React Consulting, adossé à `~/Projets/_rc-kit`. Il apporte quat
 | `rc:new-project` | générer un nouveau projet depuis le modèle avec `rc new` (invocation manuelle : `/rc:new-project`) |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
 
-Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@~/Projets/_rc-kit/rules/index.md`.
+Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@../_rc-kit/rules/index.md`.
 
 ## Installation
 
 Une fois par poste :
 
 ```bash
-claude plugin marketplace add ~/Projets/_rc-kit
+claude plugin marketplace add React-Consulting-SARL-AU/rc-kit
 claude plugin install rc@rc-kit
 ```
+
+Pour tester des skills modifiés avant de les pousser : `claude plugin marketplace add ./_rc-kit` depuis le dossier qui contient les projets.
 
 Dans un projet, pour que le plugin soit proposé à toute personne qui l'ouvre, ajouter à `.claude/settings.json` :
 
 ```json
 {
+  "extraKnownMarketplaces": {
+    "rc-kit": {
+      "source": { "source": "github", "repo": "React-Consulting-SARL-AU/rc-kit" }
+    }
+  },
   "enabledPlugins": { "rc@rc-kit": true }
 }
 ```
-
-Quand rc-kit aura un dépôt GitHub, remplacer le chemin local par `claude plugin marketplace add <owner>/rc-kit` et déclarer la marketplace dans `extraKnownMarketplaces` du `.claude/settings.json` des projets.
 
 ## Mettre à jour
 

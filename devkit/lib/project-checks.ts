@@ -2,6 +2,7 @@ import { relative } from "node:path"
 
 import { appDir, type LoadedConfig } from "./config"
 import { checkDeployConfig, type DeployConfigReport } from "./deploy-config"
+import { toPosixPath } from "./kit-link"
 import { checkWranglerNaming, type NamingResult } from "./naming"
 import { readWranglerConfig, wranglerConfigPath } from "./wrangler"
 
@@ -20,13 +21,13 @@ function eachApp<T>(
     const dir = appDir(loaded, app)
 
     try {
-      const file = relative(loaded.root, wranglerConfigPath(dir))
+      const file = toPosixPath(relative(loaded.root, wranglerConfigPath(dir)))
 
       return { app, file, result: check(app, dir, file) }
     } catch (error) {
       return {
         app,
-        file: relative(loaded.root, dir),
+        file: toPosixPath(relative(loaded.root, dir)),
         error: error instanceof Error ? error.message : String(error),
       }
     }

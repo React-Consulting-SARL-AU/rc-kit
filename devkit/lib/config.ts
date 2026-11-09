@@ -38,6 +38,7 @@ export interface DevConfig {
 
 export interface RcConfig {
   project: string
+  kit?: string
   prefix: string
   account: Account
   apps: Record<string, AppConfig>

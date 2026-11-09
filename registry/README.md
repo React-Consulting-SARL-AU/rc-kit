@@ -41,13 +41,15 @@ Les éléments dépendent les uns des autres sous la forme `@rc/<nom>` : le proj
 }
 ```
 
-### 2. Tant que rc-kit n'est pas publié : serveur local
+### 2. Servir le registre en local
 
 shadcn n'accepte dans `registries` ni chemin local ni URL `file://` (vérifié avec shadcn 4.23 : le chemin est préfixé par `https://ui.shadcn.com/r/`, `file://` répond « not implemented »). Le registre se sert donc en HTTP sur la machine :
 
 ```bash
-bun --cwd ~/Projets/_rc-kit/registry run serve   # http://127.0.0.1:4873/r/{name}.json (RC_REGISTRY_PORT pour changer de port)
+bunx rc registry   # depuis un projet : http://127.0.0.1:4873/r/{name}.json (--port ou RC_REGISTRY_PORT pour changer de port)
 ```
+
+Depuis rc-kit lui-même : `bun --cwd=registry run serve`. Le registre servi est celui du clone `_rc-kit` : une modification d'un composant se voit tout de suite, après `bun --cwd=registry run build`.
 
 Puis, dans le projet (dans un autre terminal) :
 
@@ -59,11 +61,11 @@ bunx shadcn@latest add @rc/dev-toolbar
 
 shadcn résout les dépendances `@rc/*`, installe les paquets npm avec Bun et écrit les fichiers sous `src/components/ui`, `src/lib`, `src/hooks`, `src/components/dev-toolbar`.
 
-Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ~/Projets/_rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
+Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ../_rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
 
-### 3. Une fois le dépôt poussé sur GitHub (cible)
+### 3. Variante sans clone local
 
-Remplacer l'URL locale par le fichier brut de la branche `main` :
+Sur une machine sans `_rc-kit`, le fichier brut de la branche `main` remplace l'URL locale :
 
 ```json
 "registries": {
@@ -71,7 +73,7 @@ Remplacer l'URL locale par le fichier brut de la branche `main` :
 }
 ```
 
-Les commandes `bunx shadcn@latest add @rc/<nom>` restent identiques. Si le dépôt est privé, shadcn accepte des en-têtes d'authentification par registre (`"@rc": { "url": "…", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" } }`) ; à valider au moment de la publication.
+Les commandes `bunx shadcn@latest add @rc/<nom>` restent identiques. Si le dépôt est privé, shadcn accepte des en-têtes d'authentification par registre (`"@rc": { "url": "…", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" } }`) ; à valider avant de s'en servir.
 
 ## Le thème : relier les tokens à la palette du projet
 

@@ -1,5 +1,4 @@
-import { spawn } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
 import { booleanFlag } from "../lib/args"
@@ -13,10 +12,10 @@ import {
   resolveDevSelection,
 } from "../lib/dev"
 import { menuModelOf, runDevMenu } from "../lib/dev-menu"
+import { runInheritedAsync } from "../lib/process"
 import { type Command, type CommandContext, loadProjectConfig } from "./context"
 
 const SELECTION_FILE = join(".turbo", "dev-selection.json")
-const SIGNALS = ["SIGINT", "SIGTERM"] as const
 
 function devConfigOf(loaded: LoadedConfig): DevConfig {
   if (!loaded.config.dev) {
@@ -96,37 +95,6 @@ async function chooseTargets(
   return picked
 }
 
-function runInherited(argv: readonly string[], cwd: string): Promise<number> {
-  const [file = "", ...args] = argv
-
-  return new Promise((resolve) => {
-    const child = spawn(file, args, { cwd, stdio: "inherit" })
-    const forward = (signal: NodeJS.Signals): void => {
-      child.kill(signal)
-    }
-
-    for (const signal of SIGNALS) {
-      process.on(signal, forward)
-    }
-
-    function cleanup(): void {
-      for (const signal of SIGNALS) {
-        process.off(signal, forward)
-      }
-    }
-
-    child.once("error", (error) => {
-      cleanup()
-      console.error(error.message)
-      resolve(1)
-    })
-    child.once("exit", (code) => {
-      cleanup()
-      resolve(code ?? 1)
-    })
-  })
-}
-
 function describeStart(
   loaded: LoadedConfig,
   closure: readonly string[]
@@ -152,18 +120,21 @@ async function startTargets(
   const dev = devConfigOf(loaded)
 
   if (!booleanFlag(context.args, "no-bootstrap") && dev.bootstrap?.length) {
-    const exitCode = await runInherited(dev.bootstrap, context.root)
+    const exitCode = await runInheritedAsync(dev.bootstrap, {
+      cwd: context.root,
+    })
 
     if (exitCode !== 0) {
       return exitCode
     }
   }
 
-  const turbo = join(context.root, "node_modules", ".bin", "turbo")
+  const binDir = join(context.root, "node_modules", ".bin")
+  const turbo = Bun.which("turbo", { PATH: binDir })
 
-  if (!existsSync(turbo)) {
+  if (!turbo) {
     throw new Error(
-      `turbo introuvable (${turbo}) : lance « bun install » à la racine.`
+      `turbo introuvable dans ${binDir} : lance « bun install » à la racine.`
     )
   }
 
@@ -177,7 +148,9 @@ async function startTargets(
   )
   console.log(describeStart(loaded, closure).join("\n"))
 
-  return runInherited([turbo, "run", "dev", ...filters], context.root)
+  return runInheritedAsync([turbo, "run", "dev", ...filters], {
+    cwd: context.root,
+  })
 }
 
 export const dev: Command = {

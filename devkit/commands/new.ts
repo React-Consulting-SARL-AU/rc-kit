@@ -3,6 +3,7 @@ import { join, resolve } from "node:path"
 
 import { booleanFlag, stringFlag } from "../lib/args"
 import { type Account, parseReservedPrefixes } from "../lib/naming"
+import { KIT_VERSION } from "../lib/kit-version"
 import { KIT_ROOT, RULES_DIR, TEMPLATE_DIR } from "../lib/paths"
 import { runCommand } from "../lib/process"
 import { finishProject, scaffold, titleFromSlug } from "../lib/scaffold"
@@ -13,7 +14,7 @@ export const newProject: Command = {
     'rc new <dossier> --name <slug> --prefix <pfx> [--title "..."] [--account react-consulting|paperlessia] [--kit-spec <spec>] [--no-install]',
   summary: "crée un projet depuis rc-kit/template",
   details:
-    "Copie le modèle (sans node_modules, .turbo, .wrangler, dist, .output, .tanstack, bun.lock ni secrets locaux) et remplace les jetons : préfixe tpl-, scope @tpl/, slug rc-template, titre RC Template, compte. @rc/kit pointe vers rc-kit en link: relatif (lien symbolique), ou vers --kit-spec. Refuse un préfixe déjà réservé dans rules/cloudflare.md ou un dossier non vide. Lance ensuite bun install puis bun run format (les remplacements changent la longueur des lignes) ; --no-install affiche ces deux commandes au lieu de les lancer.",
+    "Copie le modèle (sans node_modules, .turbo, .wrangler, dist, .output, .tanstack, bun.lock ni secrets locaux) et remplace les jetons : préfixe tpl-, scope @tpl/, slug rc-template, titre RC Template, compte. @rc/kit pointe vers rc-kit en link: relatif (lien symbolique), ou vers --kit-spec ; l'import des règles du CLAUDE.md devient relatif au clone et rc.config.json reçoit kit: >=<version de rc-kit>. Refuse un préfixe déjà réservé dans rules/cloudflare.md ou un dossier non vide. Lance ensuite bun install puis bun run format (les remplacements changent la longueur des lignes) ; --no-install affiche ces deux commandes au lieu de les lancer.",
   valueFlags: ["name", "prefix", "title", "account", "kit-spec", "template"],
   run(context) {
     const [dir] = context.args.positionals
@@ -32,6 +33,7 @@ export const newProject: Command = {
       targetDir,
       kitRoot: KIT_ROOT,
       kitSpec: stringFlag(context.args, "kit-spec"),
+      kitVersion: KIT_VERSION,
       slug,
       prefix,
       title: stringFlag(context.args, "title") ?? titleFromSlug(slug),

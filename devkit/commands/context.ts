@@ -1,6 +1,7 @@
 import type { ParsedArgs } from "../lib/args"
 import { stringFlag } from "../lib/args"
-import { type LoadedConfig, loadConfig } from "../lib/config"
+import { ConfigError, type LoadedConfig, loadConfig } from "../lib/config"
+import { kitVersionError } from "../lib/kit-version"
 
 export interface CommandContext {
   args: ParsedArgs
@@ -16,10 +17,17 @@ export interface Command {
 }
 
 export function loadProjectConfig(context: CommandContext): LoadedConfig {
-  return loadConfig({
+  const loaded = loadConfig({
     root: context.root,
     config: stringFlag(context.args, "config"),
   })
+  const versionError = kitVersionError(loaded.config.kit)
+
+  if (versionError) {
+    throw new ConfigError(versionError)
+  }
+
+  return loaded
 }
 
 export function environmentArg(

@@ -40,7 +40,8 @@ function fixtureTemplate(): string {
         items: { dev: "rc-template", production: "rc-template-prod" },
       },
     },
-    "CLAUDE.md": "# RC Template\n\nWorker tpl-admin-* (rc-template).\n",
+    "CLAUDE.md":
+      "@../rules/index.md\n\n# RC Template\n\nWorker tpl-admin-* (rc-template).\n",
     "apps/admin/package.json": {
       name: "@tpl/admin",
       dependencies: { "@tpl/shared": "workspace:*" },
@@ -128,10 +129,14 @@ describe("scaffold", () => {
   test("copies the template with its tokens replaced", () => {
     const template = fixtureTemplate()
     const target = join(tempDir(), "contoso-mode")
-    const written = scaffold(options(template, target))
+    const written = scaffold(options(template, target, { kitVersion: "0.2.0" }))
     const read = (path: string) => readFileSync(join(target, path), "utf8")
 
-    expect(written.map((file) => relative(target, file)).toSorted()).toEqual([
+    expect(
+      written
+        .map((file) => relative(target, file).replaceAll("\\", "/"))
+        .toSorted()
+    ).toEqual([
       "CLAUDE.md",
       "apps/admin/.dev.vars.example",
       "apps/admin/package.json",
@@ -151,7 +156,7 @@ describe("scaffold", () => {
       '"name": "gfa-admin-prod"'
     )
     expect(read("CLAUDE.md")).toBe(
-      "# Contoso Mode\n\nWorker gfa-admin-* (contoso-mode).\n"
+      "@../_rc-kit/rules/index.md\n\n# Contoso Mode\n\nWorker gfa-admin-* (contoso-mode).\n"
     )
     expect(read("packages/shared/src/turnstile.ts")).toContain(
       "replace-with-gfa-turnstile"
@@ -166,6 +171,7 @@ describe("scaffold", () => {
     })
     expect(JSON.parse(read("rc.config.json"))).toMatchObject({
       project: "contoso-mode",
+      kit: ">=0.2.0",
       prefix: "gfa",
       account: "react-consulting",
       onePassword: {

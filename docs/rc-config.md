@@ -6,6 +6,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 {
   "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
   "project": "contoso-immo",
+  "kit": ">=0.2.0",
   "prefix": "gio",
   "account": "react-consulting",
   "apps": {
@@ -32,6 +33,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | Clé | Rôle |
 |---|---|
 | `project` | slug du projet ; sert aussi de nom par défaut des notes 1Password |
+| `kit` | version de rc-kit attendue, en plage semver (`>=0.2.0`) ; `rc` refuse de tourner avec un clone plus ancien et demande un `git pull` dans `_rc-kit` |
 | `prefix` | préfixe Cloudflare de 3 caractères, réservé dans `rules/cloudflare.md` |
 | `account` | `react-consulting` ou `paperlessia` ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare l'`account_id` correspondant |
 | `apps.<nom>.path` | dossier du Worker (contient `wrangler.jsonc`) ; le rôle du Worker est le nom de la clé (`admin`, `web`, `api`…) |

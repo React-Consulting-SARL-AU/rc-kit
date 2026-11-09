@@ -1,6 +1,6 @@
 # Migrer un projet de Drizzle vers Prisma (D1)
 
-Référence de la cible : `packages/db` d'Fabrikam Motors et de `~/Projets/_rc-kit/template`. Objectif : **aucune migration de données**. Les tables D1 existantes restent identiques, seul l'accès change.
+Référence de la cible : `packages/db` d'Fabrikam Motors et de `../_rc-kit/template`. Objectif : **aucune migration de données**. Les tables D1 existantes restent identiques, seul l'accès change.
 
 ## 1. Écrire le schéma Prisma depuis la base réelle
 

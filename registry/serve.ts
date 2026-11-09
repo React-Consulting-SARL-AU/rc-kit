@@ -1,4 +1,4 @@
-import { join, normalize } from "node:path"
+import { join, posix } from "node:path"
 
 const PORT = Number(process.env.RC_REGISTRY_PORT ?? 4873)
 const ROOT = join(import.meta.dir, "public")
@@ -8,7 +8,7 @@ const server = Bun.serve({
   hostname: "127.0.0.1",
   port: PORT,
   async fetch(request) {
-    const path = normalize(new URL(request.url).pathname)
+    const path = posix.normalize(new URL(request.url).pathname)
     const file = Bun.file(join(ROOT, path))
 
     if (!path.startsWith("/r/") || !(await file.exists())) {

@@ -5,7 +5,7 @@ description: Trouver, installer ou contribuer un composant React commun du regis
 
 # Composants communs @rc
 
-Catalogue à jour : `~/Projets/_rc-kit/registry/CATALOG.md` (une ligne par élément : rôle, dépendances). Sources : `~/Projets/_rc-kit/registry/src`. Mode d'installation vérifié : `~/Projets/_rc-kit/registry/README.md`.
+Catalogue à jour : `../_rc-kit/registry/CATALOG.md` (une ligne par élément : rôle, dépendances). Sources : `../_rc-kit/registry/src`. Mode d'installation vérifié : `../_rc-kit/registry/README.md`.
 
 ## Avant de créer un composant
 
@@ -18,7 +18,7 @@ Catalogue à jour : `~/Projets/_rc-kit/registry/CATALOG.md` (une ligne par élé
 Tant que rc-kit n'est pas publié, le registre est servi en local (shadcn refuse les chemins de fichiers et les URL `file://`) :
 
 ```bash
-bun --cwd ~/Projets/_rc-kit/registry run serve     # http://127.0.0.1:4873/r/{name}.json, en tâche de fond
+bunx rc registry     # http://127.0.0.1:4873/r/{name}.json, en tâche de fond
 ```
 
 Puis, depuis l'app concernée (le dossier qui contient `components.json`, avec `"registries": { "@rc": "http://localhost:4873/r/{name}.json" }` et l'alias `@/*` → `./src/*`) :
@@ -34,4 +34,4 @@ Le composant est copié dans le projet, ses dépendances npm et ses dépendances
 
 ## Contribuer en retour
 
-Une amélioration générique faite dans un projet (nouvelle variante, correction d'accessibilité, nouveau composant utile ailleurs) remonte dans `~/Projets/_rc-kit/registry/src` : tokens sémantiques uniquement, aucune logique métier, entrée dans `registry.json` avec une description d'une ligne, puis `bun --cwd=~/Projets/_rc-kit/registry run build` et `run catalog`. Signale à l'utilisateur les projets qui gagneraient à réinstaller l'élément.
+Une amélioration générique faite dans un projet (nouvelle variante, correction d'accessibilité, nouveau composant utile ailleurs) remonte dans `../_rc-kit/registry/src` : tokens sémantiques uniquement, aucune logique métier, entrée dans `registry.json` avec une description d'une ligne, puis `bun --cwd=../_rc-kit/registry run build` et `run catalog`. Signale à l'utilisateur les projets qui gagneraient à réinstaller l'élément.
