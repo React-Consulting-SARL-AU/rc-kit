@@ -1,6 +1,6 @@
 # `rc` : la CLI de rc-kit
 
-`rc` regroupe l'outillage commun des projets React Consulting : secrets 1Password, déploiement Cloudflare vérifié, contrôles de nommage et de configuration Wrangler, audit de conformité et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
+`rc` regroupe l'outillage commun des projets React Consulting : secrets Infisical, déploiement Cloudflare vérifié, contrôles de nommage et de configuration Wrangler, audit de conformité et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
 
 ## Installation
 
@@ -50,17 +50,26 @@ Options communes à toutes les commandes :
 | `--root <dossier>` | racine du projet (défaut : dossier courant) |
 | `-h`, `--help` | aide générale, ou d'une commande (`rc deploy --help`) |
 
+### Migrer un projet vers Infisical (rc-kit 0.3.0)
+
+1. `"kit": ">=0.3.0"` dans `rc.config.json`.
+2. Remplacer la clé `onePassword` par `"infisical": { "projectId": "<uuid>" }` ; `environments` n'est à écrire que pour un nom d'environnement différent de `dev` → `dev` et `production` → `prod`.
+3. Reporter dans le projet Infisical les clés de `.dev.vars.example` et `.env.example` (environnements `dev` et `prod`), puis supprimer `op.config.json` et les gabarits `.env.*.tpl`.
+4. `bunx rc doctor` puis `bunx rc audit` : les points « Configuration rc » et « Scripts et secrets » doivent passer.
+
 ## Commandes
 
 ### `rc op:sync`
 
-Écrit les secrets de développement dans les fichiers locaux. La note `onePassword.items.dev` (défaut : `<project>`) est lue avec `op item get --format json` : un champ par clé, en `UPPER_SNAKE_CASE`, un champ vide voulant dire « non défini ». Chaque entrée de `devEnvFiles[]` reçoit les clés filtrées par `include` / `exclude` (motifs glob), fusionnées dans le fichier existant (les autres lignes et les commentaires restent). Les clés de `generate` sont créées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas encore de valeur, par exemple `BETTER_AUTH_SECRET`.
+Écrit les secrets de l'environnement `dev` du projet Infisical (`infisical.projectId`) dans les fichiers locaux. `infisical export --projectId <id> --env dev --format json --silent` renvoie un champ par clé, en `UPPER_SNAKE_CASE` ; une valeur vide veut dire « non défini ». Chaque entrée de `devEnvFiles[]` reçoit les clés filtrées par `include` / `exclude` (motifs glob), fusionnées dans le fichier existant (les autres lignes et les commentaires restent). Les clés de `generate` sont créées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas encore de valeur, par exemple `BETTER_AUTH_SECRET`.
 
-Sans la CLI `op` ou sans session ouverte, `rc op:sync` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
+Sans la CLI `infisical` ou sans session (`infisical login`), `rc op:sync` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
+
+Le nom `op:sync` est hérité de l'ancien coffre : il est gardé pour ne pas casser les scripts `bun run dev`, mais il lit Infisical.
 
 ```bash
 rc op:sync
-OP_ITEM_DEV=mon-projet-perso rc op:sync
+INFISICAL_PROJECT_ID=<autre-uuid> rc op:sync
 ```
 
 ```jsonc
@@ -70,11 +79,11 @@ OP_ITEM_DEV=mon-projet-perso rc op:sync
 ]
 ```
 
-Les gabarits `.env.1password*.tpl` ne servent plus : la note fait foi.
+Les gabarits `.env.*.tpl` ne servent plus : Infisical fait foi, et les clés attendues sont celles de `.dev.vars.example` et `.env.example`.
 
 ### `rc secrets:push <app|all> [env] [--dry-run] [--prune]`
 
-Pousse les secrets d'un déploiement (`production` par défaut) sur le Worker de l'app, par `wrangler secret bulk` sur l'entrée standard : aucune valeur sur le disque ni dans l'historique du shell.
+Pousse les secrets d'un déploiement (`production` par défaut) sur le Worker de l'app, par `wrangler secret bulk` sur l'entrée standard : aucune valeur sur le disque ni dans l'historique du shell. Les secrets sont lus dans l'environnement Infisical de `env` (`production` → `prod`, voir `infisical.environments` dans [`docs/rc-config.md`](../docs/rc-config.md)).
 
 ```bash
 rc secrets:push admin --dry-run
@@ -84,14 +93,14 @@ rc secrets:push all staging
 
 #### Quels champs partent sur quel Worker
 
-La note du déploiement (`onePassword.items.<env>`, défaut `<project>-prod` pour `production`, `<project>-<env>` sinon) peut servir plusieurs Workers. Chaque Worker reçoit :
+L'environnement Infisical du déploiement peut servir plusieurs Workers. Chaque Worker reçoit :
 
 1. **les clés de `secrets.required`** de son niveau Wrangler (`env.<env>` du `wrangler.jsonc` de l'app, ou le niveau haut pour un `wrangler.jsonc` sans bloc `env`) ;
-2. **plus les clés de `apps.<app>.optionalSecrets`** de `rc.config.json`, seulement quand la note leur donne une valeur (secret facultatif : clé d'API d'un service optionnel, jeton activé plus tard).
+2. **plus les clés de `apps.<app>.optionalSecrets`** de `rc.config.json`, seulement quand Infisical leur donne une valeur (secret facultatif : clé d'API d'un service optionnel, jeton activé plus tard).
 
-Rien d'autre : un champ de la note qu'aucune de ces listes ne nomme n'est jamais envoyé (`rc secrets:push all` les liste pour repérer un oubli). Une clé requise vide ou absente de la note arrête tout **avant le moindre envoi**, pour tous les Workers demandés.
+Rien d'autre : un secret d'Infisical qu'aucune de ces listes ne nomme n'est jamais envoyé (`rc secrets:push all` les liste pour repérer un oubli). Une clé requise vide ou absente d'Infisical arrête tout **avant le moindre envoi**, pour tous les Workers demandés.
 
-`--prune` supprime en plus les secrets présents sur le Worker qu'aucune des deux listes ne nomme (la note redevient la seule source). Désactivé par défaut : un secret posé à la main pendant un incident ne doit pas disparaître au prochain push.
+`--prune` supprime en plus les secrets présents sur le Worker qu'aucune des deux listes ne nomme (Infisical redevient la seule source). Désactivé par défaut : un secret posé à la main pendant un incident ne doit pas disparaître au prochain push.
 
 ```jsonc
 "apps": {
@@ -99,7 +108,7 @@ Rien d'autre : un champ de la note qu'aucune de ces listes ne nomme n'est jamais
 }
 ```
 
-Surcharges par poste : `OP_VAULT`, `OP_ITEM_<ENV>` (`OP_ITEM_PRODUCTION`, `OP_ITEM_STAGING`…).
+Surcharges par poste : `INFISICAL_PROJECT_ID`, `INFISICAL_ENV_<ENV>` (`INFISICAL_ENV_PRODUCTION`, `INFISICAL_ENV_STAGING`…).
 
 ### `rc secrets:check [env]`
 
@@ -150,7 +159,7 @@ rc check:deploy-config --strict
 
 ### `rc audit [--format md|text] [--output <fichier>]`
 
-Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `op.config.json` migré, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
 
 ```bash
 rc audit
@@ -160,7 +169,7 @@ rc audit --output docs/conformity/audit.md
 
 ### `rc doctor [--fetch]`
 
-Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `op`, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
+Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
 
 ```bash
 bunx rc doctor

@@ -10,7 +10,7 @@ Réserver d'abord un préfixe de 3 lettres dans `_rc-kit/rules/cloudflare.md`, p
 bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>"
 ```
 
-`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, scope npm des workspaces, slug du projet (notes 1Password) et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
+`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, scope npm des workspaces, slug du projet et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
 
 ## Premiers pas
 
@@ -24,7 +24,7 @@ bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titr
 
    Site sur http://localhost:4321, back office sur http://localhost:3000. Le lien de connexion arrive dans la dev toolbar (bouton « Dev » de l'admin).
 
-2. **Notes 1Password** dans le coffre « DEV - React Consulting » : `<slug>` (dev) et `<slug>-prod` (production), avec un champ par clé de `apps/admin/.dev.vars.example` (`BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`). `bun dev` les synchronise ensuite par `rc op:sync`.
+2. **Projet Infisical** : créer le projet `<slug>` (ou demander son identifiant), avec les environnements `dev` et `prod`, et y mettre une clé par variable de `apps/admin/.dev.vars.example` (`BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`) et de `secrets.required` d'`apps/admin/wrangler.jsonc`. Écrire l'identifiant dans `infisical.projectId` de `rc.config.json`. `bun dev` écrit ensuite les secrets de l'environnement `dev` par `rc op:sync` (CLI `infisical`, connectée par `infisical login`).
 
 3. **Ressources Cloudflare** sur le compte React Consulting (`0123456789abcdef0123456789abcdef`), nommées selon la convention :
 
@@ -33,7 +33,7 @@ bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titr
    bunx wrangler r2 bucket create <pfx>-media-prod
    ```
 
-   Créer aussi le widget Turnstile `<pfx>-turnstile` (hostnames du site et de l'admin), reporter sa clé publique dans `packages/shared/src/edge/turnstile.ts` et son secret dans la note `<slug>-prod`, puis activer le domaine d'envoi de `EMAIL_FROM` dans Cloudflare Email Service.
+   Créer aussi le widget Turnstile `<pfx>-turnstile` (hostnames du site et de l'admin), reporter sa clé publique dans `packages/shared/src/edge/turnstile.ts` et son secret dans l'environnement `prod` du projet Infisical, puis activer le domaine d'envoi de `EMAIL_FROM` dans Cloudflare Email Service.
 
 4. **Domaine** : remplacer `example.com` dans `packages/shared/src/edge/origins.ts` et dans `env.production` des deux `wrangler.jsonc` (routes, `PUBLIC_SITE_URL`, `ADMIN_URL`, `EMAIL_FROM`), ainsi que `ADMIN_EMAILS`.
 

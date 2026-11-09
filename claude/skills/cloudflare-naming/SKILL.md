@@ -20,7 +20,7 @@ La règle complète est dans `../_rc-kit/rules/cloudflare.md` : lis-la avant de 
 
 1. Choisis un préfixe de 3 lettres absent de la table « Préfixes de projet » de `../_rc-kit/rules/cloudflare.md` et propose-le à l'utilisateur.
 2. Une fois validé, ajoute la ligne dans cette table (c'est la source de vérité, `rc new` et `rc check:naming` la lisent).
-3. Pour un client supplémentaire d'un produit mono-tenant : clé d'environnement Wrangler = slug du client, ressources `<pfxClient>-<rôle>-prod`, note 1Password `<projet>-<client>`, entrée `onePassword.items.<client>` dans `rc.config.json`.
+3. Pour un client supplémentaire d'un produit mono-tenant : clé d'environnement Wrangler = slug du client, ressources `<pfxClient>-<rôle>-prod`, environnement Infisical `<projet>-<client>` (dans le projet Infisical du projet, pas un projet à part), entrée `infisical.environments.<client>: "<projet>-<client>"` dans `rc.config.json` (sans elle, rc chercherait l'environnement `<client>`).
 
 ## Nom existant hors convention
 

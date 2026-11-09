@@ -6,8 +6,13 @@ import { type JsonSchema, validateSchema } from "./json-schema"
 import { type Account, isAccount } from "./naming"
 import { CONFIG_FILE, SCHEMA_PATH } from "./paths"
 
-export const DEFAULT_VAULT = "DEV - React Consulting"
 export const DEFAULT_ENVIRONMENT = "production"
+export const PLACEHOLDER_PROJECT_ID = "00000000-0000-0000-0000-000000000000"
+
+const DEFAULT_INFISICAL_ENVIRONMENTS: Record<string, string> = {
+  dev: "dev",
+  production: "prod",
+}
 
 export interface AppConfig {
   path: string
@@ -36,13 +41,18 @@ export interface DevConfig {
   bootstrap?: string[]
 }
 
+export interface InfisicalConfig {
+  projectId: string
+  environments?: Record<string, string>
+}
+
 export interface RcConfig {
   project: string
   kit?: string
   prefix: string
   account: Account
   apps: Record<string, AppConfig>
-  onePassword?: { vault?: string; items?: Record<string, string> }
+  infisical: InfisicalConfig
   devEnvFiles?: DevEnvFile[]
   naming?: { legacy?: string[]; clients?: Record<string, string> }
   dev?: DevConfig
@@ -236,34 +246,36 @@ export function deployOrder(
   return order
 }
 
-export interface OpTarget {
-  vault: string
-  item: string
+export interface InfisicalTarget {
+  projectId: string
+  environment: string
 }
 
 export function envVarSuffix(environment: string): string {
   return environment.toUpperCase().replaceAll("-", "_")
 }
 
-export function defaultItemName(project: string, environment: string): string {
-  if (environment === "dev") {
-    return project
-  }
-
-  return `${project}-${environment === "production" ? "prod" : environment}`
-}
-
-export function opTarget(
+export function infisicalEnvironment(
   config: RcConfig,
   environment: string,
   env: Record<string, string | undefined> = process.env
-): OpTarget {
+): string {
+  return (
+    env[`INFISICAL_ENV_${envVarSuffix(environment)}`] ||
+    config.infisical.environments?.[environment] ||
+    DEFAULT_INFISICAL_ENVIRONMENTS[environment] ||
+    environment
+  )
+}
+
+export function infisicalTarget(
+  config: RcConfig,
+  environment: string,
+  env: Record<string, string | undefined> = process.env
+): InfisicalTarget {
   return {
-    vault: env.OP_VAULT || config.onePassword?.vault || DEFAULT_VAULT,
-    item:
-      env[`OP_ITEM_${envVarSuffix(environment)}`] ||
-      config.onePassword?.items?.[environment] ||
-      defaultItemName(config.project, environment),
+    projectId: env.INFISICAL_PROJECT_ID || config.infisical.projectId,
+    environment: infisicalEnvironment(config, environment, env),
   }
 }
 

@@ -57,7 +57,7 @@ export const newProject: Command = {
         "",
         "Ensuite :",
         `  1. Réserve le préfixe ${prefix} dans rc-kit/rules/cloudflare.md avant de créer la moindre ressource.`,
-        `  2. Crée les notes 1Password ${slug} et ${slug}-prod, puis cd ${dir} && bun run dev.`,
+        `  2. Crée le projet Infisical ${slug} (environnements dev et prod) ou demande son identifiant, écris-le dans infisical.projectId de ${dir}/rc.config.json, puis cd ${dir} && bun run dev.`,
       ].join("\n")
     )
 

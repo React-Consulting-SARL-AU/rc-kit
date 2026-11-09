@@ -1,7 +1,13 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { ConfigError, loadConfig, type LoadedConfig } from "./config"
+import {
+  ConfigError,
+  type LoadedConfig,
+  loadConfig,
+  PLACEHOLDER_PROJECT_ID,
+} from "./config"
+import { parseJsonc } from "./jsonc"
 import {
   GITATTRIBUTES,
   hasLfAttributes,
@@ -61,6 +67,7 @@ interface Project {
   root: string
   workspaces: Workspace[]
   loaded?: LoadedConfig
+  raw?: Record<string, unknown>
   configError?: string[]
   configPath: string
 }
@@ -121,7 +128,7 @@ function configChecks(project: Project): AuditCheck[] {
       theme,
       "rc.config.json présent et valide",
       project.configError ?? [],
-      "Crée rc.config.json à la racine selon docs/rc-config.md de rc-kit (project, prefix, account, apps, onePassword, devEnvFiles) et corrige les erreurs listées."
+      "Crée ou corrige rc.config.json à la racine selon docs/rc-config.md de rc-kit (project, prefix, account, apps, infisical, devEnvFiles) ; les erreurs listées nomment la clé en cause."
     ),
     check(
       theme,
@@ -135,6 +142,15 @@ function configChecks(project: Project): AuditCheck[] {
       "Place rc.config.json à la racine du projet pour que rc le lise sans --config.",
       "warn"
     ),
+    check(
+      theme,
+      "clé onePassword retirée de rc.config.json",
+      project.raw && "onePassword" in project.raw
+        ? ["onePassword présent"]
+        : [],
+      'Remplace la clé onePassword par "infisical": { "projectId": "<id du projet Infisical>" }, puis supprime onePassword.'
+    ),
+    infisicalProjectCheck(project),
     check(
       theme,
       "dépendance @rc/kit à la racine",
@@ -152,13 +168,36 @@ function configChecks(project: Project): AuditCheck[] {
     ...kitVersionChecks(project),
     check(
       theme,
-      "op.config.json migré vers rc.config.json",
+      "op.config.json supprimé",
       existsSync(join(project.root, "op.config.json"))
         ? ["op.config.json existe encore"]
         : [],
-      "Reporte vault et items dans la clé onePassword de rc.config.json (items.dev, items.production), puis supprime op.config.json."
+      "Supprime op.config.json une fois chaque clé présente comme clé de .env.example ou .dev.vars.example (ces listes de clés font foi) ; les valeurs sont dans le projet Infisical."
     ),
   ]
+}
+
+function infisicalProjectCheck(project: Project): AuditCheck {
+  const theme = THEMES.config
+
+  if (!project.loaded) {
+    return skip(
+      theme,
+      "infisical.projectId renseigné",
+      "nécessite un rc.config.json valide"
+    )
+  }
+
+  return check(
+    theme,
+    "infisical.projectId renseigné",
+    project.loaded.config.infisical.projectId === PLACEHOLDER_PROJECT_ID
+      ? [
+          "identifiant factice (zéros) : le projet Infisical n'est pas encore relié",
+        ]
+      : [],
+    "Crée le projet Infisical du projet (environnements dev et prod) ou demande son identifiant à l'utilisateur, puis écris-le dans infisical.projectId de rc.config.json."
+  )
 }
 
 function kitVersionChecks(project: Project): AuditCheck[] {
@@ -415,9 +454,13 @@ function scriptChecks(project: Project): AuditCheck[] {
       ? [`scripts/${file} → ${match.command}`]
       : []
   })
-  const templates = [".env.1password.tpl", ".env.1password.prod.tpl"].filter(
-    (file) => existsSync(join(project.root, file))
-  )
+  const templates = [
+    ...new Bun.Glob(".env.*.tpl").scanSync({
+      cwd: project.root,
+      onlyFiles: true,
+      dot: true,
+    }),
+  ].toSorted()
 
   return [
     check(
@@ -428,9 +471,9 @@ function scriptChecks(project: Project): AuditCheck[] {
     ),
     check(
       theme,
-      "pas de gabarit .env.1password*.tpl",
+      "pas de gabarit d'ancien coffre (.env.*.tpl)",
       templates,
-      "rc lit directement les champs des notes 1Password : supprime les gabarits une fois chaque clé présente comme champ sur la note.",
+      "rc lit les secrets dans Infisical : supprime ces gabarits une fois chaque clé présente dans .env.example ou .dev.vars.example.",
       "warn"
     ),
   ]
@@ -506,19 +549,36 @@ export function loadProject(input: AuditInput): Project {
       workspaces: fallback,
       loaded,
       configPath: loaded.configPath,
+      raw: rawConfigOf(loaded.configPath),
     }
   } catch (error) {
     const configError =
       error instanceof ConfigError
         ? [error.message, ...error.details]
         : [error instanceof Error ? error.message : String(error)]
+    const configPath = input.config ?? join(input.root, "rc.config.json")
 
     return {
       root: input.root,
       workspaces: fallback,
       configError,
-      configPath: input.config ?? join(input.root, "rc.config.json"),
+      configPath,
+      raw: rawConfigOf(configPath),
     }
+  }
+}
+
+function rawConfigOf(path: string): Record<string, unknown> | undefined {
+  const text = readText(path)
+
+  if (text === null) {
+    return undefined
+  }
+
+  try {
+    return parseJsonc<Record<string, unknown>>(text)
+  } catch {
+    return undefined
   }
 }
 

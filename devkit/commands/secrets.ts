@@ -1,6 +1,6 @@
 import { booleanFlag } from "../lib/args"
-import { appDir, type LoadedConfig, opTarget } from "../lib/config"
-import { readNote } from "../lib/one-password"
+import { appDir, type LoadedConfig, infisicalTarget } from "../lib/config"
+import { readSecrets } from "../lib/infisical"
 import { runCommand } from "../lib/process"
 import {
   listDeployedSecrets,
@@ -65,9 +65,9 @@ function appTarget(
 
 export const secretsPush: Command = {
   usage: "rc secrets:push <app|all> [env=production] [--dry-run] [--prune]",
-  summary: "pousse les champs de la note du déploiement sur le Worker",
+  summary: "pousse les secrets de l'environnement Infisical sur le Worker",
   details:
-    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand la note leur donne une valeur. Une clé requise vide ou absente de la note arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Surcharges : OP_VAULT, OP_ITEM_<ENV>.",
+    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand Infisical leur donne une valeur. Une clé requise vide ou absente d'Infisical arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Lit l'environnement Infisical de l'environnement Wrangler (production → prod). Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_<ENV>.",
   run(context) {
     const loaded = loadProjectConfig(context)
     const [selector, envArg] = context.args.positionals
@@ -77,11 +77,11 @@ export const secretsPush: Command = {
     const targets = selectApps(loaded, selector).map((app) =>
       appTarget(loaded, app, environment)
     )
-    const note = opTarget(loaded.config, environment)
-    const read = readNote(note)
+    const source = infisicalTarget(loaded.config, environment)
+    const read = readSecrets(source)
 
     if (!read.ok) {
-      throw new Error(`1Password : ${read.reason}\nRien n'a été poussé.`)
+      throw new Error(`Infisical : ${read.reason}\nRien n'a été poussé.`)
     }
 
     const routes = targets.map((target) =>
@@ -89,14 +89,14 @@ export const secretsPush: Command = {
         app: target.app,
         deployment: target.deployment,
         optionalSecrets: loaded.config.apps[target.app]?.optionalSecrets,
-        note: read.values,
+        values: read.values,
       })
     )
     const missing = routes.filter((route) => route.missing.length > 0)
 
     if (missing.length > 0) {
       throw new Error(
-        `${missing.map((route) => `${route.worker} : ${route.missing.join(", ")}`).join("\n")}\nrequis mais vide(s) ou absent(s) de la note « ${note.item} ». Rien n'a été poussé.`
+        `${missing.map((route) => `${route.worker} : ${route.missing.join(", ")}`).join("\n")}\nrequis mais vide(s) ou absent(s) de l'environnement Infisical « ${source.environment} ». Rien n'a été poussé.`
       )
     }
 
@@ -110,7 +110,7 @@ export const secretsPush: Command = {
 
     if (unrouted.length > 0) {
       console.log(
-        `Champs de « ${note.item} » poussés sur aucun Worker : ${unrouted.join(", ")}\n  (à ajouter à secrets.required de env.${environment} ou à apps.<app>.optionalSecrets s'ils doivent partir).`
+        `Secrets de l'environnement Infisical « ${source.environment} » poussés sur aucun Worker : ${unrouted.join(", ")}\n  (à ajouter à secrets.required de env.${environment} ou à apps.<app>.optionalSecrets s'ils doivent partir).`
       )
     }
 
@@ -134,7 +134,7 @@ export const secretsPush: Command = {
       }
 
       console.log(
-        `${route.worker} : ${route.required.length} requis + ${route.optional.length} optionnel(s) depuis « ${note.item} »${dryRun ? " (dry run)" : ""}\n  ${route.keys.join(", ")}${stale.length > 0 ? `\n  supprimé(s) : ${stale.join(", ")}` : ""}`
+        `${route.worker} : ${route.required.length} requis + ${route.optional.length} optionnel(s) depuis Infisical « ${source.environment} »${dryRun ? " (dry run)" : ""}\n  ${route.keys.join(", ")}${stale.length > 0 ? `\n  supprimé(s) : ${stale.join(", ")}` : ""}`
       )
 
       if (dryRun) {

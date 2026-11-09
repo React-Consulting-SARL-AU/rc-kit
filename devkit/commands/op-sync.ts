@@ -3,9 +3,9 @@ import { type Command, loadProjectConfig } from "./context"
 
 export const opSync: Command = {
   usage: "rc op:sync",
-  summary: "écrit les secrets de dev (note 1Password) dans les devEnvFiles",
+  summary: "écrit les secrets de dev (projet Infisical) dans les devEnvFiles",
   details:
-    "Fusionne les champs de onePassword.items.dev dans chaque devEnvFiles[] (filtre include/exclude, clés generate créées sur le poste). Sans `op` ou sans session, affiche un avis et sort en 0 : les fichiers existants restent tels quels. Surcharges : OP_VAULT, OP_ITEM_DEV.",
+    "Fusionne les secrets de l'environnement dev du projet Infisical (infisical.projectId) dans chaque devEnvFiles[] (filtre include/exclude, clés generate créées sur le poste). Sans la CLI `infisical` ou sans session, affiche un avis et sort en 0 : les fichiers existants restent tels quels. Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_DEV.",
   run(context) {
     const results = syncDevSecrets({ loaded: loadProjectConfig(context) })
 

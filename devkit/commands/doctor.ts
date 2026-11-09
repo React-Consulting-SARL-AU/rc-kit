@@ -8,7 +8,7 @@ import type { Command } from "./context"
 export const doctor: Command = {
   usage: "rc doctor [--fetch]",
   summary:
-    "vérifie le poste : Bun, clone _rc-kit voisin, lien @rc/kit, version, règles, .gitattributes, op",
+    "vérifie le poste : Bun, clone _rc-kit voisin, lien @rc/kit, version, règles, .gitattributes, CLI Infisical",
   details:
     "À lancer après avoir cloné un projet sur une nouvelle machine (macOS, Linux, Windows). --fetch interroge GitHub avant de dire si rc-kit est à jour. Sort en 1 si un point bloque.",
   run(context) {

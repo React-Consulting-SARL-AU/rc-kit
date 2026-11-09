@@ -37,6 +37,7 @@ function withDev(dev: DevConfig): RcConfig {
     prefix: "dmo",
     account: "react-consulting",
     apps: { api: { path: "apps/api" } },
+    infisical: { projectId: "22222222-2222-4222-8222-222222222222" },
     dev,
   }
 }

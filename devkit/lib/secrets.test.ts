@@ -9,7 +9,7 @@ import {
 } from "./secrets"
 import type { Deployment } from "./wrangler"
 
-const NOTE = {
+const SECRETS = {
   BETTER_AUTH_SECRET: "a",
   TURNSTILE_SECRET_KEY: "b",
   WHATSAPP_ACCESS_TOKEN: "c",
@@ -26,12 +26,12 @@ function deployment(required: string[], usesEnv = true): Deployment {
 }
 
 describe("routeSecrets", () => {
-  test("sends the required keys plus the optional ones the note fills", () => {
+  test("sends the required keys plus the optional ones Infisical fills", () => {
     const route = routeSecrets({
       app: "admin",
       deployment: deployment(["BETTER_AUTH_SECRET", "TURNSTILE_SECRET_KEY"]),
       optionalSecrets: ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_APP_SECRET"],
-      note: NOTE,
+      values: SECRETS,
     })
 
     expect(route).toEqual({
@@ -46,7 +46,7 @@ describe("routeSecrets", () => {
         "WHATSAPP_ACCESS_TOKEN",
       ],
     })
-    expect(secretPayload(route, NOTE, ["OLD_KEY"])).toEqual({
+    expect(secretPayload(route, SECRETS, ["OLD_KEY"])).toEqual({
       BETTER_AUTH_SECRET: "a",
       TURNSTILE_SECRET_KEY: "b",
       WHATSAPP_ACCESS_TOKEN: "c",
@@ -54,27 +54,26 @@ describe("routeSecrets", () => {
     })
   })
 
-  test("reports a required key the note leaves empty", () => {
+  test("reports a required key Infisical leaves empty", () => {
     const route = routeSecrets({
       app: "admin",
       deployment: deployment(["BETTER_AUTH_SECRET", "RESEND_KEY"]),
-      note: NOTE,
+      values: SECRETS,
     })
 
     expect(route.missing).toEqual(["RESEND_KEY"])
   })
 
-  test("lists the note fields no Worker receives", () => {
+  test("lists the Infisical secrets no Worker receives", () => {
     const route = routeSecrets({
       app: "admin",
       deployment: deployment(["BETTER_AUTH_SECRET"]),
-      note: NOTE,
+      values: SECRETS,
     })
 
-    expect(unroutedFields(NOTE, [route], ["WHATSAPP_ACCESS_TOKEN"])).toEqual([
-      "TURNSTILE_SECRET_KEY",
-      "SITE_BUILD_API_TOKEN",
-    ])
+    expect(unroutedFields(SECRETS, [route], ["WHATSAPP_ACCESS_TOKEN"])).toEqual(
+      ["TURNSTILE_SECRET_KEY", "SITE_BUILD_API_TOKEN"]
+    )
   })
 })
 

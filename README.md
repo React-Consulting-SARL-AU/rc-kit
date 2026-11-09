@@ -35,7 +35,7 @@ Itérer sur rc-kit : modifier `_rc-kit`, le changement se voit tout de suite dan
 ## Brancher un projet
 
 1. `"@rc/kit": "link:../_rc-kit"` en devDependency racine, `packageManager` en `bun@1.4.4` au moins, puis `bun install`.
-2. `rc.config.json` à la racine (`docs/rc-config.md`), avec `"kit": ">=<version>"`.
+2. `rc.config.json` à la racine (`docs/rc-config.md`), avec `"kit": ">=<version>"` et `"infisical": { "projectId": "<uuid>" }` (projet Infisical du projet).
 3. Première ligne du CLAUDE.md : `@../_rc-kit/rules/index.md`.
 4. `.gitattributes` : `* text=auto eol=lf`.
 5. `vite.config.ts` : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"`.

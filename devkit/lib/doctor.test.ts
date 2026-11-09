@@ -19,10 +19,11 @@ function workspace(overrides: Record<string, string | object> = {}): {
     "package.json": { devDependencies: { "@rc/kit": "link:../_rc-kit" } },
     "rc.config.json": {
       project: "demo",
-      kit: ">=0.2.0",
+      kit: ">=0.3.0",
       prefix: "dmo",
       account: "react-consulting",
       apps: { admin: { path: "apps/admin" } },
+      infisical: { projectId: "22222222-2222-4222-8222-222222222222" },
     },
     "CLAUDE.md": "@../_rc-kit/rules/index.md\n",
     ".gitattributes": "* text=auto eol=lf\n",
@@ -35,20 +36,31 @@ function workspace(overrides: Record<string, string | object> = {}): {
   return { root, kitRoot }
 }
 
+interface DoctorOverrides {
+  kitVersion?: string
+  behind?: string
+  infisical?: boolean
+  loggedIn?: boolean
+}
+
 function doctor(
   paths: { root: string; kitRoot: string },
-  overrides: { kitVersion?: string; behind?: string; op?: boolean } = {}
+  overrides: DoctorOverrides = {}
 ): Record<string, DoctorCheck> {
-  const { runner } = fakeRunner(() => ({
-    stdout: `0\t${overrides.behind ?? "0"}\n`,
-  }))
+  const { runner } = fakeRunner((command) =>
+    command[0] === "infisical"
+      ? { exitCode: overrides.loggedIn === false ? 1 : 0 }
+      : { stdout: `0\t${overrides.behind ?? "0"}\n` }
+  )
   const checks = runDoctor({
     ...paths,
-    kitVersion: overrides.kitVersion ?? "0.2.0",
+    kitVersion: overrides.kitVersion ?? "0.3.0",
     bunVersion: "1.4.4",
     runner,
     which: (command) =>
-      command === "op" && overrides.op !== false ? "/usr/bin/op" : null,
+      command === "infisical" && overrides.infisical !== false
+        ? "/usr/bin/infisical"
+        : null,
   })
 
   return Object.fromEntries(checks.map((check) => [check.label, check]))
@@ -72,22 +84,35 @@ describe("runDoctor", () => {
       "package.json": { devDependencies: { "@rc/kit": "file:../_rc-kit" } },
     })
     const checks = doctor(paths, {
-      kitVersion: "0.1.0",
+      kitVersion: "0.2.0",
       behind: "3",
-      op: false,
+      infisical: false,
     })
 
     expect(failures(checks)).toEqual([
       "@rc/kit en link:../_rc-kit",
-      "rc-kit >=0.2.0",
+      "rc-kit >=0.3.0",
       "règles communes importées par un chemin relatif",
       ".gitattributes impose les fins de ligne LF",
-      "CLI 1Password (op)",
+      "CLI Infisical (infisical)",
       "rc-kit à jour avec GitHub",
     ])
     expect(checks["rc-kit à jour avec GitHub"]?.detail).toContain(
       "3 commit(s) de retard"
     )
+  })
+
+  test("warns with the install or login step when Infisical is not ready", () => {
+    const missing = doctor(workspace(), { infisical: false })
+    const signedOut = doctor(workspace(), { loggedIn: false })
+
+    expect(missing["CLI Infisical (infisical)"]?.detail).toContain(
+      "brew install infisical/get-cli/infisical"
+    )
+    expect(signedOut["CLI Infisical (infisical)"]?.detail).toContain(
+      "infisical login"
+    )
+    expect(doctor(workspace())["CLI Infisical (infisical)"]?.status).toBe("ok")
   })
 
   test("formats one line per check", () => {

@@ -36,9 +36,7 @@ function fixtureTemplate(): string {
       prefix: "tpl",
       account: "react-consulting",
       apps: { admin: { path: "apps/admin" } },
-      onePassword: {
-        items: { dev: "rc-template", production: "rc-template-prod" },
-      },
+      infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
     },
     "CLAUDE.md":
       "@../rules/index.md\n\n# RC Template\n\nWorker tpl-admin-* (rc-template).\n",
@@ -174,9 +172,7 @@ describe("scaffold", () => {
       kit: ">=0.2.0",
       prefix: "gfa",
       account: "react-consulting",
-      onePassword: {
-        items: { dev: "contoso-mode", production: "contoso-mode-prod" },
-      },
+      infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
     })
     expect(existsSync(join(target, "apps/admin/.dev.vars"))).toBe(false)
   })

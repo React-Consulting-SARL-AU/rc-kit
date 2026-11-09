@@ -1,19 +1,15 @@
 {
   "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
   "project": "rc-template",
-  "kit": ">=0.2.0",
+  "kit": ">=0.3.0",
   "prefix": "tpl",
   "account": "react-consulting",
   "apps": {
     "admin": { "path": "apps/admin" },
     "web": { "path": "apps/web", "dependsOn": ["admin"] }
   },
-  "onePassword": {
-    "vault": "DEV - React Consulting",
-    "items": {
-      "dev": "rc-template",
-      "production": "rc-template-prod"
-    }
+  "infisical": {
+    "projectId": "00000000-0000-0000-0000-000000000000"
   },
   "devEnvFiles": [
     { "path": "apps/admin/.dev.vars" },

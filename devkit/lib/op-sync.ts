@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 
-import { type LoadedConfig, opTarget } from "./config"
+import { type LoadedConfig, infisicalTarget } from "./config"
 import { applyEnvValues, isWritableEnvValue, parseEnvFile } from "./env-file"
 import { filterKeys } from "./glob"
-import { readNote } from "./one-password"
+import { readSecrets } from "./infisical"
 import { type Runner, runCommand } from "./process"
 
 export interface SyncInput {
@@ -33,27 +33,27 @@ export function syncDevSecrets(input: SyncInput): SyncedFile[] {
   const files = config.devEnvFiles ?? []
 
   if (files.length === 0) {
-    log("1Password : aucun devEnvFiles dans rc.config.json, rien à écrire.")
+    log("Infisical : aucun devEnvFiles dans rc.config.json, rien à écrire.")
     return []
   }
 
-  const target = opTarget(config, "dev", input.env)
-  const note = readNote(target, input.runner ?? runCommand)
+  const target = infisicalTarget(config, "dev", input.env)
+  const secrets = readSecrets(target, input.runner ?? runCommand)
   const values: Record<string, string> = {}
 
-  if (note.ok) {
-    for (const [key, value] of Object.entries(note.values)) {
+  if (secrets.ok) {
+    for (const [key, value] of Object.entries(secrets.values)) {
       if (isWritableEnvValue(value)) {
         values[key] = value
       } else {
         log(
-          `1Password : ${key} ignorée, sa valeur tient sur plusieurs lignes ou mélange tous les guillemets.`
+          `Infisical : ${key} ignorée, sa valeur tient sur plusieurs lignes ou mélange tous les guillemets.`
         )
       }
     }
   } else {
     log(
-      `1Password : ${note.reason}\n  Les fichiers existants restent tels quels.`
+      `Infisical : ${secrets.reason}\n  Les fichiers existants restent tels quels.`
     )
   }
 
@@ -61,7 +61,7 @@ export function syncDevSecrets(input: SyncInput): SyncedFile[] {
     const path = resolve(root, file.path)
 
     if (!existsSync(dirname(path))) {
-      log(`1Password : ${file.path} ignoré, le dossier n'existe pas.`)
+      log(`Infisical : ${file.path} ignoré, le dossier n'existe pas.`)
       return []
     }
 

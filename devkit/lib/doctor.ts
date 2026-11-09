@@ -186,15 +186,19 @@ function gitattributesCheck(input: DoctorInput): DoctorCheck {
       )
 }
 
-function onePasswordCheck(input: DoctorInput): DoctorCheck {
-  const label = "CLI 1Password (op)"
+function infisicalCheck(input: DoctorInput): DoctorCheck {
+  const label = "CLI Infisical (infisical)"
 
-  return input.which("op")
+  if (!input.which("infisical")) {
+    return warn(
+      label,
+      "infisical introuvable (brew install infisical/get-cli/infisical) : rc op:sync garde les fichiers locaux tels quels, rc secrets:push ne marchera pas."
+    )
+  }
+
+  return input.runner(["infisical", "login", "status"]).exitCode === 0
     ? ok(label)
-    : warn(
-        label,
-        "op introuvable : rc op:sync garde les fichiers locaux tels quels, rc secrets:push ne marchera pas."
-      )
+    : warn(label, "pas de session Infisical : lance « infisical login ».")
 }
 
 function freshnessCheck(input: DoctorInput): DoctorCheck {
@@ -240,7 +244,7 @@ export function runDoctor(input: DoctorInput): DoctorCheck[] {
     ...configChecks(input),
     rulesCheck(input),
     gitattributesCheck(input),
-    onePasswordCheck(input),
+    infisicalCheck(input),
     freshnessCheck(input),
   ]
 }

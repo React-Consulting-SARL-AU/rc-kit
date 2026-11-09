@@ -21,6 +21,7 @@ const RC_CONFIG = {
   prefix: "gfa",
   account: "react-consulting",
   apps: { admin: { path: "apps/admin" } },
+  infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
 }
 
 const ADMIN_WRANGLER = {
@@ -118,7 +119,7 @@ describe("runAudit", () => {
       "op.config.json": { vault: "DEV - React Consulting" },
       "CLAUDE.md": "# Legacy\n",
       "biome.jsonc": "{}",
-      ".env.1password.tpl": "",
+      ".env.dev.tpl": "",
       "package.json": {
         name: "legacy",
         workspaces: ["apps/*", "packages/*"],
@@ -150,7 +151,7 @@ describe("runAudit", () => {
     expect(failed).toEqual([
       "rc.config.json présent et valide",
       "dépendance @rc/kit à la racine",
-      "op.config.json migré vers rc.config.json",
+      "op.config.json supprimé",
       "CLAUDE.md importe les règles communes",
       ".gitattributes impose les fins de ligne LF",
       "pas de Biome ni d'Ultracite",
@@ -170,13 +171,60 @@ describe("runAudit", () => {
     expect(checks["pas de Drizzle"]?.details).toEqual([
       "packages/db/package.json : drizzle-kit, drizzle-orm",
     ])
-    expect(checks["pas de gabarit .env.1password*.tpl"]?.status).toBe("warn")
+    expect(checks["pas de gabarit d'ancien coffre (.env.*.tpl)"]).toMatchObject(
+      { status: "warn", details: [".env.dev.tpl"] }
+    )
     expect(checks["nommage Cloudflare (rc check:naming)"]?.status).toBe("skip")
     expect(
       Object.values(checks).every(
         (entry) => entry.status !== "fail" || Boolean(entry.fix)
       )
     ).toBe(true)
+  })
+
+  test("flags a leftover onePassword key and a placeholder Infisical project", () => {
+    const root = conformingProject()
+
+    writeTree(root, {
+      "rc.config.json": {
+        ...RC_CONFIG,
+        infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
+        onePassword: { vault: "DEV - React Consulting" },
+      },
+    })
+
+    const checks = byTitle(runAudit({ root }))
+
+    expect(checks["clé onePassword retirée de rc.config.json"]).toMatchObject({
+      status: "fail",
+      details: ["onePassword présent"],
+    })
+    expect(checks["rc.config.json présent et valide"]?.details).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("/onePassword : propriété inconnue"),
+      ])
+    )
+    expect(checks["infisical.projectId renseigné"]).toMatchObject({
+      status: "skip",
+    })
+  })
+
+  test("flags a placeholder Infisical project on a valid config", () => {
+    const root = conformingProject()
+
+    writeTree(root, {
+      "rc.config.json": {
+        ...RC_CONFIG,
+        infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
+      },
+    })
+
+    expect(
+      byTitle(runAudit({ root }))["infisical.projectId renseigné"]
+    ).toMatchObject({
+      status: "fail",
+      details: [expect.stringContaining("identifiant factice")],
+    })
   })
 
   test("flags a machine-bound rc-kit setup", () => {

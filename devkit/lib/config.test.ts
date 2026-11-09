@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
 
 import {
-  defaultItemName,
   deployOrder,
-  opTarget,
+  infisicalEnvironment,
+  infisicalTarget,
   parseConfig,
   type RcConfig,
   validateConfig,
@@ -17,10 +17,7 @@ const VALID: RcConfig = {
     admin: { path: "apps/admin" },
     web: { path: "apps/web", dependsOn: ["admin"] },
   },
-  onePassword: {
-    vault: "DEV - React Consulting",
-    items: { dev: "contoso-immo", production: "contoso-immo-prod" },
-  },
+  infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
   devEnvFiles: [
     { path: "apps/admin/.dev.vars" },
     { path: "apps/web/.env", include: ["PUBLIC_*"] },
@@ -74,6 +71,20 @@ describe("validateConfig", () => {
     ).toEqual(["/apps : dépendance circulaire a → b → a"])
   })
 
+  test("requires an Infisical project id and refuses the old onePassword key", () => {
+    expect(validateConfig({ ...VALID, infisical: {} })).toEqual([
+      "/infisical : propriété requise « projectId » absente",
+    ])
+    expect(
+      validateConfig({ ...VALID, infisical: { projectId: "gio" } })
+    ).toEqual([
+      expect.stringContaining("/infisical/projectId : « gio » ne respecte pas"),
+    ])
+    expect(validateConfig({ ...VALID, onePassword: {} })).toEqual([
+      "/onePassword : propriété inconnue",
+    ])
+  })
+
   test("reports invalid JSON", () => {
     expect(() => parseConfig("{ nope", "rc.config.json")).toThrow(
       "n'est pas un JSON valide"
@@ -101,36 +112,58 @@ describe("deployOrder", () => {
   })
 })
 
-describe("opTarget", () => {
-  test("reads the note of each environment from rc.config.json", () => {
-    expect(opTarget(VALID, "dev", {})).toEqual({
-      vault: "DEV - React Consulting",
-      item: "contoso-immo",
-    })
-    expect(opTarget(VALID, "production", {})).toEqual({
-      vault: "DEV - React Consulting",
-      item: "contoso-immo-prod",
-    })
+describe("infisicalEnvironment", () => {
+  test("maps dev to dev, production to prod, and any other key to itself", () => {
+    expect(infisicalEnvironment(VALID, "dev", {})).toBe("dev")
+    expect(infisicalEnvironment(VALID, "production", {})).toBe("prod")
+    expect(infisicalEnvironment(VALID, "staging", {})).toBe("staging")
+    expect(infisicalEnvironment(VALID, "atlas-tours", {})).toBe("atlas-tours")
   })
 
-  test("lets OP_VAULT and OP_ITEM_<ENV> win", () => {
+  test("reads the mapping of rc.config.json before the defaults", () => {
+    const mapped: RcConfig = {
+      ...VALID,
+      infisical: {
+        projectId: VALID.infisical.projectId,
+        environments: { production: "contoso-live", "atlas-tours": "tours-prod" },
+      },
+    }
+
+    expect(infisicalEnvironment(mapped, "production", {})).toBe("contoso-live")
+    expect(infisicalEnvironment(mapped, "atlas-tours", {})).toBe("tours-prod")
+    expect(infisicalEnvironment(mapped, "dev", {})).toBe("dev")
+  })
+
+  test("lets INFISICAL_ENV_<ENV> win over the mapping", () => {
     expect(
-      opTarget(VALID, "atlas-tours", {
-        OP_VAULT: "Perso",
-        OP_ITEM_ATLAS_TOURS: "atlas-note",
+      infisicalEnvironment(VALID, "production", {
+        INFISICAL_ENV_PRODUCTION: "prod-perso",
       })
-    ).toEqual({ vault: "Perso", item: "atlas-note" })
-    expect(opTarget(VALID, "dev", { OP_ITEM_DEV: "mine" }).item).toBe("mine")
+    ).toBe("prod-perso")
+    expect(
+      infisicalEnvironment(VALID, "atlas-tours", {
+        INFISICAL_ENV_ATLAS_TOURS: "tours-perso",
+      })
+    ).toBe("tours-perso")
+  })
+})
+
+describe("infisicalTarget", () => {
+  test("pairs the project id of rc.config.json with the mapped environment", () => {
+    expect(infisicalTarget(VALID, "production", {})).toEqual({
+      projectId: "11111111-1111-4111-8111-111111111111",
+      environment: "prod",
+    })
   })
 
-  test("falls back to <project>, <project>-prod and <project>-<env>", () => {
-    const bare = { ...VALID, onePassword: undefined }
-
-    expect(opTarget(bare, "staging", {})).toEqual({
-      vault: "DEV - React Consulting",
-      item: "contoso-immo-staging",
+  test("lets INFISICAL_PROJECT_ID win over rc.config.json", () => {
+    expect(
+      infisicalTarget(VALID, "dev", {
+        INFISICAL_PROJECT_ID: "33333333-3333-4333-8333-333333333333",
+      })
+    ).toEqual({
+      projectId: "33333333-3333-4333-8333-333333333333",
+      environment: "dev",
     })
-    expect(defaultItemName("pupitre", "production")).toBe("pupitre-prod")
-    expect(defaultItemName("pupitre", "dev")).toBe("pupitre")
   })
 })

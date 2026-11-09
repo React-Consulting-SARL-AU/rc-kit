@@ -15,13 +15,13 @@ export function routeSecrets(input: {
   app: string
   deployment: Deployment
   optionalSecrets?: readonly string[]
-  note: Record<string, string>
+  values: Record<string, string>
 }): SecretRoute {
   const required = requiredSecrets(input.deployment.level)
   const optional = (input.optionalSecrets ?? []).filter(
-    (key) => !required.includes(key) && Boolean(input.note[key])
+    (key) => !required.includes(key) && Boolean(input.values[key])
   )
-  const missing = required.filter((key) => !input.note[key])
+  const missing = required.filter((key) => !input.values[key])
 
   return {
     app: input.app,
@@ -29,12 +29,12 @@ export function routeSecrets(input: {
     required,
     optional,
     missing,
-    keys: [...required.filter((key) => input.note[key]), ...optional],
+    keys: [...required.filter((key) => input.values[key]), ...optional],
   }
 }
 
 export function unroutedFields(
-  note: Record<string, string>,
+  values: Record<string, string>,
   routes: SecretRoute[],
   declaredOptional: readonly string[] = []
 ): string[] {
@@ -43,16 +43,16 @@ export function unroutedFields(
     ...declaredOptional,
   ])
 
-  return Object.keys(note).filter((key) => !routed.has(key))
+  return Object.keys(values).filter((key) => !routed.has(key))
 }
 
 export function secretPayload(
   route: SecretRoute,
-  note: Record<string, string>,
+  values: Record<string, string>,
   stale: string[] = []
 ): Record<string, string | null> {
   return {
-    ...Object.fromEntries(route.keys.map((key) => [key, note[key] ?? ""])),
+    ...Object.fromEntries(route.keys.map((key) => [key, values[key] ?? ""])),
     ...Object.fromEntries(stale.map((key) => [key, null])),
   }
 }

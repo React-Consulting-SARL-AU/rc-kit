@@ -19,7 +19,7 @@ rc-kit est cloné sous le nom `_rc-kit` dans le dossier qui contient les projets
 
 4. **Installer et vérifier** dans le nouveau dossier : `bun install`, `bun run db:generate`, `bun run bootstrap:local`, `bun run lint`, `bun run check:types`, `bun run build`.
 5. **Ce que l'utilisateur fait lui-même** (donne-lui la liste exacte, ne le fais pas sans demande explicite) :
-   - créer les notes 1Password `<slug>` et `<slug>-prod` dans le coffre « DEV - React Consulting » avec les champs de `.dev.vars.example` ;
+   - créer le projet Infisical `<slug>` (environnements `dev` et `prod`) avec une clé par variable de `.dev.vars.example` et `.env.example`, ou demander son identifiant, puis l'écrire dans `infisical.projectId` de `rc.config.json` (la valeur reste factice tant que ce n'est pas fait) ;
    - créer les ressources de production (`<pfx>-d1-prod`, `<pfx>-media-prod`, widget `<pfx>-turnstile`, domaine d'envoi d'e-mails) et reporter l'id D1 dans `apps/admin/wrangler.jsonc` ;
    - créer le dépôt Git distant.
 6. Rappelle que le CLAUDE.md du projet importe déjà les règles communes : n'y ajoute que ce qui est propre au projet.

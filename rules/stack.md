@@ -20,7 +20,7 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | E-mails | Cloudflare Email Service (binding `send_email`) |
 | IA | Workers AI toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>` |
 | Anti-bot | Turnstile, widget `<pfx>-turnstile` |
-| Secrets | 1Password, synchronisés par `rc op:sync` et `rc secrets:push` (voir `secrets.md`) |
+| Secrets | Infisical (un projet par projet), lus par `rc op:sync` (dev) et `rc secrets:push` (production) (voir `secrets.md`) |
 | Tests | `bun test` |
 
 Décisions tranchées (novembre 2026) : Prisma plutôt que Drizzle, Base UI plutôt que Radix ou du flottant maison, Vite+ plutôt que Biome/Ultracite. Un projet qui diverge encore est en dette de conformité, pas en exception.

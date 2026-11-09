@@ -1,23 +1,23 @@
 # `rc.config.json`
 
-Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.config.json`. Il ne contient que des noms, jamais une valeur secrète.
+Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.config.json` et la clé `onePassword` de rc-kit 0.2.x : depuis la version 0.3.0, la clé `infisical` est obligatoire. Il ne contient que des noms et des identifiants, jamais une valeur secrète.
 
 ```jsonc
 {
   "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
   "project": "contoso-immo",
-  "kit": ">=0.2.0",
+  "kit": ">=0.3.0",
   "prefix": "gio",
   "account": "react-consulting",
   "apps": {
     "admin": { "path": "apps/admin" },
     "web": { "path": "apps/web", "dependsOn": ["admin"] }
   },
-  "onePassword": {
-    "vault": "DEV - React Consulting",
-    "items": {
-      "dev": "contoso-immo",
-      "production": "contoso-immo-prod"
+  "infisical": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "environments": {
+      "dev": "dev",
+      "production": "prod"
     }
   },
   "devEnvFiles": [
@@ -32,20 +32,19 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 
 | Clé | Rôle |
 |---|---|
-| `project` | slug du projet ; sert aussi de nom par défaut des notes 1Password |
-| `kit` | version de rc-kit attendue, en plage semver (`>=0.2.0`) ; `rc` refuse de tourner avec un clone plus ancien et demande un `git pull` dans `_rc-kit` |
+| `project` | slug du projet |
+| `kit` | version de rc-kit attendue, en plage semver (`>=0.3.0`) ; `rc` refuse de tourner avec un clone plus ancien et demande un `git pull` dans `_rc-kit` |
 | `prefix` | préfixe Cloudflare de 3 caractères, réservé dans `rules/cloudflare.md` |
 | `account` | `react-consulting` ou `paperlessia` ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare l'`account_id` correspondant |
 | `apps.<nom>.path` | dossier du Worker (contient `wrangler.jsonc`) ; le rôle du Worker est le nom de la clé (`admin`, `web`, `api`…) |
 | `apps.<nom>.dependsOn` | Workers à déployer avant celui-ci (binding de service) ; `rc deploy all` respecte cet ordre |
-| `onePassword.vault` | coffre 1Password |
-| `onePassword.items.dev` | note des secrets de développement (`rc op:sync`) |
-| `onePassword.items.<env>` | note des secrets du déploiement `<env>` (clé d'environnement Wrangler, `production` par défaut) |
-| `devEnvFiles[]` | fichiers écrits par `rc op:sync` ; `include` filtre les clés par motif glob |
-| `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand la note leur donne une valeur (en plus de `secrets.required`) |
+| `infisical.projectId` | identifiant (UUID) du projet Infisical qui porte les secrets ; obligatoire, non secret. `rc op:sync` et `rc secrets:push` le lisent |
+| `infisical.environments` | slug de l'environnement Infisical par clé d'environnement rc. Par défaut : `dev` → `dev`, `production` → `prod`, toute autre clé → la même clé. Un client d'un produit mono-tenant (`"acme"`) pointe vers `"<projet>-acme"` |
+| `devEnvFiles[]` | fichiers écrits par `rc op:sync` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
+| `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand Infisical leur donne une valeur (en plus de `secrets.required`) |
 | `devEnvFiles[].exclude` | motifs glob des clés à ne pas écrire dans ce fichier |
 | `devEnvFiles[].generate` | clés générées sur le poste si elles n'ont pas de valeur (`BETTER_AUTH_SECRET`) |
 | `naming.legacy[]` | noms de ressources existants hors convention, tolérés par `rc check:naming` |
 | `naming.clients` | préfixe de chaque environnement client d'un produit mono-tenant (`{ "<clé env>": "<pfx>" }`) |
 
-Surcharges par poste : `OP_VAULT`, `OP_ITEM_DEV`, `OP_ITEM_<ENV>` (par exemple `OP_ITEM_PRODUCTION`).
+Surcharges par poste : `INFISICAL_PROJECT_ID` (projet Infisical), `INFISICAL_ENV_<ENV>` (environnement Infisical, par exemple `INFISICAL_ENV_PRODUCTION=prod-perso`).

@@ -49,6 +49,7 @@ function project(adminName = "gfa-admin-local"): string {
       prefix: "gfa",
       account: "react-consulting",
       apps: { admin: { path: "apps/admin" } },
+      infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
     },
     "apps/admin/wrangler.jsonc": {
       name: adminName,
@@ -103,6 +104,7 @@ describe("rc", () => {
         prefix: "gio",
         account: "react-consulting",
         apps: { admin: { path: "apps/admin" } },
+        infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
       },
     })
 

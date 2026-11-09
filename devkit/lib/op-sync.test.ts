@@ -3,100 +3,34 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import type { LoadedConfig } from "./config"
-import { parseItemFields, readNote } from "./one-password"
 import { syncDevSecrets } from "./op-sync"
 import { cleanupTempDirs, fakeRunner, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
 
-const NOTE = JSON.stringify({
-  title: "fabrikam-motors",
-  fields: [
-    {
-      id: "notesPlain",
-      label: "notesPlain",
-      purpose: "NOTES",
-      value: "free text",
-    },
-    {
-      label: "TURNSTILE_SECRET_KEY",
-      type: "CONCEALED",
-      value: "1x0000000000000000000000000000000AA",
-    },
-    {
-      label: "PUBLIC_TURNSTILE_SITE_KEY",
-      type: "STRING",
-      value: "1x00000000000000000000AA",
-    },
-    { label: "WHATSAPP_ACCESS_TOKEN", type: "CONCEALED", value: "" },
-    { label: "not a key", value: "ignored" },
-    { label: "MULTILINE", value: "a\nb" },
-  ],
-})
+const PROJECT_ID = "22222222-2222-4222-8222-222222222222"
 
-function opRunner(note = NOTE) {
+const EXPORT = JSON.stringify([
+  { key: "TURNSTILE_SECRET_KEY", value: "fake-turnstile-secret" },
+  { key: "PUBLIC_TURNSTILE_SITE_KEY", value: "fake-turnstile-site" },
+  { key: "WHATSAPP_ACCESS_TOKEN", value: "" },
+  { key: "not a key", value: "ignored" },
+  { key: "MULTILINE", value: "a\nb" },
+])
+
+function infisicalRunner(secrets = EXPORT) {
   return fakeRunner((command) => {
     if (command[1] === "--version") {
-      return { stdout: "2.31.0" }
+      return { stdout: "0.45.4" }
     }
 
-    if (command.slice(1, 3).join(" ") === "item get") {
-      return { stdout: note }
+    if (command[1] === "export") {
+      return { stdout: secrets }
     }
 
     return { exitCode: 1 }
   })
 }
-
-describe("parseItemFields", () => {
-  test("keeps one value per UPPER_SNAKE field, empty fields meaning unset", () => {
-    expect(parseItemFields(NOTE)).toEqual({
-      TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
-      PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
-      MULTILINE: "a\nb",
-    })
-  })
-})
-
-describe("readNote", () => {
-  test("asks op for the item of the vault, revealed, as JSON", () => {
-    const { runner, calls } = opRunner()
-    const result = readNote(
-      { vault: "DEV - React Consulting", item: "fabrikam-motors" },
-      runner
-    )
-
-    expect(result.ok).toBe(true)
-    expect(calls[1]?.command).toEqual([
-      "op",
-      "item",
-      "get",
-      "fabrikam-motors",
-      "--vault",
-      "DEV - React Consulting",
-      "--format",
-      "json",
-      "--reveal",
-    ])
-  })
-
-  test("reports a missing CLI or a closed session instead of throwing", () => {
-    const missing = fakeRunner(() => ({ exitCode: 127 }))
-    const signedOut = fakeRunner((command) =>
-      command[1] === "--version" ? {} : { exitCode: 1, stderr: "not signed in" }
-    )
-
-    expect(readNote({ vault: "v", item: "i" }, missing.runner)).toMatchObject({
-      ok: false,
-    })
-    expect(readNote({ vault: "v", item: "i" }, signedOut.runner)).toMatchObject(
-      {
-        ok: false,
-        reason: expect.stringContaining("not signed in"),
-      }
-    )
-  })
-})
 
 function project(
   devEnvFiles: NonNullable<LoadedConfig["config"]["devEnvFiles"]>
@@ -114,13 +48,14 @@ function project(
       prefix: "adv",
       account: "react-consulting",
       apps: { admin: { path: "apps/admin" } },
+      infisical: { projectId: PROJECT_ID },
       devEnvFiles,
     },
   }
 }
 
 describe("syncDevSecrets", () => {
-  test("merges the note into each file, filtered, and generates machine secrets", () => {
+  test("merges the dev environment into each file, filtered, and generates machine secrets", () => {
     const loaded = project([
       {
         path: "apps/admin/.dev.vars",
@@ -133,7 +68,7 @@ describe("syncDevSecrets", () => {
     const lines: string[] = []
     const results = syncDevSecrets({
       loaded,
-      runner: opRunner().runner,
+      runner: infisicalRunner().runner,
       env: {},
       log: (line) => lines.push(line),
       generateSecret: () => "generated",
@@ -142,10 +77,10 @@ describe("syncDevSecrets", () => {
     expect(
       readFileSync(join(loaded.root, "apps/admin/.dev.vars"), "utf8")
     ).toBe(
-      '# local\nTURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"\nMINE=kept\nBETTER_AUTH_SECRET="generated"\n'
+      '# local\nTURNSTILE_SECRET_KEY="fake-turnstile-secret"\nMINE=kept\nBETTER_AUTH_SECRET="generated"\n'
     )
     expect(readFileSync(join(loaded.root, "apps/web/.env"), "utf8")).toBe(
-      'PUBLIC_TURNSTILE_SITE_KEY="1x00000000000000000000AA"\n'
+      'PUBLIC_TURNSTILE_SITE_KEY="fake-turnstile-site"\n'
     )
     expect(
       results.map((result) => [result.path, result.synced, result.generated])
@@ -164,7 +99,7 @@ describe("syncDevSecrets", () => {
 
     syncDevSecrets({
       loaded,
-      runner: opRunner().runner,
+      runner: infisicalRunner().runner,
       env: {},
       log: () => {},
       generateSecret: () => "new",
@@ -175,7 +110,7 @@ describe("syncDevSecrets", () => {
     ).toContain("MINE=kept")
   })
 
-  test("leaves the files alone without 1Password, but still generates", () => {
+  test("leaves the files alone without the Infisical CLI, but still generates", () => {
     const loaded = project([
       { path: "apps/admin/.dev.vars", generate: ["BETTER_AUTH_SECRET"] },
       { path: "apps/web/.env" },
@@ -199,18 +134,23 @@ describe("syncDevSecrets", () => {
     expect(lines[0]).toContain("introuvable")
   })
 
-  test("uses OP_VAULT and OP_ITEM_DEV", () => {
+  test("reads the dev environment, overridable per machine", () => {
     const loaded = project([{ path: "apps/admin/.dev.vars" }])
-    const { runner, calls } = opRunner()
+    const { runner, calls } = infisicalRunner()
 
     writeFileSync(join(loaded.root, "apps/admin/.dev.vars"), "")
     syncDevSecrets({
       loaded,
       runner,
-      env: { OP_VAULT: "Perso", OP_ITEM_DEV: "mine" },
+      env: { INFISICAL_PROJECT_ID: "33333333-3333-4333-8333-333333333333" },
       log: () => {},
     })
 
-    expect(calls[1]?.command.slice(3, 6)).toEqual(["mine", "--vault", "Perso"])
+    expect(calls[1]?.command.slice(2, 6)).toEqual([
+      "--projectId",
+      "33333333-3333-4333-8333-333333333333",
+      "--env",
+      "dev",
+    ])
   })
 })

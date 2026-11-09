@@ -4,17 +4,17 @@
   "title": "rc.config.json",
   "description": "Configuration d'un projet React Consulting lue par la CLI rc. Des noms uniquement, jamais une valeur secrète.",
   "type": "object",
-  "required": ["project", "prefix", "account", "apps"],
+  "required": ["project", "prefix", "account", "apps", "infisical"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "project": {
-      "description": "Slug du projet ; nom par défaut des notes 1Password.",
+      "description": "Slug du projet.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "kit": {
-      "description": "Version de rc-kit attendue, en plage semver (\">=0.2.0\") ; rc refuse de tourner avec un clone plus ancien.",
+      "description": "Version de rc-kit attendue, en plage semver (\">=0.3.0\") ; rc refuse de tourner avec un clone plus ancien.",
       "type": "string",
       "minLength": 1
     },
@@ -34,16 +34,25 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
       "additionalProperties": { "$ref": "#/$defs/app" }
     },
-    "onePassword": {
+    "infisical": {
+      "description": "Projet Infisical qui porte les secrets (identifiant non secret) : rc op:sync lit l'environnement dev, rc secrets:push l'environnement de chaque déploiement.",
       "type": "object",
+      "required": ["projectId"],
       "additionalProperties": false,
       "properties": {
-        "vault": { "type": "string", "minLength": 1 },
-        "items": {
-          "description": "Note 1Password par environnement : dev pour rc op:sync, <env> Wrangler pour rc secrets:push.",
+        "projectId": {
+          "description": "Identifiant (UUID) du projet Infisical.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "environments": {
+          "description": "Slug de l'environnement Infisical par clé d'environnement rc. Par défaut : dev → dev, production → prod, sinon la même clé.",
           "type": "object",
           "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
-          "additionalProperties": { "type": "string", "minLength": 1 }
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
         }
       }
     },
