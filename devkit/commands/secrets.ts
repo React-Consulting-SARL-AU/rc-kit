@@ -1,6 +1,6 @@
 import { booleanFlag } from "../lib/args"
 import { appDir, type LoadedConfig, infisicalTarget } from "../lib/config"
-import { readSecrets } from "../lib/infisical"
+import { readProjectSecrets } from "../lib/infisical"
 import { runCommand } from "../lib/process"
 import {
   listDeployedSecrets,
@@ -78,7 +78,7 @@ export const secretsPush: Command = {
       appTarget(loaded, app, environment)
     )
     const source = infisicalTarget(loaded.config, environment)
-    const read = readSecrets(source)
+    const read = readProjectSecrets(source, loaded.root)
 
     if (!read.ok) {
       throw new Error(`Infisical : ${read.reason}\nRien n'a été poussé.`)

@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path"
 import { type LoadedConfig, infisicalTarget } from "./config"
 import { applyEnvValues, isWritableEnvValue, parseEnvFile } from "./env-file"
 import { filterKeys } from "./glob"
-import { readSecrets } from "./infisical"
+import { readProjectSecrets } from "./infisical"
 import { type Runner, runCommand } from "./process"
 
 export interface SyncInput {
@@ -38,7 +38,7 @@ export function syncDevSecrets(input: SyncInput): SyncedFile[] {
   }
 
   const target = infisicalTarget(config, "dev", input.env)
-  const secrets = readSecrets(target, input.runner ?? runCommand)
+  const secrets = readProjectSecrets(target, root, input.runner ?? runCommand)
   const values: Record<string, string> = {}
 
   if (secrets.ok) {

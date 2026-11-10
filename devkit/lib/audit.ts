@@ -17,6 +17,8 @@ import {
   rulesImportsOf,
 } from "./kit-link"
 import { kitVersionError } from "./kit-version"
+import { TOKEN_FILE, isTokenFileTracked } from "./infisical"
+import { TEMPLATE_DIR } from "./paths"
 import { formatNamingViolation } from "./naming"
 import { deployConfigForProject, namingForProject } from "./project-checks"
 import {
@@ -463,6 +465,8 @@ function scriptChecks(project: Project): AuditCheck[] {
   ].toSorted()
 
   return [
+    ...kitBootstrapChecks(project),
+    ...tokenFileChecks(project),
     check(
       theme,
       "pas de script local qui doublonne rc",
@@ -475,6 +479,88 @@ function scriptChecks(project: Project): AuditCheck[] {
       templates,
       "rc lit les secrets dans Infisical : supprime ces gabarits une fois chaque clé présente dans .env.example ou .dev.vars.example.",
       "warn"
+    ),
+  ]
+}
+
+function gitignoreEntries(root: string): string[] {
+  const file = join(root, ".gitignore")
+
+  return existsSync(file)
+    ? readFileSync(file, "utf8")
+        .split("\n")
+        .map((line) => line.trim())
+    : []
+}
+
+const KIT_BOOTSTRAP_SCRIPT = "scripts/ensure-rc-kit.ts"
+const KIT_BOOTSTRAP_HOOKS: Record<string, string> = {
+  preinstall: "bun scripts/ensure-rc-kit.ts",
+  postinstall: "bun scripts/ensure-rc-kit.ts link",
+}
+
+function packageScripts(root: string): Record<string, string> {
+  try {
+    const manifest = JSON.parse(
+      readFileSync(join(root, "package.json"), "utf8")
+    ) as { scripts?: Record<string, string> }
+
+    return manifest.scripts ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function kitBootstrapChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.scripts
+  const local = join(project.root, KIT_BOOTSTRAP_SCRIPT)
+  const expected = readFileSync(
+    join(TEMPLATE_DIR, KIT_BOOTSTRAP_SCRIPT),
+    "utf8"
+  )
+  const scripts = packageScripts(project.root)
+  const failures: string[] = []
+
+  if (!existsSync(local)) {
+    failures.push(`${KIT_BOOTSTRAP_SCRIPT} absent`)
+  } else if (readFileSync(local, "utf8") !== expected) {
+    failures.push(`${KIT_BOOTSTRAP_SCRIPT} diffère du modèle`)
+  }
+
+  for (const [hook, command] of Object.entries(KIT_BOOTSTRAP_HOOKS)) {
+    if (!scripts[hook]?.includes(command)) {
+      failures.push(`package.json : « ${hook} » doit lancer ${command}`)
+    }
+  }
+
+  return [
+    check(
+      theme,
+      "clonage automatique de rc-kit à l'installation",
+      failures,
+      `Copie ${KIT_BOOTSTRAP_SCRIPT} depuis ../_rc-kit/template et reprends les scripts preinstall et postinstall de template/package.json.`,
+      "warn"
+    ),
+  ]
+}
+
+function tokenFileChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.scripts
+  const ignored = gitignoreEntries(project.root).includes(TOKEN_FILE)
+  const tracked = isTokenFileTracked(project.root)
+
+  return [
+    check(
+      theme,
+      `${TOKEN_FILE} ignoré par .gitignore`,
+      ignored ? [] : [`ajoute la ligne ${TOKEN_FILE} à .gitignore`],
+      "Le jeton Infisical ne doit jamais être commité : ajoute la ligne à .gitignore."
+    ),
+    check(
+      theme,
+      `${TOKEN_FILE} non suivi par git`,
+      tracked ? [`${TOKEN_FILE} est suivi par git`] : [],
+      `Retire-le de l'index (\`git rm --cached ${TOKEN_FILE}\`), puis ajoute-le à .gitignore.`
     ),
   ]
 }

@@ -67,6 +67,16 @@ Sans la CLI `infisical` ou sans session (`infisical login`), `rc op:sync` affich
 
 Le nom `op:sync` est hérité de l'ancien coffre : il est gardé pour ne pas casser les scripts `bun run dev`, mais il lit Infisical.
 
+### Clonage automatique de rc-kit
+
+Un projet déclare `"preinstall": "bun scripts/ensure-rc-kit.ts"` et `"postinstall": "bun scripts/ensure-rc-kit.ts link"`, avec le script copié de `template/scripts/ensure-rc-kit.ts` (`rc audit` vérifie qu'il est identique au modèle). Si le dossier visé par `"@rc/kit": "link:…"` est absent, `bun install` clone rc-kit : d'abord avec l'accès GitHub du poste (HTTPS, puis SSH), sinon avec le jeton `RC_KIT_TOKEN`, lu dans la variable d'environnement ou dans l'environnement `dev` du projet Infisical (avec `.infisical-token` s'il existe). Le jeton passe par un en-tête HTTP en variable d'environnement : il n'est écrit ni dans la commande ni dans `.git/config`. Le script ne fait jamais échouer l'installation par lui-même.
+
+Bun résout les liens avant `preinstall` : la toute première installation après le clonage relie `node_modules/@rc/kit` dans `postinstall`, mais Bun peut finir sur « Failed to install 1 package ». Un second `bun install` sort en 0.
+
+### Jeton Infisical par projet
+
+Si la racine du projet contient un fichier `.infisical-token`, `rc` lit son contenu (espaces et retours à la ligne retirés) et le passe à la CLI dans la variable `INFISICAL_TOKEN`, pour cette seule commande. Sans fichier, `rc` utilise la session `infisical login`. Le fichier doit être ignoré par git : `rc audit` vérifie qu'il figure dans `.gitignore` et qu'il n'est pas suivi, et `rc` refuse de l'utiliser s'il est suivi. Le jeton n'est jamais affiché.
+
 ```bash
 rc op:sync
 INFISICAL_PROJECT_ID=<autre-uuid> rc op:sync

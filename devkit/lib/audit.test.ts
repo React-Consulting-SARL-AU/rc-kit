@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 
 import {
   type AuditCheck,
@@ -9,6 +11,7 @@ import {
   runAudit,
 } from "./audit"
 import { ACCOUNTS } from "./naming"
+import { TEMPLATE_DIR } from "./paths"
 import { cleanupTempDirs, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
@@ -55,8 +58,17 @@ function conformingProject(): string {
     "rc.config.json": RC_CONFIG,
     "CLAUDE.md": `${RULES_IMPORT}\n\n# Contoso Mode\n`,
     ".gitattributes": "* text=auto eol=lf\n",
+    ".gitignore": "node_modules/\n.env*\n.infisical-token\n",
+    "scripts/ensure-rc-kit.ts": readFileSync(
+      join(TEMPLATE_DIR, "scripts/ensure-rc-kit.ts"),
+      "utf8"
+    ),
     "package.json": {
       name: "contoso-mode",
+      scripts: {
+        preinstall: "bun scripts/ensure-rc-kit.ts",
+        postinstall: "bun scripts/ensure-rc-kit.ts link",
+      },
       workspaces: {
         packages: ["apps/*", "packages/*"],
         catalog: { "vite-plus": "1.4.0" },
@@ -89,6 +101,18 @@ function byTitle(checks: AuditCheck[]): Record<string, AuditCheck> {
 }
 
 describe("runAudit", () => {
+  test("asks to ignore the Infisical token file", () => {
+    const root = conformingProject()
+
+    writeTree(root, { ".gitignore": "node_modules/\n" })
+
+    const entry = runAudit({ root }).find(
+      (item) => item.title === ".infisical-token ignoré par .gitignore"
+    )
+
+    expect(entry?.status).toBe("fail")
+  })
+
   test("passes a project that follows every rule", () => {
     const checks = runAudit({ root: conformingProject() })
 
@@ -161,6 +185,7 @@ describe("runAudit", () => {
       "@base-ui/react dans les workspaces avec components/ui",
       "pas de Radix ni de Floating UI",
       "components.json déclare le registre @rc",
+      ".infisical-token ignoré par .gitignore",
       "pas de script local qui doublonne rc",
     ])
     expect(checks["pas de script local qui doublonne rc"]?.details).toEqual([

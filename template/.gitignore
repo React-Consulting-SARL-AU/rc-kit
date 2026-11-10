@@ -11,6 +11,7 @@ dist/
 .env*
 !.dev.vars.example
 !.env.example
+.infisical-token
 
 packages/db/src/generated/
 packages/db/.shadow.sqlite

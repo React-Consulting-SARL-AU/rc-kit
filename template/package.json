@@ -34,6 +34,8 @@
   },
   "type": "module",
   "scripts": {
+    "preinstall": "bun scripts/ensure-rc-kit.ts",
+    "postinstall": "bun scripts/ensure-rc-kit.ts link",
     "dev": "rc op:sync && turbo run dev",
     "bootstrap:local": "bun scripts/bootstrap-local.ts",
     "build": "turbo run build",
