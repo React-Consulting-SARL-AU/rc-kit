@@ -68,15 +68,19 @@ Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (
 
 | Réglage | Valeur |
 |---|---|
-| Dossier racine | `/` (racine du dépôt, jamais `apps/<app>`) |
+| Dossier racine | `/` (racine du dépôt, jamais un sous-dossier : aucune commande ne fait `cd`) |
 | Branche de production | `main` |
-| Commande de build | `bun install --frozen-lockfile --filter <paquet de l'app> && bun --cwd=apps/<app> run build:cloudflare` ; pour l'app qui porte la base (admin), migration entre les deux : `… && ALLOW_MIGRATE_ON="$CLOUDFLARE_ENV" bun --cwd=packages/db run db:migrate "$CLOUDFLARE_ENV" && …` |
-| Commande de déploiement | `cd apps/<app> && bun x wrangler deploy` |
-| Chemins surveillés | `apps/<app>/*`, `packages/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` |
-| Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
+| Commande de build | `bun scripts/ensure-rc-kit.ts && bun install --frozen-lockfile --filter <paquet> && bun --cwd=<dossier> run build:cloudflare` |
+| Commande de déploiement | `bun --cwd=<dossier> run deploy:cloudflare` |
+| Commande de version (branches hors production) | `bun --cwd=<dossier> run upload:cloudflare` |
+| Chemins surveillés | `<dossier>/*`, `packages/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` (projet à un seul paquet : `*`) |
+| Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `RC_KIT_TOKEN` (secret), `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
 | Jeton | le jeton « Workers Builds » du compte, avec le droit D1 : Edit en plus des droits par défaut |
 
-- `SKIP_DEPENDENCY_INSTALL` et `--filter` : la machine de build ne clone que le dépôt, sans `../_rc-kit` ; une installation complète échoue sur `link:../_rc-kit`, l'installation filtrée n'installe que l'app et ses paquets internes. Tout workspace que le build d'une app importe, même par un chemin de fichier, est donc déclaré dans ses dépendances (`workspace:*`), sinon ses propres dépendances manquent sur la machine de build.
-- `build:cloudflare` (script de chaque app déployée) génère ce que le build attend (client Prisma) puis construit ; `CLOUDFLARE_ENV=<env> bun run build:cloudflare` à la racine (tâche Turbo `build:cloudflare`, sans cache) rejoue les builds de toutes les apps en local. Pas de `BUN_VERSION` : la version vient de `packageManager`.
-- Migrations D1 : **uniquement par le build de l'app qui porte la base**, avant son build, comme l'API de React Box. Le seed rejoué ensuite n'écrit que sur une base vide. Une migration reste compatible avec la version précédente du Worker (ajouter, puis retirer dans une migration suivante) ; en cas de dégât, `wrangler d1 time-travel restore`. Aucun autre Worker ne migre.
+`<dossier>` contient le `wrangler.jsonc` du Worker (`apps/<app>`, ou `.` pour un projet à un seul paquet) ; `<paquet>` est le `name` de son `package.json`, ou celui de la racine pour un projet à un seul paquet. Tout ce qui est propre à une app vit dans ses scripts, jamais dans les réglages Cloudflare :
+
+- `build:cloudflare` génère ce que le build attend (client Prisma) puis construit ; `CLOUDFLARE_ENV=<env> bun run build:cloudflare` à la racine (tâche Turbo `build:cloudflare`, sans cache) rejoue les builds de toutes les apps en local. `deploy:cloudflare` lance `wrangler deploy` et `upload:cloudflare` lance `wrangler versions upload`, avec leurs options (`--config`, `--keep-vars`) et sans `cd`. Pas de `BUN_VERSION` : la version vient de `packageManager`.
+- `scripts/ensure-rc-kit.ts` et `scripts/on-workers-ci.ts` sont copiés tels quels de `template/scripts/`. Le premier clone `../_rc-kit` avec `RC_KIT_TOKEN` quand le projet dépend du kit (sans effet sinon) : c'est ce qui rend l'installation possible pour un projet à un seul paquet. Le second lance un script du `package.json` seulement dans Workers Builds (`WORKERS_CI=1`).
+- `SKIP_DEPENDENCY_INSTALL` et `--filter` : l'installation filtrée n'installe que l'app et ses paquets internes. Tout workspace que le build d'une app importe, même par un chemin de fichier, est donc déclaré dans ses dépendances (`workspace:*`), sinon ses propres dépendances manquent sur la machine de build.
+- Migrations D1 : **uniquement par le build de l'app qui porte la base**, par son script `migrate:cloudflare`, que `build:cloudflare` appelle en premier avec `bun ../../scripts/on-workers-ci.ts migrate:cloudflare` : un build local ne migre jamais. Le seed rejoué ensuite n'écrit que sur une base vide. Une migration reste compatible avec la version précédente du Worker (ajouter, puis retirer dans une migration suivante) ; en cas de dégât, `wrangler d1 time-travel restore`. Aucun autre Worker ne migre.
 - La CI GitHub ne build ni ne déploie : Workers Builds construit et déploie chaque Worker à chaque push (voir `git.md`).

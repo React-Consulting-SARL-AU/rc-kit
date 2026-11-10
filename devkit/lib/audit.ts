@@ -544,6 +544,54 @@ function kitBootstrapChecks(project: Project): AuditCheck[] {
   ]
 }
 
+const WORKERS_CI_SCRIPT = "scripts/on-workers-ci.ts"
+const CLOUDFLARE_SCRIPTS = [
+  "build:cloudflare",
+  "deploy:cloudflare",
+  "upload:cloudflare",
+]
+
+function workersBuildsChecks(project: Project): AuditCheck[] {
+  const theme = THEMES.cloudflare
+  const title =
+    "scripts Workers Builds de chaque app (build, deploy, upload:cloudflare)"
+
+  if (!project.loaded) {
+    return [skip(theme, title, "rc.config.json absent ou invalide")]
+  }
+
+  const failures: string[] = []
+  const local = join(project.root, WORKERS_CI_SCRIPT)
+  const expected = readFileSync(join(TEMPLATE_DIR, WORKERS_CI_SCRIPT), "utf8")
+
+  if (!existsSync(local)) {
+    failures.push(`${WORKERS_CI_SCRIPT} absent`)
+  } else if (readFileSync(local, "utf8") !== expected) {
+    failures.push(`${WORKERS_CI_SCRIPT} diffère du modèle`)
+  }
+
+  for (const app of Object.values(project.loaded.config.apps)) {
+    const scripts = packageScripts(join(project.root, app.path))
+    const missing = CLOUDFLARE_SCRIPTS.filter((name) => !scripts[name])
+
+    if (missing.length > 0) {
+      failures.push(
+        `${app.path}/package.json : ${missing.join(", ")} manquant(s)`
+      )
+    }
+  }
+
+  return [
+    check(
+      theme,
+      title,
+      failures,
+      `Copie ${WORKERS_CI_SCRIPT} depuis ../_rc-kit/template et donne à chaque app les scripts build:cloudflare, deploy:cloudflare et upload:cloudflare : les commandes Workers Builds sont les mêmes partout (rules/cloudflare.md).`,
+      "warn"
+    ),
+  ]
+}
+
 function tokenFileChecks(project: Project): AuditCheck[] {
   const theme = THEMES.scripts
   const ignored = gitignoreEntries(project.root).includes(TOKEN_FILE)
@@ -679,6 +727,7 @@ export function runAudit(input: AuditInput): AuditCheck[] {
     ...uiChecks(project),
     ...scriptChecks(project),
     ...cloudflareChecks(project),
+    ...workersBuildsChecks(project),
   ]
 }
 

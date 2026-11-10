@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
-    "build:cloudflare": "bun --cwd=../../packages/db run db:generate && vp build",
-    "check:types": "tsgo --noEmit --pretty false"
+    "build:cloudflare": "bun ../../scripts/on-workers-ci.ts migrate:cloudflare && bun --cwd=../../packages/db run db:generate && vp build",
+    "check:types": "tsgo --noEmit --pretty false",
+    "migrate:cloudflare": "ALLOW_MIGRATE_ON=\"$CLOUDFLARE_ENV\" bun --cwd=../../packages/db run db:migrate \"$CLOUDFLARE_ENV\"",
+    "deploy:cloudflare": "wrangler deploy",
+    "upload:cloudflare": "wrangler versions upload"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",

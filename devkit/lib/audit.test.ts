@@ -79,8 +79,17 @@ function conformingProject(): string {
       },
     },
     "vite.config.ts": 'import { rcFmt, rcLint } from "@rc/kit/vite-plus"\n',
+    "scripts/on-workers-ci.ts": readFileSync(
+      join(TEMPLATE_DIR, "scripts/on-workers-ci.ts"),
+      "utf8"
+    ),
     "apps/admin/package.json": {
       name: "@gfa/admin",
+      scripts: {
+        "build:cloudflare": "vp build",
+        "deploy:cloudflare": "wrangler deploy",
+        "upload:cloudflare": "wrangler versions upload",
+      },
       dependencies: { "@base-ui/react": "^1.0.0" },
     },
     "apps/admin/src/components/ui/button.tsx": "export {}\n",
@@ -101,6 +110,23 @@ function byTitle(checks: AuditCheck[]): Record<string, AuditCheck> {
 }
 
 describe("runAudit", () => {
+  test("asks every app for the standard Workers Builds scripts", () => {
+    const root = conformingProject()
+
+    writeTree(root, {
+      "apps/admin/package.json": { name: "@gfa/admin", scripts: {} },
+    })
+
+    const entry = runAudit({ root }).find((item) =>
+      item.title.startsWith("scripts Workers Builds")
+    )
+
+    expect(entry?.status).toBe("warn")
+    expect(entry?.details).toEqual([
+      "apps/admin/package.json : build:cloudflare, deploy:cloudflare, upload:cloudflare manquant(s)",
+    ])
+  })
+
   test("asks to ignore the Infisical token file", () => {
     const root = conformingProject()
 

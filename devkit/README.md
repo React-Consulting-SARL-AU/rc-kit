@@ -169,7 +169,7 @@ rc check:deploy-config --strict
 
 ### `rc audit [--format md|text] [--output <fichier>]`
 
-Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`, `scripts/on-workers-ci.ts` identique au modèle). Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
 
 ```bash
 rc audit

@@ -8,7 +8,9 @@
     "build": "astro build",
     "build:cloudflare": "astro build",
     "preview": "astro preview",
-    "check:types": "astro-check"
+    "check:types": "astro-check",
+    "deploy:cloudflare": "wrangler deploy",
+    "upload:cloudflare": "wrangler versions upload"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.3",
