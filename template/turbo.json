@@ -25,6 +25,7 @@
     },
     "check:types": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["TSGO_CHECKERS"],
       "outputs": []
     },
     "test": {

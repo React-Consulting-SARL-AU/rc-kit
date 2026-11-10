@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "MIMALLOC_ALLOW_LARGE_OS_PAGES=0 vp dev",
     "build": "vp build",
     "build:cloudflare": "bun ../../scripts/on-workers-ci.ts migrate:cloudflare && bun --cwd=../../packages/db run db:generate && vp build",
-    "check:types": "tsgo --noEmit --pretty false",
+    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
     "migrate:cloudflare": "ALLOW_MIGRATE_ON=\"$CLOUDFLARE_ENV\" bun --cwd=../../packages/db run db:migrate \"$CLOUDFLARE_ENV\"",
     "deploy:cloudflare": "wrangler deploy",
     "upload:cloudflare": "wrangler versions upload"

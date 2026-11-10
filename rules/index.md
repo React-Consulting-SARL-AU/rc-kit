@@ -9,4 +9,5 @@ Ces règles valent pour tous les projets React Consulting. Elles vivent dans `ru
 @cloudflare.md
 @secrets.md
 @runtime.md
+@performance.md
 @git.md

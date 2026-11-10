@@ -53,9 +53,7 @@
           "migrations_dir": "../../packages/db/migrations",
         },
       ],
-      "r2_buckets": [
-        { "binding": "MEDIA", "bucket_name": "tpl-media-prod" },
-      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tpl-media-prod" }],
       // Cloudflare Email Service: the sending domain of EMAIL_FROM must be onboarded on the account.
       "send_email": [{ "name": "EMAIL" }],
       "ratelimits": [

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "MIMALLOC_ALLOW_LARGE_OS_PAGES=0 astro dev",
     "build": "astro build",
     "build:cloudflare": "astro build",
     "preview": "astro preview",

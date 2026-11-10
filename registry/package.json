@@ -6,7 +6,7 @@
   "scripts": {
     "build": "bun scripts/registry-deps.ts --check && shadcn build registry.json --output public/r",
     "catalog": "bun scripts/catalog.ts",
-    "check:types": "tsgo --noEmit --pretty false",
+    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
     "format": "vp fmt",
     "lint": "vp lint && vp fmt --check",
     "registry:deps": "bun scripts/registry-deps.ts",
@@ -37,10 +37,10 @@
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^6",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vite-plus": "1.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
+    "vite-plus": "1.5.1"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1"
   }
 }
