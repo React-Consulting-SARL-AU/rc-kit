@@ -6,7 +6,8 @@ import { join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)))
-const HTTPS_REPOSITORY = "https://github.com/React-Consulting-SARL-AU/rc-kit.git"
+const HTTPS_REPOSITORY =
+  "https://github.com/React-Consulting-SARL-AU/rc-kit.git"
 const SSH_REPOSITORY = "git@github.com:React-Consulting-SARL-AU/rc-kit.git"
 const KIT_TOKEN_VARIABLE = "RC_KIT_TOKEN"
 const RELINK_GUARD = "RC_KIT_RELINK"
