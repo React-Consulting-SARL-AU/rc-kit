@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "MIMALLOC_ALLOW_LARGE_OS_PAGES=0 astro dev",
+    "dev": "MIMALLOC_ALLOW_THP=0 astro dev",
     "build": "astro build",
     "build:cloudflare": "astro build",
     "preview": "astro preview",
@@ -13,9 +13,9 @@
     "upload:cloudflare": "wrangler versions upload"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.3",
+    "@astrojs/cloudflare": "^14.4.7",
     "@tpl/shared": "workspace:*",
-    "astro": "^7.4.4"
+    "astro": "^7.4.10"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

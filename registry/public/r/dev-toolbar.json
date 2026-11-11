@@ -4,8 +4,8 @@
   "title": "Dev Toolbar",
   "description": "Barre de dev flottante (local uniquement) : boîte mail de dev qui capture les e-mails, liens d'action en un clic, environnement, onglets de projet dans `project-dev-toolbar.tsx`, hors du build de production.",
   "dependencies": [
-    "@tanstack/react-query@^5.105.2",
-    "lucide-react@^1.66.0",
+    "@tanstack/react-query@^5.107.1",
+    "lucide-react@^1.71.0",
     "sonner@^2.0.8"
   ],
   "registryDependencies": [

@@ -207,6 +207,8 @@ Démarre les services de développement déclarés dans `dev.targets` (voir [`do
 
 `dev.bootstrap` tourne avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine (`node_modules/.bin/turbo`, `turbo.exe` sous Windows). `NO_COLOR` retire les couleurs.
 
+Un service hébergé (`host`) ne démarre pas de processus à lui : `rc dev` lance son hôte et lui passe la liste des services hébergés dans `RC_DEV_HOSTED` (séparés par des virgules), que le script `dev` de l'hôte lit pour les exécuter dans son propre processus (plusieurs Workers dans un même `wrangler dev`, environ 1 Go de RAM épargné par Worker). La tâche Turbo `dev` du projet déclare `RC_DEV_HOSTED` dans `passThroughEnv`.
+
 ```bash
 rc dev
 rc dev web

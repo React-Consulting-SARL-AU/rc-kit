@@ -32,6 +32,7 @@ export interface DevTarget {
   label: string
   url?: string
   companions?: string[]
+  host?: string
 }
 
 export interface DevConfig {
@@ -103,6 +104,30 @@ function dependencyErrors(apps: Record<string, AppConfig>): string[] {
   return errors
 }
 
+function hostErrors(
+  dev: DevConfig,
+  name: string,
+  host: string | undefined
+): string[] {
+  if (host === undefined) {
+    return []
+  }
+
+  if (!Object.hasOwn(dev.targets, host)) {
+    return [`/dev/targets/${name}/host : cible inconnue « ${host} »`]
+  }
+
+  if (host === name) {
+    return [`/dev/targets/${name}/host : une cible ne s'héberge pas elle-même`]
+  }
+
+  if (dev.targets[host]?.host !== undefined) {
+    return [`/dev/targets/${name}/host : « ${host} » est elle-même hébergée`]
+  }
+
+  return []
+}
+
 function devErrors(dev: DevConfig | undefined): string[] {
   if (!dev) {
     return []
@@ -120,6 +145,8 @@ function devErrors(dev: DevConfig | undefined): string[] {
         )
       }
     }
+
+    errors.push(...hostErrors(dev, name, target.host))
   }
 
   for (const [preset, members] of presets) {

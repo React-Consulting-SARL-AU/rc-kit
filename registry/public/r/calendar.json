@@ -4,7 +4,7 @@
   "title": "Calendar",
   "description": "Grille de calendrier commune : navigation clavier, vue des mois, bornes `min` / `max`, aperçu d'une période au survol.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/calendar-days",

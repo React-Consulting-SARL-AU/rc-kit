@@ -5,6 +5,9 @@ export interface DevSelection {
   unknown: string[]
 }
 
+/** Names of the hosted targets, comma-separated, for the host's dev script. */
+export const DEV_HOSTED_ENV = "RC_DEV_HOSTED"
+
 export type Companions = Readonly<Record<string, readonly string[]>>
 
 export function devTargetNames(dev: DevConfig): string[] {
@@ -13,11 +16,38 @@ export function devTargetNames(dev: DevConfig): string[] {
 
 export function devCompanions(dev: DevConfig): Record<string, string[]> {
   return Object.fromEntries(
-    devTargetNames(dev).map((name) => [
-      name,
-      dev.targets[name]?.companions ?? [],
-    ])
+    devTargetNames(dev).map((name) => {
+      const target = dev.targets[name]
+      const host = target?.host
+
+      return [name, [...(target?.companions ?? []), ...(host ? [host] : [])]]
+    })
   )
+}
+
+export interface DevLaunchPlan {
+  hosted: string[]
+  launched: string[]
+}
+
+/**
+ * A hosted target runs inside its host's process (one `wrangler dev` for
+ * several Workers): the host is launched, the hosted names travel to it.
+ */
+export function devLaunchPlan(
+  dev: DevConfig,
+  closure: readonly string[]
+): DevLaunchPlan {
+  const isHosted = (name: string): boolean => {
+    const host = dev.targets[name]?.host
+
+    return host !== undefined && closure.includes(host)
+  }
+
+  return {
+    hosted: closure.filter(isHosted),
+    launched: closure.filter((name) => !isHosted(name)),
+  }
 }
 
 export function defaultDevSelection(dev: DevConfig): string[] {

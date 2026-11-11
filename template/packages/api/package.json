@@ -19,7 +19,7 @@
     "@tpl/shared": "workspace:*",
     "better-auth": "catalog:",
     "elysia": "catalog:",
-    "exact-mirror": "^1.2.6",
+    "exact-mirror": "^1.2.7",
     "file-type": "^22.3.0"
   },
   "devDependencies": {

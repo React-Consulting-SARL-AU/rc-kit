@@ -4,7 +4,7 @@
   "title": "Fab",
   "description": "Bouton d'action principal flottant sous le pouce sur mobile, masqué à partir de `lg`.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/utils"

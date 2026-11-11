@@ -4,7 +4,7 @@
   "title": "Icon Button",
   "description": "Bouton à icône seule dont le libellé obligatoire devient tooltip et nom accessible.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

@@ -4,7 +4,7 @@
   "title": "Toaster",
   "description": "Toaster sonner stylé aux tokens du kit, icônes Lucide et libellés de `ui-labels` ; `toast.success()` / `toast.error()` partout.",
   "dependencies": [
-    "lucide-react@^1.66.0",
+    "lucide-react@^1.71.0",
     "sonner@^2.0.8"
   ],
   "registryDependencies": [

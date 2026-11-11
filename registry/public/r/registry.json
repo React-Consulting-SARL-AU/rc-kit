@@ -90,7 +90,7 @@
           "type": "registry:hook"
         }
       ],
-      "dependencies": ["@tanstack/react-query@^5.105.2"]
+      "dependencies": ["@tanstack/react-query@^5.107.1"]
     },
     {
       "name": "avatar",
@@ -131,7 +131,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "badge",
@@ -171,7 +171,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "calendar",
@@ -190,7 +190,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "calendar-popover",
@@ -209,7 +209,7 @@
         "@rc/select",
         "@rc/utils"
       ],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "card",
@@ -249,7 +249,7 @@
         }
       ],
       "registryDependencies": ["@rc/field", "@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "choice-cards",
@@ -263,7 +263,7 @@
         }
       ],
       "registryDependencies": ["@rc/checkbox", "@rc/label", "@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "color-tag",
@@ -295,7 +295,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "confirm-button",
@@ -315,7 +315,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "confirm-dialog",
@@ -329,7 +329,7 @@
         }
       ],
       "registryDependencies": ["@rc/button", "@rc/ui-labels", "@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "copy-button",
@@ -349,7 +349,7 @@
         "@rc/use-copy-to-clipboard",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "date-picker",
@@ -369,7 +369,7 @@
         "@rc/calendar-popover",
         "@rc/ui-labels"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "date-range-picker",
@@ -392,7 +392,7 @@
         "@rc/input",
         "@rc/ui-labels"
       ],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "detail-header",
@@ -432,7 +432,7 @@
         }
       ],
       "registryDependencies": ["@rc/tooltip", "@rc/ui-labels", "@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "empty-state",
@@ -446,7 +446,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "error-state",
@@ -465,7 +465,7 @@
         "@rc/use-online",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "eyebrow",
@@ -492,7 +492,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "field",
@@ -518,7 +518,7 @@
           "type": "registry:ui"
         }
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "field-grid",
@@ -545,7 +545,7 @@
         }
       ],
       "registryDependencies": ["@rc/tooltip", "@rc/ui-labels", "@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "filter-chips",
@@ -604,7 +604,7 @@
         "@rc/tooltip",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "input",
@@ -704,7 +704,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "money-input",
@@ -744,7 +744,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "page-actions",
@@ -796,7 +796,7 @@
         }
       ],
       "registryDependencies": ["@rc/avatar", "@rc/select"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "popover",
@@ -841,7 +841,7 @@
         "@rc/pending",
         "@rc/skeleton"
       ],
-      "dependencies": ["@tanstack/react-query@^5.105.2"]
+      "dependencies": ["@tanstack/react-query@^5.107.1"]
     },
     {
       "name": "retry-button",
@@ -855,7 +855,7 @@
         }
       ],
       "registryDependencies": ["@rc/button", "@rc/ui-labels"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "rich-text-editor",
@@ -880,11 +880,11 @@
       ],
       "dependencies": [
         "@base-ui/react@^1.9.0",
-        "@tiptap/extensions@^3.32.2",
-        "@tiptap/pm@^3.32.2",
-        "@tiptap/react@^3.32.2",
-        "@tiptap/starter-kit@^3.32.2",
-        "lucide-react@^1.66.0"
+        "@tiptap/extensions@^3.33.1",
+        "@tiptap/pm@^3.33.1",
+        "@tiptap/react@^3.33.1",
+        "@tiptap/starter-kit@^3.33.1",
+        "lucide-react@^1.71.0"
       ]
     },
     {
@@ -899,7 +899,7 @@
         }
       ],
       "registryDependencies": ["@rc/button", "@rc/ui-labels", "@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "search-input",
@@ -918,7 +918,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "search-select",
@@ -937,7 +937,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "section-tabs",
@@ -977,7 +977,7 @@
         }
       ],
       "registryDependencies": ["@rc/field", "@rc/input", "@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "sheet",
@@ -996,7 +996,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "skeleton",
@@ -1023,7 +1023,7 @@
         }
       ],
       "registryDependencies": ["@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "stale-notice",
@@ -1042,7 +1042,7 @@
         "@rc/use-stale-queries",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "stat-tile",
@@ -1056,7 +1056,7 @@
         }
       ],
       "registryDependencies": ["@rc/eyebrow", "@rc/skeleton", "@rc/utils"],
-      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.66.0"]
+      "dependencies": ["@base-ui/react@^1.9.0", "lucide-react@^1.71.0"]
     },
     {
       "name": "stepper",
@@ -1075,7 +1075,7 @@
         "@rc/ui-labels",
         "@rc/utils"
       ],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "suggestion-strip",
@@ -1089,7 +1089,7 @@
         }
       ],
       "registryDependencies": ["@rc/eyebrow", "@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "swatch-picker",
@@ -1103,7 +1103,7 @@
         }
       ],
       "registryDependencies": ["@rc/label", "@rc/ui-labels", "@rc/utils"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "switch",
@@ -1174,7 +1174,7 @@
           "type": "registry:ui"
         }
       ],
-      "dependencies": ["lucide-react@^1.66.0", "sonner@^2.0.8"],
+      "dependencies": ["lucide-react@^1.71.0", "sonner@^2.0.8"],
       "registryDependencies": ["@rc/ui-labels"]
     },
     {
@@ -1215,7 +1215,7 @@
         }
       ],
       "registryDependencies": ["@rc/ui-labels"],
-      "dependencies": ["lucide-react@^1.66.0"]
+      "dependencies": ["lucide-react@^1.71.0"]
     },
     {
       "name": "dev-tools-contract",
@@ -1318,8 +1318,8 @@
         "@rc/utils"
       ],
       "dependencies": [
-        "@tanstack/react-query@^5.105.2",
-        "lucide-react@^1.66.0",
+        "@tanstack/react-query@^5.107.1",
+        "lucide-react@^1.71.0",
         "sonner@^2.0.8"
       ]
     },
@@ -1346,7 +1346,7 @@
         }
       ],
       "registryDependencies": ["@rc/dev-tools-contract"],
-      "dependencies": ["elysia@^1.4.30"]
+      "dependencies": ["elysia@^1.4.31"]
     }
   ]
 }

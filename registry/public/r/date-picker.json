@@ -4,7 +4,7 @@
   "title": "Date Picker",
   "description": "Choix d'un jour dans le calendrier commun, valeur ISO, bornes `min` / `max`, effacement optionnel, feuille basse sur mobile.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

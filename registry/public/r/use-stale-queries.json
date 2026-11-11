@@ -4,7 +4,7 @@
   "title": "useStaleQueries",
   "description": "Hook TanStack Query : requêtes affichées dont la dernière actualisation a échoué, avec `retry()`.",
   "dependencies": [
-    "@tanstack/react-query@^5.105.2"
+    "@tanstack/react-query@^5.107.1"
   ],
   "files": [
     {

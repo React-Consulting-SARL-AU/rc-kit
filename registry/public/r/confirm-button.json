@@ -4,7 +4,7 @@
   "title": "Confirm Button",
   "description": "Action destructive confirmée par un second clic dans les 4 s, sans boîte de dialogue ; texte ou icône seule.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

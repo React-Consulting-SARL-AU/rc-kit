@@ -5,7 +5,7 @@
   "description": "Choix d'une période dans le calendrier commun (`onValueChange`, valeur vide possible, nom accessible par `aria-label` ou `Field`), heures, fin ouverte et effacement optionnels, feuille basse sur mobile.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

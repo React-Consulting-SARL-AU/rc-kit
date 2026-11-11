@@ -5,7 +5,7 @@
   "description": "Boîte de confirmation Base UI AlertDialog (danger ou neutre) qui attend un `onConfirm` asynchrone avant de se fermer.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

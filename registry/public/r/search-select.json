@@ -5,7 +5,7 @@
   "description": "Select long avec champ de recherche dans le popup (Base UI Combobox), options groupées et icônes.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/input",

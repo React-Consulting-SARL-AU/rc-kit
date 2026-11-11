@@ -4,7 +4,7 @@
   "title": "Save Bar",
   "description": "Barre sous un panneau édité : signale les modifications en attente, Annuler / Enregistrer.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

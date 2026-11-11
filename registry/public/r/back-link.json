@@ -5,7 +5,7 @@
   "description": "Lien « ← Retour » au-dessus d'un en-tête de détail ; le lien du routeur se passe en `render`.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/utils"

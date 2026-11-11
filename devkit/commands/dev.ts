@@ -6,7 +6,9 @@ import { ConfigError, type DevConfig, type LoadedConfig } from "../lib/config"
 import {
   closureOf,
   defaultDevSelection,
+  DEV_HOSTED_ENV,
   devCompanions,
+  devLaunchPlan,
   devTargetNames,
   inOrder,
   resolveDevSelection,
@@ -107,8 +109,12 @@ function describeStart(
   return closure.map((name) => {
     const target = dev.targets[name]
     const label = (target?.label ?? name).padEnd(width)
+    const host = target?.host && closure.includes(target.host)
+    const where = host
+      ? `dans ${dev.targets[target.host ?? ""]?.label ?? target.host}`
+      : (target?.url ?? "")
 
-    return `  → ${label}  ${target?.url ?? ""}`.trimEnd()
+    return `  → ${label}  ${where}`.trimEnd()
   })
 }
 
@@ -139,7 +145,8 @@ async function startTargets(
   }
 
   const closure = closureOf(devTargetNames(dev), devCompanions(dev), selected)
-  const filters = closure.map(
+  const plan = devLaunchPlan(dev, closure)
+  const filters = plan.launched.map(
     (name) => `--filter=./${dev.targets[name]?.path ?? name}`
   )
 
@@ -150,6 +157,7 @@ async function startTargets(
 
   return runInheritedAsync([turbo, "run", "dev", ...filters], {
     cwd: context.root,
+    env: { [DEV_HOSTED_ENV]: plan.hosted.join(",") },
   })
 }
 

@@ -4,7 +4,7 @@
   "title": "Choice Cards",
   "description": "Choix unique parmi quelques options qui méritent une phrase : boutons radio en grandes cartes.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/checkbox",

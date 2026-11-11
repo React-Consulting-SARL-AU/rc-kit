@@ -4,7 +4,7 @@
   "title": "Callout",
   "description": "Encadré d'alerte ou d'information (danger, warn, success, info) avec titre, texte et action.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/utils"

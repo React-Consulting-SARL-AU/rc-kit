@@ -4,7 +4,7 @@
   "title": "Copy Button",
   "description": "Copie une valeur dans le presse-papiers et l'indique deux secondes ; bouton texte ou icône seule.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

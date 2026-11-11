@@ -5,7 +5,7 @@
   "description": "Tuile de chiffre clé avec libellé, aide, icône, chargement et lien optionnel (`render`).",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/eyebrow",

@@ -4,7 +4,7 @@
   "title": "Stale Notice",
   "description": "Avis unique quand des actualisations échouent alors que les anciennes données restent affichées.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/retry-button",

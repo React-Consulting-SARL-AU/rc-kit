@@ -4,7 +4,7 @@
   "title": "File Picker",
   "description": "Zone de dépôt / sélection de fichiers et liste des fichiers choisis, chacun retirable ; exporte `fileSizeLabel()`.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/tooltip",

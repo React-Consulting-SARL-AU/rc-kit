@@ -23,6 +23,7 @@ Quand les fronts ne montent pas l'API (`apps/api` séparé, app mobile), leur cl
 
 ### Serveurs de dev
 
-- Tout serveur Vite+ (`vp dev`, `astro dev`) se lance avec `MIMALLOC_ALLOW_LARGE_OS_PAGES=0` : sans cela, l'allocateur de Rolldown garde ~1,2 Go par serveur en huge pages qu'il ne rend jamais.
+- Tout serveur Vite+ (`vp dev`, `astro dev`) se lance avec `MIMALLOC_ALLOW_THP=0` : sans cela, l'allocateur de Rolldown (mimalloc) marque ses arènes pour les huge pages transparentes et `khugepaged` les gonfle à ~1,2 Go par serveur en quelques minutes. `MIMALLOC_ALLOW_LARGE_OS_PAGES` ne suffit pas ; vérifier avec `AnonHugePages` dans `/proc/<pid>/smaps_rollup` après plusieurs minutes, pas au démarrage.
 - `wrangler dev` reçoit `GOGC=50` : son bundler esbuild (Go) garde sinon le double de sa mémoire utile (~350 Mo par Worker).
 - Le reste se paie par Worker démarré (~1 Go chacun : serveur de dev + workerd), pas par Turbo : les presets de `rc dev` ne lancent par défaut que ce dont la journée de travail a besoin.
+- Les Workers sans front (`jobs`, `mail`…) se déclarent `"host": "<worker wrangler toujours lancé>"` dans `dev.targets` : `rc dev` les exécute dans le `wrangler dev` de leur hôte (un seul Node, esbuild et workerd), qui lit `RC_DEV_HOSTED` et ajoute leur config (`--config ../<nom>/wrangler.jsonc`, la config locale). Seul l'hôte garde un port ; crons et e-mails de test passent par l'explorateur local de ce port (`/cdn-cgi/local/explorer/api/local/scheduled?worker=…`, `…/local/email/routing/send?worker=…`). Wrangler ne transmet aux configs secondaires ni `--var` ni `--env-file` : leurs variables locales vivent dans la config et leurs secrets dans `.dev.vars`.

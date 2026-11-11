@@ -5,7 +5,7 @@
   "description": "Champ déclencheur et popover d'un calendrier, en feuille basse sur mobile, focus posé sur le jour actif : la base de `date-picker` et `date-range-picker`.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/calendar",

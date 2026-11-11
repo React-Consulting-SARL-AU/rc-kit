@@ -4,7 +4,7 @@
   "title": "Empty State",
   "description": "État vide d'une liste : icône, titre, texte et actions, dans une carte ou encadré seul.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/utils"

@@ -5,6 +5,7 @@ import {
   closureOf,
   defaultDevSelection,
   devCompanions,
+  devLaunchPlan,
   devTargetNames,
   resolveDevSelection,
 } from "./dev"
@@ -128,5 +129,66 @@ describe("dev config validation", () => {
     )
 
     expect(errors.length).toBeGreaterThan(0)
+  })
+
+  test("rejects an unknown host, a self host and a hosted host", () => {
+    const errors = validateConfig(
+      withDev({
+        targets: {
+          realtime: { path: "apps/realtime", label: "Temps réel" },
+          jobs: { path: "apps/jobs", label: "Tâches", host: "realtime" },
+          mail: { path: "apps/mail", label: "Courrier", host: "jobs" },
+          ghost: { path: "apps/ghost", label: "Fantôme", host: "nowhere" },
+          self: { path: "apps/self", label: "Soi", host: "self" },
+        },
+      })
+    )
+
+    expect(errors).toEqual([
+      "/dev/targets/mail/host : « jobs » est elle-même hébergée",
+      "/dev/targets/ghost/host : cible inconnue « nowhere »",
+      "/dev/targets/self/host : une cible ne s'héberge pas elle-même",
+    ])
+  })
+})
+
+describe("hosted targets", () => {
+  const HOSTED: DevConfig = {
+    targets: {
+      api: { path: "apps/api", label: "API", companions: ["realtime"] },
+      realtime: { path: "apps/realtime", label: "Temps réel" },
+      jobs: { path: "apps/jobs", label: "Tâches", host: "realtime" },
+      mail: { path: "apps/mail", label: "Courrier", host: "realtime" },
+    },
+  }
+
+  test("a hosted target brings its host into the closure", () => {
+    expect(
+      closureOf(devTargetNames(HOSTED), devCompanions(HOSTED), ["jobs"])
+    ).toEqual(["realtime", "jobs"])
+  })
+
+  test("the host is launched and the hosted targets travel to it", () => {
+    const closure = closureOf(devTargetNames(HOSTED), devCompanions(HOSTED), [
+      "api",
+      "jobs",
+      "mail",
+    ])
+
+    expect(devLaunchPlan(HOSTED, closure)).toEqual({
+      hosted: ["jobs", "mail"],
+      launched: ["api", "realtime"],
+    })
+  })
+
+  test("without hosted targets the host runs alone", () => {
+    const closure = closureOf(devTargetNames(HOSTED), devCompanions(HOSTED), [
+      "api",
+    ])
+
+    expect(devLaunchPlan(HOSTED, closure)).toEqual({
+      hosted: [],
+      launched: ["api", "realtime"],
+    })
   })
 })

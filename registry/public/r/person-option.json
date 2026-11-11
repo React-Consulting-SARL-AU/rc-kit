@@ -4,7 +4,7 @@
   "title": "Person Option",
   "description": "Fabrique d'options de Select pour une personne (avatar + nom) et pour « personne ».",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/avatar",

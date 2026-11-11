@@ -5,7 +5,7 @@
   "description": "Panneau Base UI Dialog : feuille du bas sur mobile, panneau latéral sur desktop, icône de titre, garde des saisies non enregistrées.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

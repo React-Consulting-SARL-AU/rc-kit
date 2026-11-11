@@ -4,7 +4,7 @@
   "title": "Error State",
   "description": "Lecture en échec expliquée simplement (hors ligne, 403, 404, erreur) avec bouton Réessayer ; `ErrorReadersProvider` pour lire les erreurs du projet, détails techniques en dev, ton sombre.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/retry-button",

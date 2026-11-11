@@ -4,7 +4,7 @@
   "title": "Swatch Picker",
   "description": "Choix d'une couleur dans une palette fournie par le projet ; garde au besoin une couleur enregistrée hors palette.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/label",

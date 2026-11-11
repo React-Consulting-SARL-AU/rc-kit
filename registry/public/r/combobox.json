@@ -5,7 +5,7 @@
   "description": "Champ texte libre avec suggestions groupées (Base UI Autocomplete), filtre insensible aux accents, correspondance surlignée.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/input",

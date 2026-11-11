@@ -4,7 +4,7 @@
   "title": "Stepper",
   "description": "Compteur avec grands boutons − / + (personnes, nuits, quantités).",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/label",

@@ -5,7 +5,7 @@
   "description": "Modale centrée Base UI Dialog avec titre, description, corps défilant et pied d'actions.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/tooltip",

@@ -4,7 +4,7 @@
   "title": "Retry Button",
   "description": "Bouton « Réessayer » avec état en cours.",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",

@@ -4,7 +4,7 @@
   "title": "Suggestion Strip",
   "description": "Bandeau de suggestion prête à appliquer en un clic (réponse IA, valeur proposée).",
   "dependencies": [
-    "lucide-react@^1.66.0"
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/eyebrow",

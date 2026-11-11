@@ -4,7 +4,7 @@
   "title": "Query View",
   "description": "Affichage standard d'une requête TanStack Query : squelette, erreur avec réessai, hors ligne, vide, puis données.",
   "dependencies": [
-    "@tanstack/react-query@^5.105.2"
+    "@tanstack/react-query@^5.107.1"
   ],
   "registryDependencies": [
     "@rc/error-state",

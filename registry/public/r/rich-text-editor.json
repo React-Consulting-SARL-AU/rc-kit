@@ -5,11 +5,11 @@
   "description": "Éditeur Tiptap restreint (paragraphes, listes, citation, gras, italique, souligné, liens sûrs ou validés par le projet) avec barre d'outils et popover de lien.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "@tiptap/extensions@^3.32.2",
-    "@tiptap/pm@^3.32.2",
-    "@tiptap/react@^3.32.2",
-    "@tiptap/starter-kit@^3.32.2",
-    "lucide-react@^1.66.0"
+    "@tiptap/extensions@^3.33.1",
+    "@tiptap/pm@^3.33.1",
+    "@tiptap/react@^3.33.1",
+    "@tiptap/starter-kit@^3.33.1",
+    "lucide-react@^1.71.0"
   ],
   "registryDependencies": [
     "@rc/button",
