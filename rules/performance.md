@@ -21,6 +21,16 @@ Quand les fronts ne montent pas l'API (`apps/api` séparé, app mobile), leur cl
 - Les tests qui lisent le code des routes (gardes, permissions) ignorent les fichiers `*contract-routes.ts`, jamais montés.
 - Une route ajoutée ou modifiée l'est aussi dans son contrat : `check:types` le rappelle.
 
+### API sur Workers
+
+Mesuré sur React Box et Rihla Stay (novembre 2026). Procédure, chiffres et implémentations de référence : skill `rc:worker-performance`.
+
+- **Mesurer d'abord.** Traces à `head_sampling_rate: 1` sur chaque Worker, à chaque niveau Wrangler ; span racine nommé par motif de route ; état de référence des routes (condensat de réponse et nombre de requêtes SQL par route) rejoué avant et après chaque optimisation : zéro réponse différente exigée.
+- **Démarrage d'isolate.** L'API se construit par domaine (registre de domaines, test d'équivalence avec l'app complète) ; les dépendances lourdes (PDF, Excel, MCP, OpenAPI, SDK d'IA) s'importent à l'appel ; le runtime edge de Prisma est patché (décodage paresseux du graphe de paramètres), contrôle dans `bun run lint` ; l'i18n résout clé par clé et rend sans formatjs un message sans syntaxe ICU.
+- **Base.** Sur Postgres, `relationJoins` sous une règle centrale (`withRelationLoadPolicy`), jamais par site d'appel : toute liste triée finit par une clé unique (`[{ createdAt: "desc" }, { id: "desc" }]`). Une lecture qui ne garde qu'un nombre ou une somme devient un `count`, `aggregate` ou `groupBy`.
+- **Authentification.** Session, appartenances, rôles et drapeaux 2FA en une lecture ; les caches d'autorisation s'amorcent seulement depuis ces lignes, et chaque cache amorcé s'invalide avec sa source.
+- **Écritures.** Temps réel, notifications et comptages partent après la réponse (`deferAfterResponse` : file ordonnée, `waitUntil`) ; les révocations restent attendues ; la connexion de la requête se ferme après la file.
+
 ### Serveurs de dev
 
 - Tout serveur Vite+ (`vp dev`, `astro dev`) se lance avec `MIMALLOC_ALLOW_THP=0` : sans cela, l'allocateur de Rolldown (mimalloc) marque ses arènes pour les huge pages transparentes et `khugepaged` les gonfle à ~1,2 Go par serveur en quelques minutes. `MIMALLOC_ALLOW_LARGE_OS_PAGES` ne suffit pas ; vérifier avec `AnonHugePages` dans `/proc/<pid>/smaps_rollup` après plusieurs minutes, pas au démarrage.

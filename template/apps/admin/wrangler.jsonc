@@ -7,7 +7,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 1 },
+  },
   // The top level is local development: miniflare keeps D1 and R2 under .wrangler/state, keyed by the ids below.
   // Production is env.production, which inherits no binding and no var: every addition goes to both levels.
   "d1_databases": [
@@ -41,6 +44,10 @@
   },
   "env": {
     "production": {
+      "observability": {
+        "enabled": true,
+        "traces": { "enabled": true, "head_sampling_rate": 1 },
+      },
       "name": "tpl-admin-prod",
       "upload_source_maps": true,
       "routes": [{ "pattern": "admin.example.com", "custom_domain": true }],

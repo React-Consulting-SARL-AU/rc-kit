@@ -11,7 +11,7 @@ devkit/           CLI rc (bin de @rc/kit) : op:sync, secrets:push, secrets:check
 presets/          preset Vite+ (@rc/kit/vite-plus)
 schema/           schéma JSON de rc.config.json
 template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace)
-claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit)
+claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)
 .claude-plugin/   marketplace rc-kit (GitHub React-Consulting-SARL-AU/rc-kit)
 .github/          CI sur Ubuntu, macOS et Windows : kit, puis projet généré par rc new
 docs/             rc.config.json, listes de mise en conformité

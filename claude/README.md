@@ -1,12 +1,13 @@
 # Plugin Claude Code `rc`
 
-Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des projets. Il apporte quatre skills, chargés seulement quand ils servent :
+Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des projets. Il apporte cinq skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|
 | `rc:cloudflare-naming` | nommer et déclarer une ressource Cloudflare selon `rules/cloudflare.md`, réserver un préfixe |
 | `rc:components` | chercher dans le catalogue `@rc` avant de créer un composant, l'installer, contribuer en retour |
 | `rc:new-project` | générer un nouveau projet depuis le modèle avec `rc new` (invocation manuelle : `/rc:new-project`) |
+| `rc:worker-performance` | mesurer et réduire la latence d'une API Elysia + Prisma sur Workers : traces, état de référence des routes, démarrage d'isolate, jointures Prisma, authentification, travail après la réponse |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
 
 Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@../_rc-kit/rules/index.md`.
