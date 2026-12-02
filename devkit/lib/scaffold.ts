@@ -11,7 +11,7 @@ import { basename, dirname, join, relative } from "node:path"
 
 import { parseJsonc } from "./jsonc"
 import { KIT_DIR_NAME, sameDirectory, toPosixPath } from "./kit-link"
-import { type Account, ACCOUNTS, isAccount, isValidPrefix } from "./naming"
+import { type Account, isAccount, isAccountId, isValidPrefix } from "./naming"
 import type { Runner } from "./process"
 
 export const TEMPLATE_TOKENS = {
@@ -20,6 +20,7 @@ export const TEMPLATE_TOKENS = {
   slug: "rc-template",
   title: "RC Template",
   account: "react-consulting" as Account,
+  accountId: "00000000000000000000000000000000",
   rulesImport: "@../rules/index.md",
 }
 
@@ -53,6 +54,7 @@ export interface ScaffoldTokens {
   slug: string
   title: string
   account: Account
+  accountId: string
 }
 
 export interface ScaffoldOptions extends ScaffoldTokens {
@@ -61,7 +63,6 @@ export interface ScaffoldOptions extends ScaffoldTokens {
   kitRoot: string
   kitSpec?: string
   kitVersion?: string
-  reservedPrefixes: readonly string[]
 }
 
 export function titleFromSlug(slug: string): string {
@@ -81,20 +82,12 @@ export function isExcluded(name: string): boolean {
 }
 
 export function replaceTokens(text: string, tokens: ScaffoldTokens): string {
-  let next = text
+  return text
     .replaceAll(TEMPLATE_TOKENS.scope, `@${tokens.slug}/`)
     .replaceAll(TEMPLATE_TOKENS.slug, tokens.slug)
     .replaceAll(TEMPLATE_TOKENS.title, tokens.title)
+    .replaceAll(TEMPLATE_TOKENS.accountId, tokens.accountId)
     .replace(PREFIX_TOKEN_RE, `${tokens.prefix}-`)
-
-  if (tokens.account !== TEMPLATE_TOKENS.account) {
-    next = next.replaceAll(
-      ACCOUNTS[TEMPLATE_TOKENS.account],
-      ACCOUNTS[tokens.account]
-    )
-  }
-
-  return next
 }
 
 export function validateScaffold(options: ScaffoldOptions): string[] {
@@ -112,15 +105,20 @@ export function validateScaffold(options: ScaffoldOptions): string[] {
     )
   } else if (options.prefix === TEMPLATE_TOKENS.prefix) {
     errors.push(`--prefix « tpl » est le jeton du modèle.`)
-  } else if (options.reservedPrefixes.includes(options.prefix)) {
-    errors.push(
-      `--prefix « ${options.prefix} » est déjà réservé dans rules/cloudflare.md : choisis-en un libre.`
-    )
   }
 
   if (!isAccount(options.account)) {
     errors.push(
       `--account « ${String(options.account)} » : react-consulting ou paperlessia.`
+    )
+  }
+
+  if (
+    !isAccountId(options.accountId) ||
+    options.accountId === TEMPLATE_TOKENS.accountId
+  ) {
+    errors.push(
+      `--account-id « ${options.accountId} » : identifiant du compte Cloudflare attendu (32 caractères hexadécimaux, visible dans l'URL du tableau de bord).`
     )
   }
 

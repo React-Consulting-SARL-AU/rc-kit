@@ -14,7 +14,7 @@ template/         modèle de départ site + admin, copié par rc new (projet aut
 claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)
 .claude-plugin/   marketplace rc-kit (GitHub React-Consulting-SARL-AU/rc-kit)
 .github/          CI sur Ubuntu, macOS et Windows : kit, puis projet généré par rc new
-docs/             rc.config.json, listes de mise en conformité
+docs/             contrat rc.config.json
 ```
 
 ## Commandes

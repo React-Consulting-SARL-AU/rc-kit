@@ -10,13 +10,12 @@ import {
   RULES_IMPORT,
   runAudit,
 } from "./audit"
-import { ACCOUNTS } from "./naming"
 import { TEMPLATE_DIR } from "./paths"
 import { cleanupTempDirs, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
 
-const RC = ACCOUNTS["react-consulting"]
+const RC = "0123456789abcdef0123456789abcdef"
 
 const RC_CONFIG = {
   project: "contoso-mode",

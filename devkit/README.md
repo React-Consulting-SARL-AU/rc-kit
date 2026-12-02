@@ -151,7 +151,7 @@ rc deploy web staging
 
 Applique [`rules/cloudflare.md`](../rules/cloudflare.md) à chaque `wrangler.jsonc` déclaré dans `apps`, à tous les niveaux : le niveau haut est le local (`-local`), `env.production` → `-prod`, `env.staging` → `-staging`, `env.dev` → `-dev`, toute autre clé est un déploiement client avec son propre préfixe (déclaré dans `naming.clients`, sinon déduit du nom du Worker). Un fichier sans bloc `env` est lu comme un seul niveau déployé (suffixe du nom du Worker, `-prod` par défaut).
 
-Contrôles : nom du Worker (`<pfx>-<rôle>-<env>`, le rôle étant la clé de l'app), D1 `database_name` (et `database_id` local), R2 `bucket_name`, `id` KV local non hexadécimal, queues (producteurs, consommateurs, dead letter queues), workflows, index Vectorize, AI Gateway et buckets cités dans les `vars` (`*_GATEWAY_ID`, `*_BUCKET_NAME`), cibles des bindings de service et `script_name`, bindings en `UPPER_SNAKE_CASE`, suffixes `_RATE_LIMITER` / `_WORKFLOW` / `_QUEUE`, classes en PascalCase, `account_id` du compte déclaré. Chaque écart vient avec le nom attendu. Les noms de `naming.legacy` sont tolérés. Code de sortie 1 sur un écart.
+Contrôles : nom du Worker (`<pfx>-<rôle>-<env>`, le rôle étant la clé de l'app), D1 `database_name` (et `database_id` local), R2 `bucket_name`, `id` KV local non hexadécimal, queues (producteurs, consommateurs, dead letter queues), workflows, index Vectorize, AI Gateway et buckets cités dans les `vars` (`*_GATEWAY_ID`, `*_BUCKET_NAME`), cibles des bindings de service et `script_name`, bindings en `UPPER_SNAKE_CASE`, suffixes `_RATE_LIMITER` / `_WORKFLOW` / `_QUEUE`, classes en PascalCase, `account_id` présent, de 32 caractères hexadécimaux et identique pour tous les Workers du projet. Chaque écart vient avec le nom attendu. Les noms de `naming.legacy` sont tolérés. Code de sortie 1 sur un écart.
 
 ```bash
 rc check:naming
@@ -190,16 +190,16 @@ bunx rc doctor --fetch
 
 Sert le registre `@rc` du clone `_rc-kit` sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`.
 
-### `rc new <dossier> --name <slug> --prefix <pfx> [--no-install]`
+### `rc new <dossier> --name <slug> --prefix <pfx> --account-id <id> [--no-install]`
 
 Crée un projet depuis `rc-kit/template`, depuis le dossier qui contient `_rc-kit` et les projets :
 
 ```bash
-bun _rc-kit/devkit/cli.ts new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode"
-bun _rc-kit/devkit/cli.ts new client-x --name client-x --prefix cx1 --account paperlessia
+bun _rc-kit/devkit/cli.ts new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode" --account-id 0123456789abcdef0123456789abcdef
+bun _rc-kit/devkit/cli.ts new client-x --name client-x --prefix cx1 --account paperlessia --account-id fedcba9876543210fedcba9876543210
 ```
 
-Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` si `--account paperlessia`. La dépendance `@rc/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un préfixe déjà réservé dans `rules/cloudflare.md` et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. Réserver ensuite le préfixe dans `rules/cloudflare.md` avant de créer la moindre ressource.
+Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). La dépendance `@rc/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un `account_id` mal formé et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
 
 ### `rc dev [service|préréglage ...] [--no-bootstrap]`
 

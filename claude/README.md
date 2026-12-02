@@ -4,7 +4,7 @@ Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des 
 
 | Skill | Rôle |
 |---|---|
-| `rc:cloudflare-naming` | nommer et déclarer une ressource Cloudflare selon `rules/cloudflare.md`, réserver un préfixe |
+| `rc:cloudflare-naming` | nommer et déclarer une ressource Cloudflare selon `rules/cloudflare.md`, choisir un préfixe |
 | `rc:components` | chercher dans le catalogue `@rc` avant de créer un composant, l'installer, contribuer en retour |
 | `rc:new-project` | générer un nouveau projet depuis le modèle avec `rc new` (invocation manuelle : `/rc:new-project`) |
 | `rc:worker-performance` | mesurer et réduire la latence d'une API Elysia + Prisma sur Workers : traces, état de référence des routes, démarrage d'isolate, jointures Prisma, authentification, travail après la réponse |

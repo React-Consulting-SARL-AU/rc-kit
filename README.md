@@ -10,7 +10,7 @@ Kit commun des projets React Consulting : une seule base pour les règles, les c
 | `presets/` | preset Vite+ `@rc/kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) | `devkit/README.md` |
 | `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |
 | `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`) | `claude/README.md` |
-| `docs/` | contrat `rc.config.json`, listes de mise en conformité des projets | `docs/` |
+| `docs/` | contrat `rc.config.json` | `docs/` |
 
 ## Où vit rc-kit
 

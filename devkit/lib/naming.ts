@@ -1,12 +1,9 @@
 import type { LevelRef, WranglerConfig, WranglerLevel } from "./wrangler"
 import { bindingsOf, levelsOf } from "./wrangler"
 
-export const ACCOUNTS = {
-  "react-consulting": "0123456789abcdef0123456789abcdef",
-  "paperlessia": "fedcba9876543210fedcba9876543210",
-} as const
+export const ACCOUNTS = ["react-consulting", "paperlessia"] as const
 
-export type Account = keyof typeof ACCOUNTS
+export type Account = (typeof ACCOUNTS)[number]
 
 export const WORKER_ROLES = [
   "web",
@@ -104,10 +101,16 @@ const ENV_WORDS = new Set([
   "production",
   "preview",
 ])
-const PREFIX_ROW_RE = /^\|\s*`([a-z]{3})`\s*\|/gm
+const ACCOUNT_ID_RE = /^[0-9a-f]{32}$/
 
 export function isAccount(value: unknown): value is Account {
-  return typeof value === "string" && Object.hasOwn(ACCOUNTS, value)
+  return (
+    typeof value === "string" && (ACCOUNTS as readonly string[]).includes(value)
+  )
+}
+
+export function isAccountId(value: string): boolean {
+  return ACCOUNT_ID_RE.test(value)
 }
 
 export function isValidPrefix(value: string): boolean {
@@ -120,10 +123,6 @@ export function isWorkerRole(value: string): boolean {
 
 export function isUpperSnake(value: string): boolean {
   return UPPER_SNAKE_RE.test(value)
-}
-
-export function parseReservedPrefixes(markdown: string): string[] {
-  return [...markdown.matchAll(PREFIX_ROW_RE)].map(([, prefix]) => prefix ?? "")
 }
 
 export function environmentOfKey(key: string | null): Environment | null {
@@ -242,7 +241,7 @@ export function suggestResourceName(
 
 export interface NamingOptions {
   prefix: string
-  account: Account
+  accountId?: string
   role: string
   project?: string
   legacy?: readonly string[]
@@ -435,7 +434,7 @@ function checkAccount(
   context: LevelContext,
   options: NamingOptions
 ): void {
-  const expected = ACCOUNTS[options.account]
+  const expected = options.accountId
   const actual = context.ref.level.account_id
 
   if (context.ref.key === null && !actual) {
@@ -443,18 +442,32 @@ function checkAccount(
       context.ref.label,
       "account_id",
       "",
-      `account_id absent : chaque wrangler.jsonc déclare celui du compte ${options.account}`,
+      "account_id absent : chaque wrangler.jsonc déclare le compte Cloudflare du projet",
       expected
     )
     return
   }
 
-  if (actual && actual !== expected) {
+  if (!actual) {
+    return
+  }
+
+  if (!isAccountId(actual)) {
     collector.add(
       context.ref.label,
       "account_id",
       actual,
-      `account_id « ${actual} » ne correspond pas au compte ${options.account}`,
+      `account_id « ${actual} » : 32 caractères hexadécimaux attendus`
+    )
+    return
+  }
+
+  if (expected && actual !== expected) {
+    collector.add(
+      context.ref.label,
+      "account_id",
+      actual,
+      `account_id « ${actual} » diffère de celui des autres Workers du projet`,
       expected
     )
   }
@@ -698,7 +711,7 @@ function levelContext(
       ref.label,
       "préfixe client",
       ref.key,
-      `env.${ref.key} est un déploiement client : il lui faut son propre préfixe, réservé dans rules/cloudflare.md et déclaré dans naming.clients de rc.config.json`
+      `env.${ref.key} est un déploiement client : il lui faut son propre préfixe, déclaré dans naming.clients de rc.config.json`
     )
     return null
   }

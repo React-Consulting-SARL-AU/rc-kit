@@ -2,7 +2,6 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { existsSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
 
-import { ACCOUNTS } from "./naming"
 import {
   finishProject,
   isExcluded,
@@ -20,7 +19,10 @@ const TOKENS = {
   slug: "contoso-mode",
   title: "Contoso Mode",
   account: "react-consulting" as const,
+  accountId: "0123456789abcdef0123456789abcdef",
 }
+
+const TEMPLATE_ACCOUNT_ID = "00000000000000000000000000000000"
 
 function fixtureTemplate(): string {
   return writeTree(tempDir(), {
@@ -46,7 +48,7 @@ function fixtureTemplate(): string {
     },
     "apps/admin/wrangler.jsonc": `{
   "name": "tpl-admin-local",
-  "account_id": "${ACCOUNTS["react-consulting"]}",
+  "account_id": "${TEMPLATE_ACCOUNT_ID}",
   "d1_databases": [{ "binding": "DB", "database_name": "tpl-d1-local", "database_id": "tpl-d1-local" }],
   "env": { "production": { "name": "tpl-admin-prod" } },
 }`,
@@ -73,9 +75,6 @@ function options(
     templateDir,
     targetDir,
     kitRoot: join(targetDir, "..", "_rc-kit"),
-    reservedPrefixes: ["adv", "gio", "gfa", "rbx"].filter(
-      (prefix) => prefix !== "gfa"
-    ),
     ...overrides,
   }
 }
@@ -92,13 +91,8 @@ describe("replaceTokens", () => {
     )
   })
 
-  test("switches the account id when the project lives on the other account", () => {
-    expect(
-      replaceTokens(ACCOUNTS["react-consulting"], {
-        ...TOKENS,
-        account: "paperlessia",
-      })
-    ).toBe(ACCOUNTS["paperlessia"])
+  test("replaces the account id token with the project's account", () => {
+    expect(replaceTokens(TEMPLATE_ACCOUNT_ID, TOKENS)).toBe(TOKENS.accountId)
   })
 
   test("derives a title and skips build output and local secrets", () => {
@@ -177,13 +171,14 @@ describe("scaffold", () => {
     expect(existsSync(join(target, "apps/admin/.dev.vars"))).toBe(false)
   })
 
-  test("points @rc/kit at an explicit spec and switches account", () => {
+  test("points @rc/kit at an explicit spec and sets the account", () => {
     const target = join(tempDir(), "new")
 
     scaffold(
       options(fixtureTemplate(), target, {
         kitSpec: "github:react-consulting/rc-kit#v0.1.0",
         account: "paperlessia",
+        accountId: "fedcba9876543210fedcba9876543210",
       })
     )
 
@@ -193,19 +188,26 @@ describe("scaffold", () => {
     ).toBe("github:react-consulting/rc-kit#v0.1.0")
     expect(
       readFileSync(join(target, "apps/admin/wrangler.jsonc"), "utf8")
-    ).toContain(ACCOUNTS["paperlessia"])
+    ).toContain("fedcba9876543210fedcba9876543210")
     expect(
       JSON.parse(readFileSync(join(target, "rc.config.json"), "utf8")).account
     ).toBe("paperlessia")
   })
 
-  test("refuses a reserved prefix, a bad slug and a non-empty directory", () => {
+  test("refuses a bad account id, prefix, slug or a non-empty directory", () => {
     const template = fixtureTemplate()
     const busy = writeTree(tempDir(), { "README.md": "" })
 
     expect(() =>
-      scaffold(options(template, join(tempDir(), "x"), { prefix: "gio" }))
-    ).toThrow("déjà réservé")
+      scaffold(options(template, join(tempDir(), "x"), { accountId: "" }))
+    ).toThrow("--account-id")
+    expect(() =>
+      scaffold(
+        options(template, join(tempDir(), "x"), {
+          accountId: TEMPLATE_ACCOUNT_ID,
+        })
+      )
+    ).toThrow("--account-id")
     expect(() =>
       scaffold(options(template, join(tempDir(), "x"), { prefix: "tpl" }))
     ).toThrow("jeton du modèle")

@@ -1,23 +1,23 @@
 import { describe, expect, test } from "bun:test"
 
 import {
-  ACCOUNTS,
   checkWranglerNaming,
   environmentOfKey,
   formatNamingReport,
   type NamingOptions,
-  parseReservedPrefixes,
   resourcePattern,
   suggestResourceName,
 } from "./naming"
 import type { WranglerConfig } from "./wrangler"
 
-const RC = ACCOUNTS["react-consulting"]
+const RC = "0123456789abcdef0123456789abcdef"
+
+const OTHER_ACCOUNT = "fedcba9876543210fedcba9876543210"
 
 function check(config: WranglerConfig, options: Partial<NamingOptions> = {}) {
   return checkWranglerNaming(config, {
     prefix: "adv",
-    account: "react-consulting",
+    accountId: RC,
     role: "admin",
     project: "fabrikam-motors",
     file: "apps/admin/wrangler.jsonc",
@@ -104,8 +104,7 @@ const CONFORMING: WranglerConfig = {
 describe("checkWranglerNaming", () => {
   test("accepts a config that follows rules/cloudflare.md", () => {
     expect(
-      check(CONFORMING, { prefix: "gio", project: "contoso-immo" })
-        .violations
+      check(CONFORMING, { prefix: "gio", project: "contoso-immo" }).violations
     ).toEqual([])
   })
 
@@ -139,7 +138,7 @@ describe("checkWranglerNaming", () => {
     })
   })
 
-  test("flags a project prefix that is not the reserved one", () => {
+  test("flags a name that does not use the project prefix", () => {
     expect(
       suggestions(
         { name: "contoso-mode", account_id: RC },
@@ -270,7 +269,7 @@ describe("checkWranglerNaming", () => {
       suggestions(
         {
           name: "rbx-jobs-prod",
-          account_id: ACCOUNTS["paperlessia"],
+          account_id: OTHER_ACCOUNT,
           queues: {
             producers: [
               {
@@ -302,7 +301,7 @@ describe("checkWranglerNaming", () => {
           prefix: "rbx",
           role: "jobs",
           project: "react-box",
-          account: "paperlessia",
+          accountId: OTHER_ACCOUNT,
         }
       )
     ).toEqual({
@@ -405,19 +404,22 @@ describe("checkWranglerNaming", () => {
     ).toEqual(["console_hub"])
   })
 
-  test("checks account_id against the project's account", () => {
+  test("requires a well-formed account_id shared by the project", () => {
     expect(check({ name: "adv-admin-local" }).violations[0]?.message).toContain(
       "account_id absent"
     )
     expect(
-      values({ name: "adv-admin-local", account_id: ACCOUNTS["paperlessia"] })
-    ).toEqual([ACCOUNTS["paperlessia"]])
+      values({ name: "adv-admin-local", account_id: OTHER_ACCOUNT })
+    ).toEqual([OTHER_ACCOUNT])
     expect(
       values(
-        { name: "rbx-api-prod", account_id: ACCOUNTS["paperlessia"] },
-        { prefix: "rbx", role: "api", account: "paperlessia" }
+        { name: "rbx-api-prod", account_id: OTHER_ACCOUNT },
+        { prefix: "rbx", role: "api", accountId: OTHER_ACCOUNT }
       )
     ).toEqual([])
+    expect(values({ name: "adv-admin-local", account_id: "acme" }).at(0)).toBe(
+      "acme"
+    )
   })
 
   test("gives a client deployment its own prefix", () => {
@@ -511,24 +513,5 @@ describe("naming helpers", () => {
         project: "fabrikam-motors",
       })
     ).toBe("adv-d1-local")
-  })
-
-  test("reads the reserved prefixes from rules/cloudflare.md", async () => {
-    const markdown = await Bun.file(
-      new URL("../../rules/cloudflare.md", import.meta.url)
-    ).text()
-
-    expect(parseReservedPrefixes(markdown)).toEqual([
-      "adv",
-      "gio",
-      "gfa",
-      "rbx",
-      "rhs",
-      "rac",
-      "rco",
-      "ppt",
-      "gbo",
-      "vtb",
-    ])
   })
 })

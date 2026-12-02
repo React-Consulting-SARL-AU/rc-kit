@@ -12,7 +12,6 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { main } from "./cli"
-import { ACCOUNTS } from "./lib/naming"
 import { cleanupTempDirs, tempDir, writeTree } from "./lib/test-utils"
 
 afterAll(cleanupTempDirs)
@@ -53,7 +52,7 @@ function project(adminName = "gfa-admin-local"): string {
     },
     "apps/admin/wrangler.jsonc": {
       name: adminName,
-      account_id: ACCOUNTS["react-consulting"],
+      account_id: "0123456789abcdef0123456789abcdef",
       vars: { ENVIRONMENT: "local" },
       env: {
         production: {
@@ -134,7 +133,7 @@ describe("rc", () => {
     )
   })
 
-  test("new scaffolds from a template and refuses a reserved prefix", async () => {
+  test("new scaffolds from a template and refuses a bad account id", async () => {
     const template = writeTree(tempDir(), {
       "package.json": {
         name: "rc-template",
@@ -151,13 +150,15 @@ describe("rc", () => {
         "--name",
         "demo",
         "--prefix",
-        "gio",
+        "dmo",
+        "--account-id",
+        "nope",
         "--template",
         template,
         "--no-install",
       ])
     ).toBe(1)
-    expect(output.join("\n")).toContain("déjà réservé")
+    expect(output.join("\n")).toContain("--account-id « nope »")
     expect(
       await main([
         "new",
@@ -166,6 +167,8 @@ describe("rc", () => {
         "demo",
         "--prefix",
         "dmo",
+        "--account-id",
+        "0123456789abcdef0123456789abcdef",
         "--template",
         template,
         "--no-install",

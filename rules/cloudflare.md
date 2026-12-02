@@ -4,34 +4,21 @@
 
 Deux entités distinctes, à ne jamais confondre :
 
-| Entité | Nature | Compte Cloudflare (`account`) | Organisation GitHub | Projets |
-|---|---|---|---|---|
-| React Consulting SARL AU | Société personnelle du fondateur | `react-consulting`, `0123456789abcdef0123456789abcdef` | `React-Consulting-SARL-AU` | `adv`, `gio`, `rac`, `rco`, `ppt`, `gfa`, `gbo`, `vtb` |
-| Paperlessia SARL | Groupe fondé avec un associé pour le développement de logiciels au Maroc | `paperlessia`, `fedcba9876543210fedcba9876543210` | `paperlessia-sarl` | `rbx`, `rhs` |
+| Entité | Nature | Clé `account` | Organisation GitHub |
+|---|---|---|---|
+| React Consulting SARL AU | Société personnelle du fondateur | `react-consulting` | `React-Consulting-SARL-AU` |
+| Paperlessia SARL | Groupe fondé avec un associé pour le développement de logiciels au Maroc | `paperlessia` | `paperlessia-sarl` |
 
 Règles :
 - Un projet suit son entité : compte Cloudflare, organisation GitHub et `account` de `rc.config.json` vont ensemble. Ne jamais créer ni déployer un Worker d'une entité sur le compte de l'autre.
-- Nouveau projet : demander l'entité avant de réserver le préfixe, puis choisir le compte correspondant.
+- Nouveau projet : demander l'entité avant de choisir le préfixe, puis le compte Cloudflare correspondant.
 - Il n'existe qu'une entité du groupe : Paperlessia SARL. Aucun texte ne doit citer une autre dénomination ; la clé `paperlessia` désigne cette entité dans le code (`devkit/lib/naming.ts`, `schema/rc.config.schema.json`, CLI `rc new`).
 
-Chaque `wrangler.jsonc` déclare son `account_id` explicitement.
+Chaque `wrangler.jsonc` déclare son `account_id` explicitement, le même pour tous les Workers du projet (`rc check:naming` le vérifie). Les identifiants de compte ne vivent pas dans rc-kit : on les lit dans l'URL du tableau de bord Cloudflare.
 
 ### Préfixes de projet
 
-Trois caractères, minuscules, uniques sur tous les comptes. Un nouveau projet ou un nouveau client d'un produit mono-tenant réserve le sien ici avant de créer la moindre ressource.
-
-| Préfixe | Projet |
-|---|---|
-| `adv` | Fabrikam Motors |
-| `gio` | Contoso Immo |
-| `gfa` | Contoso Mode |
-| `rbx` | React Box |
-| `rhs` | Rihla Stay |
-| `rac` | React Accounting |
-| `rco` | site React Consulting |
-| `ppt` | Pupitre |
-| `gbo` | Wingtip |
-| `vtb` | Tailspin |
+Trois lettres minuscules, uniques sur tous les comptes. Un nouveau projet ou un nouveau client d'un produit mono-tenant fait valider le sien par le fondateur, qui tient la liste, avant de créer la moindre ressource.
 
 ### Nommage des ressources
 

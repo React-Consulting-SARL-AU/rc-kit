@@ -125,7 +125,10 @@ describe("infisicalEnvironment", () => {
       ...VALID,
       infisical: {
         projectId: VALID.infisical.projectId,
-        environments: { production: "contoso-live", "atlas-tours": "tours-prod" },
+        environments: {
+          production: "contoso-live",
+          "atlas-tours": "tours-prod",
+        },
       },
     }
 

@@ -34,15 +34,33 @@ function eachApp<T>(
   })
 }
 
+function projectAccountId(loaded: LoadedConfig): string | undefined {
+  for (const app of Object.keys(loaded.config.apps)) {
+    try {
+      const accountId = readWranglerConfig(appDir(loaded, app)).account_id
+
+      if (accountId) {
+        return accountId
+      }
+    } catch {
+      // eachApp signale déjà la config illisible.
+      continue
+    }
+  }
+
+  return undefined
+}
+
 export function namingForProject(
   loaded: LoadedConfig
 ): AppCheck<NamingResult>[] {
   const { config } = loaded
+  const accountId = projectAccountId(loaded)
 
   return eachApp(loaded, (app, dir, file) =>
     checkWranglerNaming(readWranglerConfig(dir), {
       prefix: config.prefix,
-      account: config.account,
+      accountId,
       role: app,
       project: config.project,
       legacy: config.naming?.legacy,

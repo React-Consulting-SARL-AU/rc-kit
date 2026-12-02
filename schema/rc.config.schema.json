@@ -19,12 +19,12 @@
       "minLength": 1
     },
     "prefix": {
-      "description": "Préfixe Cloudflare de 3 caractères, réservé dans rules/cloudflare.md.",
+      "description": "Préfixe Cloudflare de 3 lettres, unique sur tous les comptes.",
       "type": "string",
       "pattern": "^[a-z]{3}$"
     },
     "account": {
-      "description": "Compte Cloudflare ; check:naming vérifie l'account_id de chaque wrangler.jsonc.",
+      "description": "Entité propriétaire du projet ; check:naming vérifie que chaque wrangler.jsonc déclare le même account_id.",
       "enum": ["react-consulting", "paperlessia"]
     },
     "apps": {
