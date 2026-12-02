@@ -528,6 +528,7 @@ describe("naming helpers", () => {
       "rco",
       "ppt",
       "gbo",
+      "vtb",
     ])
   })
 })

@@ -1,11 +1,18 @@
 ## Cloudflare
 
-### Comptes
+### Entités et comptes
 
-| Compte | `account_id` | Projets |
-|---|---|---|
-| React Consulting SARL AU (`react-consulting`) | `0123456789abcdef0123456789abcdef` | `adv`, `gio`, `rac`, `rco`, `ppt`, `gfa`, `gbo` |
-| Paperlessia SARL (`paperlessia`) | `fedcba9876543210fedcba9876543210` | `rbx`, `rhs` |
+Deux entités distinctes, à ne jamais confondre :
+
+| Entité | Nature | Compte Cloudflare (`account`) | Organisation GitHub | Projets |
+|---|---|---|---|---|
+| React Consulting SARL AU | Société personnelle du fondateur | `react-consulting`, `0123456789abcdef0123456789abcdef` | `React-Consulting-SARL-AU` | `adv`, `gio`, `rac`, `rco`, `ppt`, `gfa`, `gbo`, `vtb` |
+| Paperlessia SARL | Groupe fondé avec un associé pour le développement de logiciels au Maroc | `paperlessia`, `fedcba9876543210fedcba9876543210` | `paperlessia-sarl` | `rbx`, `rhs` |
+
+Règles :
+- Un projet suit son entité : compte Cloudflare, organisation GitHub et `account` de `rc.config.json` vont ensemble. Ne jamais créer ni déployer un Worker d'une entité sur le compte de l'autre.
+- Nouveau projet : demander l'entité avant de réserver le préfixe, puis choisir le compte correspondant.
+- Il n'existe qu'une entité du groupe : Paperlessia SARL. Aucun texte ne doit citer une autre dénomination ; la clé `paperlessia` désigne cette entité dans le code (`devkit/lib/naming.ts`, `schema/rc.config.schema.json`, CLI `rc new`).
 
 Chaque `wrangler.jsonc` déclare son `account_id` explicitement.
 
@@ -24,6 +31,7 @@ Trois caractères, minuscules, uniques sur tous les comptes. Un nouveau projet o
 | `rco` | site React Consulting |
 | `ppt` | Pupitre |
 | `gbo` | Wingtip |
+| `vtb` | Tailspin |
 
 ### Nommage des ressources
 
@@ -31,7 +39,7 @@ Forme : `<pfx>-<rôle>[-<usage>]-<env>`, tout en minuscules, `usage` en kebab-ca
 
 | Ressource | Forme | Exemples |
 |---|---|---|
-| Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime` | `gio-web-prod`, `rbx-api-prod` |
+| Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime`, `studio` | `gio-web-prod`, `rbx-api-prod` |
 | D1 | `<pfx>-d1[-<usage>]-<env>` | `adv-d1-prod`, `gio-d1-local` |
 | KV | `<pfx>-kv[-<usage>]-<env>` | `adv-kv-prod`, `rbx-kv-auth-prod` |
 | R2 | `<pfx>-<usage>-<env>`, jamais de `r2` dans le nom | `gio-media-prod`, `adv-files-local` |

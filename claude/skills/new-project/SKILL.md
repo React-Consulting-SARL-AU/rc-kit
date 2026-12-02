@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 rc-kit est cloné sous le nom `_rc-kit` dans le dossier qui contient les projets. Le modèle vit dans `_rc-kit/template` et suit `_rc-kit/rules/architecture.md` (duo `apps/web` + `apps/admin`, API dans l'admin).
 
-1. **Cadrer.** Demande le slug du projet (`kebab-case`), son titre, le compte Cloudflare (`react-consulting` par défaut, `paperlessia`) et si le duo site + admin suffit. Si l'utilisateur décrit un produit qui coche les critères de découpage de `rules/architecture.md` (app mobile, tâches de fond lourdes, temps réel), signale-le avant de générer.
+1. **Cadrer.** Demande le slug du projet (`kebab-case`), son titre, l'entité et donc le compte Cloudflare (`react-consulting` par défaut, `paperlessia` = Paperlessia SARL, voir `rules/cloudflare.md`) et si le duo site + admin suffit. Si l'utilisateur décrit un produit qui coche les critères de découpage de `rules/architecture.md` (app mobile, tâches de fond lourdes, temps réel), signale-le avant de générer.
 2. **Préfixe.** Propose un préfixe de 3 lettres libre (table de `rules/cloudflare.md`), fais-le valider, ajoute-le à la table.
 3. **Générer.**
 

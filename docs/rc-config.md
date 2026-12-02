@@ -35,7 +35,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | `project` | slug du projet |
 | `kit` | version de rc-kit attendue, en plage semver (`>=0.3.0`) ; `rc` refuse de tourner avec un clone plus ancien et demande un `git pull` dans `_rc-kit` |
 | `prefix` | préfixe Cloudflare de 3 caractères, réservé dans `rules/cloudflare.md` |
-| `account` | `react-consulting` ou `paperlessia` ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare l'`account_id` correspondant |
+| `account` | `react-consulting` (React Consulting SARL AU) ou `paperlessia` (Paperlessia SARL) ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare l'`account_id` correspondant |
 | `apps.<nom>.path` | dossier du Worker (contient `wrangler.jsonc`) ; le rôle du Worker est le nom de la clé (`admin`, `web`, `api`…) |
 | `apps.<nom>.dependsOn` | Workers à déployer avant celui-ci (binding de service) ; `rc deploy all` respecte cet ordre |
 | `infisical.projectId` | identifiant (UUID) du projet Infisical qui porte les secrets ; obligatoire, non secret. `rc op:sync` et `rc secrets:push` le lisent |
