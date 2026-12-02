@@ -3,7 +3,7 @@ import { bindingsOf, levelsOf } from "./wrangler"
 
 export const ACCOUNTS = {
   "react-consulting": "0123456789abcdef0123456789abcdef",
-  "paperlessia": "fedcba9876543210fedcba9876543210",
+  paperlessia: "fedcba9876543210fedcba9876543210",
 } as const
 
 export type Account = keyof typeof ACCOUNTS
