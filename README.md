@@ -8,6 +8,7 @@ Kit commun des projets React Consulting : une seule base pour les règles, les c
 | `registry/` | registre shadcn `@rc` : 81 éléments Base UI en tokens sémantiques, thème, barre de dev et module `/api/dev/*` | `registry/README.md`, `registry/CATALOG.md` |
 | `devkit/` | CLI `rc` : `op:sync`, `secrets:push`, `secrets:check`, `deploy`, `check:naming`, `check:deploy-config`, `audit`, `new` | `devkit/README.md` |
 | `presets/` | preset Vite+ `@rc/kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) | `devkit/README.md` |
+| `runtime/` | code d'exécution des Workers : `@rc/kit/ai` (modèles Workers AI communs, appel par le binding `AI` et l'AI Gateway) | `rules/runtime.md` |
 | `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |
 | `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`) | `claude/README.md` |
 | `docs/` | contrat `rc.config.json` | `docs/` |

@@ -18,7 +18,7 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | Composants | **Base UI** (`@base-ui/react`), Tailwind CSS 4, icônes `lucide-react`, toasts `sonner`, `cn()` (`clsx` + `tailwind-merge`) dans `@/lib/utils`. Registre commun `@rc` (voir `ui.md`) |
 | Validation partagée | Zod pour les contrats de `packages/shared`, TypeBox pour les routes Elysia |
 | E-mails | Cloudflare Email Service (binding `send_email`) |
-| IA | Workers AI toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>` |
+| IA | Workers AI par `@rc/kit/ai` : binding `AI`, toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>`, les deux modèles communs du kit |
 | Anti-bot | Turnstile, widget `<pfx>-turnstile` |
 | Secrets | Infisical (un projet par projet), lus par `rc op:sync` (dev) et `rc secrets:push` (production) (voir `secrets.md`) |
 | Tests | `bun test` |

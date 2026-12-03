@@ -15,5 +15,10 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["devkit/**/*.ts", "presets/*.d.ts", "vite.config.ts"]
+  "include": [
+    "devkit/**/*.ts",
+    "runtime/**/*.ts",
+    "presets/*.d.ts",
+    "vite.config.ts"
+  ]
 }
