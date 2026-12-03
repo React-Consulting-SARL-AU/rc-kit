@@ -26,7 +26,7 @@ Forme : `<pfx>-<rôle>[-<usage>]-<env>`, tout en minuscules, `usage` en kebab-ca
 
 | Ressource | Forme | Exemples |
 |---|---|---|
-| Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime`, `studio` | `gio-web-prod`, `rbx-api-prod` |
+| Worker | `<pfx>-<rôle>-<env>`, rôle ∈ `web`, `admin`, `app`, `api`, `site`, `jobs`, `mail`, `realtime`, `pos`, `studio` | `gio-web-prod`, `rbx-api-prod` |
 | D1 | `<pfx>-d1[-<usage>]-<env>` | `adv-d1-prod`, `gio-d1-local` |
 | KV | `<pfx>-kv[-<usage>]-<env>` | `adv-kv-prod`, `rbx-kv-auth-prod` |
 | R2 | `<pfx>-<usage>-<env>`, jamais de `r2` dans le nom | `gio-media-prod`, `adv-files-local` |

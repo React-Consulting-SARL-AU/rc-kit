@@ -14,6 +14,7 @@ export const WORKER_ROLES = [
   "jobs",
   "mail",
   "realtime",
+  "pos",
   "studio",
 ] as const
 
