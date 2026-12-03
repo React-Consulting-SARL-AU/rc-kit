@@ -62,4 +62,4 @@ bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titr
 ## CI et déploiement
 
 - rc-kit : `.github/workflows/ci.yml` vérifie le kit et un projet généré sur Ubuntu, macOS et Windows.
-- Projets : la CI clone rc-kit à côté du projet (secret `RC_KIT_TOKEN`) ; Workers Builds installe en filtrant (`--filter`), sans rc-kit (`rules/cloudflare.md`).
+- Projets : la CI clone rc-kit (public) à côté du projet ; Workers Builds installe en filtrant (`--filter`), sans rc-kit (`rules/cloudflare.md`).

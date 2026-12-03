@@ -69,7 +69,7 @@ Le nom `op:sync` est hérité de l'ancien coffre : il est gardé pour ne pas cas
 
 ### Clonage automatique de rc-kit
 
-Un projet déclare `"preinstall": "bun scripts/ensure-rc-kit.ts"` et `"postinstall": "bun scripts/ensure-rc-kit.ts link"`, avec le script copié de `template/scripts/ensure-rc-kit.ts` (`rc audit` vérifie qu'il est identique au modèle). Si le dossier visé par `"@rc/kit": "link:…"` est absent, `bun install` clone rc-kit : d'abord avec l'accès GitHub du poste (HTTPS, puis SSH), sinon avec le jeton `RC_KIT_TOKEN`, lu dans la variable d'environnement ou dans l'environnement `dev` du projet Infisical (avec `.infisical-token` s'il existe). Le jeton passe par un en-tête HTTP en variable d'environnement : il n'est écrit ni dans la commande ni dans `.git/config`. Le script ne fait jamais échouer l'installation par lui-même.
+Un projet déclare `"preinstall": "bun scripts/ensure-rc-kit.ts"` et `"postinstall": "bun scripts/ensure-rc-kit.ts link"`, avec le script copié de `template/scripts/ensure-rc-kit.ts` (`rc audit` vérifie qu'il est identique au modèle). Si le dossier visé par `"@rc/kit": "link:…"` est absent, `bun install` clone rc-kit : en HTTPS (rc-kit est public), sinon en SSH. Le repli sur un jeton `RC_KIT_TOKEN` (variable d'environnement ou Infisical) ne sert plus depuis que le dépôt est public. Le script ne fait jamais échouer l'installation par lui-même.
 
 Bun résout les liens avant `preinstall` : la toute première installation après le clonage relie `node_modules/@rc/kit` dans `postinstall`, mais Bun peut finir sur « Failed to install 1 package ». Un second `bun install` sort en 0.
 
