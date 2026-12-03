@@ -18,6 +18,7 @@ export interface AppConfig {
   path: string
   dependsOn?: string[]
   optionalSecrets?: string[]
+  localOnlyBindings?: string[]
 }
 
 export interface DevEnvFile {

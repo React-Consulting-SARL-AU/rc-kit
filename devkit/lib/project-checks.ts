@@ -79,6 +79,7 @@ export function deployConfigForProject(
       strict,
       file,
       optionalSecrets: loaded.config.apps[app]?.optionalSecrets,
+      localOnlyBindings: loaded.config.apps[app]?.localOnlyBindings,
     })
   )
 }

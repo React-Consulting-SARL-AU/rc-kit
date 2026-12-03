@@ -161,7 +161,7 @@ Les règles sont aussi exposées en fonctions pures : `import { checkWranglerNam
 
 ### `rc check:deploy-config [--strict]`
 
-Un environnement Wrangler n'hérite ni des `vars` ni des bindings. Erreur quand un `env.<nom>` ne redéclare pas une var non vide, une clé de `secrets.required` ou un binding du niveau local, ou n'a pas de `name`. Avertissement pour une clé vide en local (slot optionnel) qui n'est ni une var, ni un secret requis, ni dans `optionalSecrets`, pour ce qu'un déploiement déclare sans le local, et pour un fichier sans bloc `env`. `--strict` transforme les ids factices des déploiements en erreurs.
+Un environnement Wrangler n'hérite ni des `vars` ni des bindings. Erreur quand un `env.<nom>` ne redéclare pas une var non vide, une clé de `secrets.required` ou un binding du niveau local, ou n'a pas de `name`. Avertissement pour une clé vide en local (slot optionnel) qui n'est ni une var, ni un secret requis, ni dans `optionalSecrets`, pour ce qu'un déploiement déclare sans le local, et pour un fichier sans bloc `env`. `--strict` transforme les ids factices des déploiements en erreurs. Un binding listé dans `apps.<app>.localOnlyBindings` de `rc.config.json` n'est pas exigé dans les déploiements, et un déploiement qui le déclare est une erreur.
 
 ```bash
 rc check:deploy-config --strict

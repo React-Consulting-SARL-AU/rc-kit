@@ -117,6 +117,48 @@ describe("checkDeployConfig", () => {
     ])
   })
 
+  test("leaves local-only bindings out of deployments, refuses them there", () => {
+    const local = {
+      ...LOCAL,
+      d1_databases: [
+        ...(LOCAL.d1_databases ?? []),
+        {
+          binding: "SITE_DB_DEMO",
+          database_name: "adv-d1-site-demo-local",
+          database_id: "adv-d1-site-demo-local",
+        },
+      ],
+    }
+    const options = {
+      optionalSecrets: ["WHATSAPP_ACCESS_TOKEN"],
+      localOnlyBindings: ["SITE_DB_DEMO"],
+    }
+
+    expect(
+      checkDeployConfig({ ...local, env: { production: PRODUCTION } }, options)
+        .errors
+    ).toEqual([])
+
+    const deployed = {
+      ...PRODUCTION,
+      d1_databases: [
+        ...PRODUCTION.d1_databases,
+        {
+          binding: "SITE_DB_DEMO",
+          database_name: "adv-d1-site-demo-prod",
+          database_id: "66666666-6666-4666-8666-666666666666",
+        },
+      ],
+    }
+
+    expect(
+      checkDeployConfig({ ...local, env: { production: deployed } }, options)
+        .errors
+    ).toEqual([
+      "wrangler.jsonc [env.production] : binding(s) SITE_DB_DEMO réservé(s) au local par localOnlyBindings, mais déclaré(s) dans ce déploiement.",
+    ])
+  })
+
   test("warns about placeholder ids, fails on them with --strict", () => {
     const placeholder = {
       ...PRODUCTION,

@@ -42,6 +42,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | `infisical.environments` | slug de l'environnement Infisical par clé d'environnement rc. Par défaut : `dev` → `dev`, `production` → `prod`, toute autre clé → la même clé. Un client d'un produit mono-tenant (`"acme"`) pointe vers `"<projet>-acme"` |
 | `devEnvFiles[]` | fichiers écrits par `rc op:sync` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
 | `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand Infisical leur donne une valeur (en plus de `secrets.required`) |
+| `apps.<nom>.localOnlyBindings[]` | bindings du niveau local qu'aucun déploiement ne déclare (base d'un site de démonstration) : `rc check:deploy-config` ne les exige pas dans `env.<nom>` et refuse qu'un déploiement les déclare |
 | `devEnvFiles[].exclude` | motifs glob des clés à ne pas écrire dans ce fichier |
 | `devEnvFiles[].generate` | clés générées sur le poste si elles n'ont pas de valeur (`BETTER_AUTH_SECRET`) |
 | `naming.legacy[]` | noms de ressources existants hors convention, tolérés par `rc check:naming` |

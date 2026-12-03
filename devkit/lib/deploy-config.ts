@@ -10,6 +10,7 @@ export interface DeployConfigOptions {
   strict?: boolean
   file?: string
   optionalSecrets?: readonly string[]
+  localOnlyBindings?: readonly string[]
 }
 
 export interface DeployConfigReport {
@@ -35,6 +36,7 @@ export function checkDeployConfig(
 ): DeployConfigReport {
   const file = options.file ?? "wrangler.jsonc"
   const optional = new Set(options.optionalSecrets ?? [])
+  const localOnly = new Set(options.localOnlyBindings ?? [])
   const errors: string[] = []
   const warnings: string[] = []
   const environments = Object.entries(config.env ?? {})
@@ -89,7 +91,7 @@ export function checkDeployConfig(
     }
 
     const missingBindings = [...localBindings.keys()].filter(
-      (name) => !bindings.has(name)
+      (name) => !bindings.has(name) && !localOnly.has(name)
     )
 
     if (missingBindings.length > 0) {
@@ -105,6 +107,16 @@ export function checkDeployConfig(
     if (extraBindings.length > 0) {
       warnings.push(
         `${where} : binding(s) ${list(extraBindings)} absent(s) du niveau local.`
+      )
+    }
+
+    const deployedLocalOnly = [...bindings].filter((name) =>
+      localOnly.has(name)
+    )
+
+    if (deployedLocalOnly.length > 0) {
+      errors.push(
+        `${where} : binding(s) ${list(deployedLocalOnly)} réservé(s) au local par localOnlyBindings, mais déclaré(s) dans ce déploiement.`
       )
     }
 

@@ -165,6 +165,12 @@
           "type": "array",
           "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
           "uniqueItems": true
+        },
+        "localOnlyBindings": {
+          "description": "Bindings du niveau local qu'aucun déploiement ne déclare (base d'un site de démonstration) : rc check:deploy-config ne les exige pas dans env.<nom> et refuse qu'un déploiement les déclare.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true
         }
       }
     },
