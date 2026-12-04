@@ -53,6 +53,37 @@ describe("validateConfig", () => {
     ])
   })
 
+  test("checks the database block against its provider", () => {
+    const production = { projectId: "little-river-1", projectName: "contoso" }
+
+    expect(
+      validateConfig({
+        ...VALID,
+        database: { provider: "neon", neon: { production } },
+      })
+    ).toEqual([])
+    expect(
+      validateConfig({ ...VALID, database: { provider: "neon" } })
+    ).toEqual(["/database/neon : requis avec provider neon"])
+    expect(
+      validateConfig({
+        ...VALID,
+        database: {
+          provider: "neon",
+          neon: { production, devProjectName: "contoso" },
+        },
+      })
+    ).toEqual([
+      "/database/neon/devProjectName : la base de dev doit être un autre projet que la production",
+    ])
+    expect(
+      validateConfig({
+        ...VALID,
+        database: { provider: "d1", d1: { app: "api", binding: "DB" } },
+      })
+    ).toEqual(["/database/d1/app : app inconnue « api »"])
+  })
+
   test("refuses an unknown or circular dependsOn", () => {
     expect(
       validateConfig({

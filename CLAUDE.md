@@ -7,7 +7,7 @@ Kit commun des projets React Consulting : les règles que chaque CLAUDE.md impor
 ```txt
 rules/            règles communes, importées par les projets (@../_rc-kit/rules/index.md)
 registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (paquet à part)
-devkit/           CLI rc (bin de @rc/kit) : op:sync, secrets:push, secrets:check, deploy, check:naming, check:deploy-config, audit, doctor, registry, new, dev ; passerelle de dev (@rc/kit/dev-gateway)
+devkit/           CLI rc (bin de @rc/kit) : op:sync, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, check:naming, check:deploy-config, audit, doctor, registry, new, dev ; passerelle de dev (@rc/kit/dev-gateway)
 presets/          preset Vite+ (@rc/kit/vite-plus)
 runtime/          code d'exécution des Workers, sans module Node (@rc/kit/ai, @rc/kit/observability/*)
 schema/           schéma JSON de rc.config.json

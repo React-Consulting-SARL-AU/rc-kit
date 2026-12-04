@@ -56,4 +56,38 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | `naming.externalWorkers[]` | Workers d'un autre projet qu'un binding de service peut viser (l'admin Vitibo `vtb-admin-<env>` pour un site client) |
 | `naming.clients` | préfixe de chaque environnement client d'un produit mono-tenant (`{ "<clé env>": "<pfx>" }`) |
 
+| `database.provider` | `neon` (Postgres) ou `d1` (Cloudflare D1) ; active `rc db:*` et la préparation de la base par `rc dev` |
+| `database.envFile` | fichier env local où `rc db:env` écrit les chaînes de connexion de dev, `.env.local` par défaut |
+| `database.migrate` | `{ command, cwd }` qui applique les migrations ; défaut `neon` : `bun x prisma migrate deploy` dans `packages/db`, défaut `d1` : `wrangler d1 migrations apply <binding> --local` (ou `--remote --env production`) dans le dossier de `d1.app` |
+| `database.seed` | `{ command, cwd }` du seed, lancé par `rc db:seed` avec `DATABASE_URL`, `APP_ENV` et `RC_DATABASE_TARGET` (`local` ou `production`) |
+| `database.neon.production.projectId` | identifiant du projet Neon de production (non secret), seule source de la chaîne `--production` |
+| `database.neon.production.projectName` | nom du projet Neon de production, à taper pour confirmer une commande `--production` |
+| `database.neon.production.endpointId` | compute de la branche `main` de production (`ep-…`) : `--production` refuse tout autre compute et le garde local refuse une `DATABASE_URL` qui le vise |
+| `database.neon.devProjectName` | projet Neon de dev, `<production.projectName>-dev` par défaut |
+| `database.neon.featureBranchTtlDays` | durée de vie d'une branche `feature/*`, 14 jours par défaut |
+| `database.d1.app`, `database.d1.binding` | app qui déclare la base D1 et nom de son binding (`DB`) |
+
 Surcharges par poste : `INFISICAL_PROJECT_ID` (projet Infisical), `INFISICAL_ENV_<ENV>` (environnement Infisical, par exemple `INFISICAL_ENV_PRODUCTION=prod-perso`).
+
+## Bases de données
+
+Un projet a toujours deux bases séparées :
+
+- **Production** : un projet Neon à la seule branche `main` (ou la base D1 de l'environnement `production`).
+- **Dev** : un autre projet Neon, `<production>-dev`. Sa branche `main` porte le schéma et le seed de base et reste réservée à une future préproduction ; personne ne la vise depuis un poste. La branche `development`, enfant de `main`, sert au poste sur la branche git `main` ; toute autre branche git obtient `feature/<branche>`, enfant de `development`, qui expire au bout de `featureBranchTtlDays` jours.
+
+`rc dev` prépare la base avant les services (`rc db:env` puis `rc db:migrate`). Les commandes de production (`rc db:migrate --production`, `rc db:seed --production`) exigent un terminal, font taper le nom du projet de production et lisent la chaîne par `neonctl` sur `database.neon.production`, jamais depuis le fichier env : aucune chaîne de production n'est stockée sur le poste.
+
+```jsonc
+"database": {
+  "provider": "neon",
+  "seed": { "command": ["bun", "prisma/seed.ts"], "cwd": "apps/api" },
+  "neon": {
+    "production": {
+      "projectId": "little-river-19152729",
+      "projectName": "contoso-immo",
+      "endpointId": "ep-late-art-ba06tlzi"
+    }
+  }
+}
+```

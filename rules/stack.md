@@ -14,7 +14,7 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | Site public | Astro (SSR sur Worker) ; TanStack Start seulement quand le site partage l'essentiel de son code React avec l'app |
 | API | Elysia, client Eden treaty, schémas TypeBox (`t.*`) |
 | Authentification | Better Auth |
-| Base de données | **Prisma** : D1 via `@prisma/adapter-d1` par défaut, Postgres (Neon) quand le volume ou les besoins relationnels l'exigent. Migrations SQL versionnées, appliquées par Wrangler (D1) ou Prisma Migrate (Postgres). Pas de Drizzle |
+| Base de données | **Prisma** : D1 via `@prisma/adapter-d1` par défaut, Postgres (Neon) quand le volume ou les besoins relationnels l'exigent. Migrations SQL versionnées, appliquées par Wrangler (D1) ou Prisma Migrate (Postgres). Deux bases séparées, production et `<projet>-dev`, pilotées par la clé `database` de `rc.config.json` et `rc db:*` (voir `docs/rc-config.md` de rc-kit). Pas de Drizzle |
 | Composants | **Base UI** (`@base-ui/react`), Tailwind CSS 4, icônes `lucide-react`, toasts `sonner`, `cn()` (`clsx` + `tailwind-merge`) dans `@/lib/utils`. Registre commun `@rc` (voir `ui.md`) |
 | Validation partagée | Zod pour les contrats de `packages/shared`, TypeBox pour les routes Elysia |
 | E-mails | Cloudflare Email Service (binding `send_email`) |

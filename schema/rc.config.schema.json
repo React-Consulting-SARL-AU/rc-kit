@@ -145,9 +145,108 @@
           "items": { "type": "string" }
         }
       }
+    },
+    "database": {
+      "description": "Bases du projet, pilotées par rc db:* et rc dev. La production et la dev sont toujours deux bases séparées.",
+      "type": "object",
+      "required": ["provider"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "description": "neon (Postgres) ou d1 (Cloudflare D1).",
+          "enum": ["neon", "d1"]
+        },
+        "envFile": {
+          "description": "Fichier env local où rc db:env écrit les chaînes de connexion. Défaut : .env.local.",
+          "type": "string",
+          "minLength": 1
+        },
+        "migrate": {
+          "description": "Commande qui applique les migrations. Défaut neon : bun x prisma migrate deploy dans packages/db ; défaut d1 : wrangler d1 migrations apply dans le dossier de d1.app.",
+          "$ref": "#/$defs/databaseCommand"
+        },
+        "seed": {
+          "description": "Commande de seed, lancée par rc db:seed.",
+          "$ref": "#/$defs/databaseCommand"
+        },
+        "neon": {
+          "description": "Projets Neon. Production : un projet à la seule branche main. Dev : un projet <production>-dev, dont main est réservée à la préproduction ; development sert à la branche git main, feature/<branche> à toute autre branche git.",
+          "type": "object",
+          "required": ["production"],
+          "additionalProperties": false,
+          "properties": {
+            "production": {
+              "type": "object",
+              "required": ["projectId", "projectName"],
+              "additionalProperties": false,
+              "properties": {
+                "projectId": {
+                  "description": "Identifiant du projet Neon de production (non secret).",
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "projectName": {
+                  "description": "Nom du projet Neon de production, à taper pour confirmer une commande --production.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "endpointId": {
+                  "description": "Compute de la branche main de production (ep-…), vérifié avant toute commande --production.",
+                  "type": "string",
+                  "pattern": "^ep-[a-z0-9-]+$"
+                }
+              }
+            },
+            "devProjectName": {
+              "description": "Nom du projet Neon de dev. Défaut : <production.projectName>-dev.",
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "featureBranchTtlDays": {
+              "description": "Durée de vie d'une branche feature/*, en jours. Défaut : 14.",
+              "type": "number"
+            }
+          }
+        },
+        "d1": {
+          "description": "Base D1 : binding déclaré dans le wrangler.jsonc de l'app.",
+          "type": "object",
+          "required": ["app", "binding"],
+          "additionalProperties": false,
+          "properties": {
+            "app": {
+              "description": "Clé de apps qui déclare la base.",
+              "type": "string"
+            },
+            "binding": {
+              "description": "Nom du binding D1.",
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
+    "databaseCommand": {
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "Commande (argv), lancée avec DATABASE_URL de la base visée.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "cwd": {
+          "description": "Dossier de la commande, relatif à la racine du projet.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "devTarget": {
       "type": "object",
       "required": ["path", "label"],

@@ -6,7 +6,7 @@ Kit commun des projets React Consulting : une seule base pour les règles, les c
 |---|---|---|
 | `rules/` | règles communes (stack, architecture, code, interface, Cloudflare, secrets, runtime, erreurs, Git) importées par chaque CLAUDE.md | `rules/index.md` |
 | `registry/` | registre shadcn `@rc` : 81 éléments Base UI en tokens sémantiques, thème, barre de dev et module `/api/dev/*` | `registry/README.md`, `registry/CATALOG.md` |
-| `devkit/` | CLI `rc` : `op:sync`, `secrets:push`, `secrets:check`, `deploy`, `check:naming`, `check:deploy-config`, `audit`, `new` | `devkit/README.md` |
+| `devkit/` | CLI `rc` : `op:sync`, `secrets:push`, `secrets:check`, `db:*`, `deploy`, `check:naming`, `check:deploy-config`, `audit`, `new` | `devkit/README.md` |
 | `presets/` | preset Vite+ `@rc/kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) | `devkit/README.md` |
 | `runtime/` | code d'exécution des Workers : `@rc/kit/ai` (modèles Workers AI communs, appel par le binding `AI` et l'AI Gateway), `@rc/kit/observability/*` (erreurs vers Sentry, anonymisées, tunnel) | `rules/runtime.md`, `rules/observability.md` |
 | `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |

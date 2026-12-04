@@ -201,6 +201,38 @@ function infisicalCheck(input: DoctorInput): DoctorCheck {
     : warn(label, "pas de session Infisical : lance « infisical login ».")
 }
 
+function usesNeon(root: string): boolean {
+  try {
+    return loadConfig({ root }).config.database?.provider === "neon"
+  } catch {
+    return false
+  }
+}
+
+function neonctlChecks(input: DoctorInput): DoctorCheck[] {
+  if (!usesNeon(input.root)) {
+    return []
+  }
+
+  const label = "CLI Neon (neonctl)"
+
+  if (!input.which("neonctl")) {
+    return [
+      warn(
+        label,
+        "neonctl introuvable (bun install -g neonctl) : rc db:env ne peut pas écrire les chaînes de dev."
+      ),
+    ]
+  }
+
+  return [
+    input.runner(["neonctl", "me", "-o", "json"], { env: { BROWSER: "true" } })
+      .exitCode === 0
+      ? ok(label)
+      : warn(label, "pas de session neonctl : lance « neonctl auth »."),
+  ]
+}
+
 function freshnessCheck(input: DoctorInput): DoctorCheck {
   const label = "rc-kit à jour avec GitHub"
   const git = (args: string[]) =>
@@ -245,6 +277,7 @@ export function runDoctor(input: DoctorInput): DoctorCheck[] {
     rulesCheck(input),
     gitattributesCheck(input),
     infisicalCheck(input),
+    ...neonctlChecks(input),
     freshnessCheck(input),
   ]
 }

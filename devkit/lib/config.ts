@@ -54,6 +54,30 @@ export interface SentryConfig {
   projects: Record<string, string>
 }
 
+export interface DatabaseCommand {
+  command: string[]
+  cwd?: string
+}
+
+export interface NeonDatabaseConfig {
+  production: {
+    projectId: string
+    projectName: string
+    endpointId?: string
+  }
+  devProjectName?: string
+  featureBranchTtlDays?: number
+}
+
+export interface DatabaseConfig {
+  provider: "neon" | "d1"
+  envFile?: string
+  migrate?: DatabaseCommand
+  seed?: DatabaseCommand
+  neon?: NeonDatabaseConfig
+  d1?: { app: string; binding: string }
+}
+
 export interface RcConfig {
   project: string
   kit?: string
@@ -69,6 +93,7 @@ export interface RcConfig {
     clients?: Record<string, string>
   }
   dev?: DevConfig
+  database?: DatabaseConfig
 }
 
 export interface LoadedConfig {
@@ -185,6 +210,47 @@ function devErrors(dev: DevConfig | undefined): string[] {
   return errors
 }
 
+function databaseErrors(config: RcConfig): string[] {
+  const database = config.database
+
+  if (!database) {
+    return []
+  }
+
+  if (database.provider === "neon") {
+    const production = database.neon?.production
+
+    if (!production) {
+      return ["/database/neon : requis avec provider neon"]
+    }
+
+    if (database.d1) {
+      return ["/database/d1 : réservé à provider d1"]
+    }
+
+    const devName =
+      database.neon?.devProjectName ?? `${production.projectName}-dev`
+
+    return devName === production.projectName
+      ? [
+          "/database/neon/devProjectName : la base de dev doit être un autre projet que la production",
+        ]
+      : []
+  }
+
+  if (!database.d1) {
+    return ["/database/d1 : requis avec provider d1"]
+  }
+
+  if (database.neon) {
+    return ["/database/neon : réservé à provider neon"]
+  }
+
+  return Object.hasOwn(config.apps, database.d1.app)
+    ? []
+    : [`/database/d1/app : app inconnue « ${database.d1.app} »`]
+}
+
 export function validateConfig(value: unknown): string[] {
   const errors = validateSchema(value, rcConfigSchema()).map(
     (error) => `${error.path || "/"} : ${error.message}`
@@ -200,7 +266,11 @@ export function validateConfig(value: unknown): string[] {
     return [`/account : compte inconnu`]
   }
 
-  return [...dependencyErrors(config.apps), ...devErrors(config.dev)]
+  return [
+    ...dependencyErrors(config.apps),
+    ...devErrors(config.dev),
+    ...databaseErrors(config),
+  ]
 }
 
 export function parseConfig(source: string, configPath: string): RcConfig {

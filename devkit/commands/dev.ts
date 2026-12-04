@@ -13,8 +13,9 @@ import {
   inOrder,
   resolveDevSelection,
 } from "../lib/dev"
+import { prepareDevDatabase } from "../lib/database/prepare"
 import { menuModelOf, runDevMenu } from "../lib/dev-menu"
-import { runInheritedAsync } from "../lib/process"
+import { runCommand, runInheritedAsync } from "../lib/process"
 import { type Command, type CommandContext, loadProjectConfig } from "./context"
 
 const SELECTION_FILE = join(".turbo", "dev-selection.json")
@@ -125,6 +126,10 @@ async function startTargets(
 ): Promise<number> {
   const dev = devConfigOf(loaded)
 
+  if (loaded.config.database && !booleanFlag(context.args, "no-db")) {
+    prepareDevDatabase(loaded, runCommand)
+  }
+
   if (!booleanFlag(context.args, "no-bootstrap") && dev.bootstrap?.length) {
     const exitCode = await runInheritedAsync(dev.bootstrap, {
       cwd: context.root,
@@ -162,13 +167,14 @@ async function startTargets(
 }
 
 export const dev: Command = {
-  usage: "rc dev [service|préréglage ...] [--no-bootstrap]",
+  usage: "rc dev [service|préréglage ...] [--no-db] [--no-bootstrap]",
   summary:
     "démarre les services de dev : menu, ou services et préréglages nommés",
   details: [
     "Sans argument, dans un terminal, un menu propose les services : flèches pour naviguer, espace pour cocher, a pour tout cocher, chiffres pour les préréglages, entrée pour lancer, q pour quitter. Le dernier choix est présélectionné.",
     "Hors terminal, lance le préréglage defaultPreset (sinon tous les services).",
     "Un service lance aussi ses companions. dev.bootstrap tourne avant les services, sauf avec --no-bootstrap.",
+    "Avec une clé database, rc dev prépare d'abord la base de dev (rc db:env puis rc db:migrate), sauf avec --no-db ; un échec est signalé sans bloquer les services.",
   ].join("\n"),
   async run(context) {
     const loaded = loadProjectConfig(context)

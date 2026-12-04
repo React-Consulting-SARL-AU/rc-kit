@@ -3,6 +3,7 @@ import { resolve } from "node:path"
 
 import { audit, checkDeployConfig, checkNaming } from "./commands/checks"
 import type { Command } from "./commands/context"
+import { dbBranch, dbEnv, dbGuard, dbMigrate, dbSeed } from "./commands/db"
 import { deploy } from "./commands/deploy"
 import { dev } from "./commands/dev"
 import { doctor } from "./commands/doctor"
@@ -17,6 +18,11 @@ const COMMANDS: Record<string, Command> = {
   "op:sync": opSync,
   "secrets:push": secretsPush,
   "secrets:check": secretsCheck,
+  "db:env": dbEnv,
+  "db:migrate": dbMigrate,
+  "db:seed": dbSeed,
+  "db:guard": dbGuard,
+  "db:branch": dbBranch,
   deploy,
   dev,
   "check:naming": checkNaming,

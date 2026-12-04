@@ -179,7 +179,7 @@ rc audit --output docs/conformity/audit.md
 
 ### `rc doctor [--fetch]`
 
-Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
+Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, `neonctl` connecté quand `database.provider` vaut `neon`, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
 
 ```bash
 bunx rc doctor
@@ -201,11 +201,11 @@ bun _rc-kit/devkit/cli.ts new client-x --name client-x --prefix cx1 --account pa
 
 Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). La dépendance `@rc/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un `account_id` mal formé et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
 
-### `rc dev [service|préréglage ...] [--no-bootstrap]`
+### `rc dev [service|préréglage ...] [--no-db] [--no-bootstrap]`
 
 Démarre les services de développement déclarés dans `dev.targets` (voir [`docs/rc-config.md`](../docs/rc-config.md)). Sans argument, dans un terminal, un menu propose les services : `↑↓` pour naviguer, `espace` pour cocher, `a` pour tout cocher, `1`-`9` pour un préréglage, `entrée` pour lancer, `q` pour quitter. Le dernier choix est présélectionné (`.turbo/dev-selection.json`). Les services lancés avec un autre (`companions`) démarrent avec lui. Le menu affiche l'`url` de chaque service pour ouvrir l'ensemble d'un coup. Avec des arguments, ou hors terminal, pas de menu : les noms sont des services ou des préréglages, hors terminal c'est `defaultPreset` (sinon tous les services).
 
-`dev.bootstrap` tourne avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine (`node_modules/.bin/turbo`, `turbo.exe` sous Windows). `NO_COLOR` retire les couleurs.
+Avec une clé `database`, `rc dev` prépare d'abord la base de dev (`rc db:env` puis `rc db:migrate`) ; un échec est signalé sans bloquer les services, `--no-db` saute l'étape. `dev.bootstrap` tourne ensuite, avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine (`node_modules/.bin/turbo`, `turbo.exe` sous Windows). `NO_COLOR` retire les couleurs.
 
 Un service hébergé (`host`) ne démarre pas de processus à lui : `rc dev` lance son hôte et lui passe la liste des services hébergés dans `RC_DEV_HOSTED` (séparés par des virgules), que le script `dev` de l'hôte lit pour les exécuter dans son propre processus (plusieurs Workers dans un même `wrangler dev`, environ 1 Go de RAM épargné par Worker). La tâche Turbo `dev` du projet déclare `RC_DEV_HOSTED` dans `passThroughEnv`.
 
@@ -214,6 +214,31 @@ rc dev
 rc dev web
 rc dev app api --no-bootstrap
 ```
+
+### `rc db:env [branche-git]`
+
+Écrit dans `database.envFile` (`.env.local`, créé depuis `.env.example` du même dossier s'il manque) les chaînes de la branche Neon de dev qui correspond à la branche git : `development` pour `main` ou `master`, `feature/<branche>` sinon, créée depuis `development` par `neonctl` avec une date d'expiration. Une branche archivée est acceptée (elle se réveille à la première connexion). Écrit `APP_ENV=local`, `DATABASE_URL` (poolée), `DATABASE_URL_UNPOOLED`, `NEON_BRANCH`, `NEON_PROJECT_ID` et `NEON_PROJECT_NAME`, sans toucher aux autres clés. Demande `neonctl auth`. Sans effet avec `provider: "d1"`.
+
+### `rc db:migrate [--production]` et `rc db:seed [--production]`
+
+Lancent `database.migrate` ou `database.seed` avec `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `APP_ENV` et `RC_DATABASE_TARGET`. Tant que la base répond qu'elle est injoignable (`P1001`, réveil d'une branche Neon), la commande est relancée, six fois au plus.
+
+- Sans option : la base de dev du fichier env, après le garde de `rc db:guard`.
+- `--production` : terminal interactif obligatoire, nom du projet de production à taper, chaîne directe de la branche `main` de `database.neon.production.projectId` lue par `neonctl` et comparée à `endpointId`. Avec D1 : `wrangler d1 migrations apply --remote --env production`.
+
+```bash
+rc db:migrate
+rc db:migrate --production
+rc db:seed --production
+```
+
+### `rc db:guard`
+
+Refuse (code 1) un fichier env local qui viserait la production : `APP_ENV` différent de `local`, `DATABASE_URL` absente, `NEON_BRANCH=main`, projet ou compute de production. À placer devant les commandes destructives du projet (`rc db:guard && prisma migrate dev`).
+
+### `rc db:branch --delete [branche-git]`
+
+Supprime la branche `feature/*` de la branche git (la courante par défaut). Refuse `development` et `main`.
 
 ### Passerelle de dev (`@rc/kit/dev-gateway`)
 
