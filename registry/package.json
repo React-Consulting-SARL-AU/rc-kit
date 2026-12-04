@@ -6,7 +6,7 @@
   "scripts": {
     "build": "bun scripts/registry-deps.ts --check && shadcn build registry.json --output public/r",
     "catalog": "bun scripts/catalog.ts",
-    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
+    "check:types": "tsgo --noEmit --pretty false",
     "format": "vp fmt",
     "lint": "vp lint && vp fmt --check",
     "registry:deps": "bun scripts/registry-deps.ts",

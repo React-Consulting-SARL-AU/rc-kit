@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "bun run db:generate",
-    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
+    "check:types": "tsgo --noEmit --pretty false",
     "db:generate": "prisma generate",
     "db:migrate": "bun scripts/migrate.ts",
     "db:migrate:new": "bun scripts/new-migration.ts",

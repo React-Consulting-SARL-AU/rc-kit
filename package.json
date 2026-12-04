@@ -27,7 +27,7 @@
     "lint": "vp lint && vp fmt --check",
     "lint:fix": "vp lint --fix && vp fmt",
     "format": "vp fmt",
-    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
+    "check:types": "tsgo --noEmit --pretty false",
     "test": "bun test devkit runtime",
     "prepare": "vp config"
   },

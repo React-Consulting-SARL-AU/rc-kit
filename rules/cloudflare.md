@@ -68,7 +68,7 @@ Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (
 | Commande de build | `bun scripts/ensure-rc-kit.ts && bun install --frozen-lockfile --filter <paquet> && bun --cwd=<dossier> run build:cloudflare` |
 | Commande de déploiement | `bun --cwd=<dossier> run deploy:cloudflare` |
 | Commande de version (branches hors production) | `bun --cwd=<dossier> run upload:cloudflare` |
-| Chemins surveillés | `<dossier>/*`, `packages/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` (projet à un seul paquet : `*`) |
+| Chemins surveillés | `<dossier>/*`, `packages/*`, `scripts/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` (projet à un seul paquet : `*`) |
 | Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
 | Jeton | le jeton « Workers Builds » du compte, avec le droit D1 : Edit en plus des droits par défaut |
 

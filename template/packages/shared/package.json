@@ -16,7 +16,7 @@
     "./theme.css": "./src/styles/theme.css"
   },
   "scripts": {
-    "check:types": "tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
+    "check:types": "tsgo --noEmit --pretty false",
     "test": "bun test"
   },
   "dependencies": {

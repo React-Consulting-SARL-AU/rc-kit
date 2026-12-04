@@ -4,7 +4,7 @@ Le poste et le serveur de dev sont partagés : la RAM est une ressource rare. Un
 
 ### Type check
 
-- `tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}` dans chaque `check:types`, avec `"passThroughEnv": ["TSGO_CHECKERS"]` sur la tâche Turbo. Turbo lance les paquets en parallèle : 4 checkers par paquet multiplient la RAM sans gain réel (un projet est passé de 28 Go à 16 Go).
+- `"checkers": 1` dans les `compilerOptions` du tsconfig de base et `tsgo --noEmit --pretty false` dans chaque `check:types` (le shell de Bun sous Windows ne comprend pas `${VAR:-1}`) ; `-- --checkers <n>` pour en demander plus ponctuellement. Turbo lance les paquets en parallèle : 4 checkers par paquet multiplient la RAM sans gain réel (un projet est passé de 28 Go à 16 Go).
 - Un type qui cherche dans une grande union se réécrit en descente d'arbre. Exemple vécu : les clés i18n `TScopedMessageKey` filtraient les 16 000 clés du catalogue par `Extract<…, \`${Ns}.${string}\`>` à chaque `useTranslations`, soit 70 % du type check ; descendre le catalogue segment par segment a divisé le temps par deux.
 - Contraindre un générique par un schéma Zod : `z.core.$ZodType<TOut, TIn>`, jamais `z.ZodType<…>`, qui force la comparaison de toute la classe Zod (−67 % de types créés). À l'exécution, `z.parse(schema, x)` / `z.safeParse(schema, x)` plutôt que les méthodes.
 - Un module importé par un front ne tire pas l'implémentation de l'API : une classe ou un type partagé vit dans son propre fichier, pas dans le module qui crée le client Eden. Vérifier avec `tsgo -p <tsconfig> --listFilesOnly` (un site qui n'appelle pas l'API ne doit lister aucun fichier de `packages/api`).

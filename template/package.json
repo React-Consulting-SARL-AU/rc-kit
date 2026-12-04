@@ -43,7 +43,7 @@
     "lint": "rc check:naming && rc check:deploy-config && vp lint && vp fmt --check",
     "lint:fix": "vp lint --fix && vp fmt",
     "format": "vp fmt",
-    "check:types": "turbo run check:types && tsgo --noEmit --pretty false --checkers ${TSGO_CHECKERS:-1}",
+    "check:types": "turbo run check:types && tsgo --noEmit --pretty false",
     "test": "turbo run test",
     "db:generate": "turbo run db:generate --filter=@tpl/db",
     "db:migrate:new": "bun --cwd=packages/db run db:migrate:new",
