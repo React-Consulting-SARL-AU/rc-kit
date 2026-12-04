@@ -465,6 +465,36 @@ describe("checkWranglerNaming", () => {
   })
 })
 
+describe("external Workers", () => {
+  test("a service binding may target a Worker listed in naming.externalWorkers", () => {
+    const result = check(
+      {
+        name: "adv-web-local",
+        account_id: RC,
+        services: [{ binding: "VITIBO", service: "vtb-admin-local" }],
+      },
+      { role: "web", externalWorkers: ["vtb-admin-local"] }
+    )
+
+    expect(result.violations).toEqual([])
+  })
+
+  test("any other foreign Worker is still refused", () => {
+    const result = check(
+      {
+        name: "adv-web-local",
+        account_id: RC,
+        services: [{ binding: "OTHER", service: "xyz-admin-local" }],
+      },
+      { role: "web", externalWorkers: ["vtb-admin-local"] }
+    )
+
+    expect(result.violations.map((violation) => violation.value)).toEqual([
+      "xyz-admin-local",
+    ])
+  })
+})
+
 describe("naming helpers", () => {
   test("maps Wrangler env keys to environments", () => {
     expect(environmentOfKey(null)).toBe("local")

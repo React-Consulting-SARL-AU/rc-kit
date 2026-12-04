@@ -246,6 +246,7 @@ export interface NamingOptions {
   role: string
   project?: string
   legacy?: readonly string[]
+  externalWorkers?: readonly string[]
   clients?: Readonly<Record<string, string>>
   file?: string
 }
@@ -637,6 +638,10 @@ function checkResources(
   }
 
   for (const service of level.services ?? []) {
+    if (service.service && options.externalWorkers?.includes(service.service)) {
+      continue
+    }
+
     checkWorkerReference(
       collector,
       context,

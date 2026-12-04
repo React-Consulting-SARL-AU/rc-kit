@@ -64,6 +64,7 @@ export function namingForProject(
       role: app,
       project: config.project,
       legacy: config.naming?.legacy,
+      externalWorkers: config.naming?.externalWorkers,
       clients: config.naming?.clients,
       file,
     })

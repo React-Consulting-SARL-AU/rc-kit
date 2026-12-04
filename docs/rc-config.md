@@ -46,6 +46,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | `devEnvFiles[].exclude` | motifs glob des clés à ne pas écrire dans ce fichier |
 | `devEnvFiles[].generate` | clés générées sur le poste si elles n'ont pas de valeur (`BETTER_AUTH_SECRET`) |
 | `naming.legacy[]` | noms de ressources existants hors convention, tolérés par `rc check:naming` |
+| `naming.externalWorkers[]` | Workers d'un autre projet qu'un binding de service peut viser (l'admin Vitibo `vtb-admin-<env>` pour un site client) |
 | `naming.clients` | préfixe de chaque environnement client d'un produit mono-tenant (`{ "<clé env>": "<pfx>" }`) |
 
 Surcharges par poste : `INFISICAL_PROJECT_ID` (projet Infisical), `INFISICAL_ENV_<ENV>` (environnement Infisical, par exemple `INFISICAL_ENV_PRODUCTION=prod-perso`).

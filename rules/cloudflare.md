@@ -48,7 +48,7 @@ Un client supplémentaire d'un produit mono-tenant reçoit son propre préfixe ;
 
 Bindings : `UPPER_SNAKE_CASE`, nommés par usage (`DB`, `MEDIA`, `FILES`, `KV`, `AUTH_KV`, `AI`, `EMAIL`, `API`), limiteurs de débit suffixés `_RATE_LIMITER` (`AUTH_RATE_LIMITER`), Workflows suffixés `_WORKFLOW`, queues `_QUEUE`, Durable Objects en classe PascalCase.
 
-Un nom existant hors convention ne se renomme que si c'est sans risque (ressource locale, Worker sans état) ; sinon il est déclaré dans `naming.legacy` de `rc.config.json` et `rc check:naming` le tolère. Toute nouvelle ressource suit la convention, `rc check:naming` le vérifie (lancé par `bun run lint`). Procédure : skill `cloudflare-naming`.
+Un nom existant hors convention ne se renomme que si c'est sans risque (ressource locale, Worker sans état) ; sinon il est déclaré dans `naming.legacy` de `rc.config.json` et `rc check:naming` le tolère. Toute nouvelle ressource suit la convention, `rc check:naming` le vérifie (lancé par `bun run lint`). Un binding de service vers le Worker d'un autre projet (un site client lié à l'admin Vitibo) déclare ce Worker dans `naming.externalWorkers`. Procédure : skill `cloudflare-naming`.
 
 ### Wrangler
 

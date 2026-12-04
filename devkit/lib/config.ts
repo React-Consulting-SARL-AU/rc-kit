@@ -56,7 +56,11 @@ export interface RcConfig {
   apps: Record<string, AppConfig>
   infisical: InfisicalConfig
   devEnvFiles?: DevEnvFile[]
-  naming?: { legacy?: string[]; clients?: Record<string, string> }
+  naming?: {
+    legacy?: string[]
+    externalWorkers?: string[]
+    clients?: Record<string, string>
+  }
   dev?: DevConfig
 }
 

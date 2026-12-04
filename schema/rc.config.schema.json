@@ -70,6 +70,12 @@
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true
         },
+        "externalWorkers": {
+          "description": "Workers d'un autre projet qu'un binding de service peut viser (par exemple l'admin Vitibo pour un site client).",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "clients": {
           "description": "Préfixe de chaque client d'un produit mono-tenant, par clé d'environnement Wrangler.",
           "type": "object",
