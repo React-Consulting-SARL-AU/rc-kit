@@ -24,3 +24,10 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | Tests | `bun test` |
 
 Décisions tranchées (novembre 2026) : Prisma plutôt que Drizzle, Base UI plutôt que Radix ou du flottant maison, Vite+ plutôt que Biome/Ultracite. Un projet qui diverge encore est en dette de conformité, pas en exception.
+
+### Données de référence (boîtes mail, rôles, produits, organisation plateforme)
+
+- Une ligne dont le code dépend se déclare dans le code **et** s'insère par une migration SQL versionnée, jouée automatiquement au déploiement (`INSERT … ON CONFLICT DO NOTHING`). Jamais par un seed de production, un script lancé à la main ou une requête directe.
+- Une valeur qui change selon l'environnement (domaine mail…) se lit dans une ligne déjà présente de la même table, jamais depuis une variable du poste : une variable manquante retombe sur la valeur locale et écrit des doublons en production.
+- Une correction de données (doublon, valeur fausse) suit le même chemin : une migration qui ne touche que les lignes en cause, testée d'abord sur une branche jetable de la base de dev qui reproduit l'état de production.
+- Le seed ne sert qu'à amorcer une base vide et aux données de démonstration ; `rc db:seed --production` reste exceptionnel.

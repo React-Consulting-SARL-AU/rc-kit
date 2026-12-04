@@ -221,7 +221,7 @@ rc dev app api --no-bootstrap
 
 ### `rc db:migrate [--production]` et `rc db:seed [--production]`
 
-Lancent `database.migrate` ou `database.seed` avec `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `APP_ENV` et `RC_DATABASE_TARGET`. Tant que la base répond qu'elle est injoignable (`P1001`, réveil d'une branche Neon), la commande est relancée, six fois au plus.
+Lancent `database.migrate` ou `database.seed` avec `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `APP_ENV` et `RC_DATABASE_TARGET`, plus `ENVIRONMENT=production` avec `--production` (le code partagé avec les Workers se croit sinon en local). Tant que la base répond qu'elle est injoignable (`P1001`, réveil d'une branche Neon), la commande est relancée, six fois au plus.
 
 - Sans option : la base de dev du fichier env, après le garde de `rc db:guard`.
 - `--production` : terminal interactif obligatoire, nom du projet de production à taper, chaîne directe de la branche `main` de `database.neon.production.projectId` lue par `neonctl` et comparée à `endpointId`. Avec D1 : `wrangler d1 migrations apply --remote --env production`.

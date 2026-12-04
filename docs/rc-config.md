@@ -76,7 +76,7 @@ Un projet a toujours deux bases séparées :
 - **Production** : un projet Neon à la seule branche `main` (ou la base D1 de l'environnement `production`).
 - **Dev** : un autre projet Neon, `<production>-dev`. Sa branche `main` porte le schéma et le seed de base et reste réservée à une future préproduction ; personne ne la vise depuis un poste. La branche `development`, enfant de `main`, sert au poste sur la branche git `main` ; toute autre branche git obtient `feature/<branche>`, enfant de `development`, qui expire au bout de `featureBranchTtlDays` jours.
 
-`rc dev` prépare la base avant les services (`rc db:env` puis `rc db:migrate`). Les commandes de production (`rc db:migrate --production`, `rc db:seed --production`) exigent un terminal, font taper le nom du projet de production et lisent la chaîne par `neonctl` sur `database.neon.production`, jamais depuis le fichier env : aucune chaîne de production n'est stockée sur le poste.
+`rc dev` prépare la base avant les services (`rc db:env` puis `rc db:migrate`). Les commandes de production (`rc db:migrate --production`, `rc db:seed --production`) exigent un terminal, font taper le nom du projet de production et lisent la chaîne par `neonctl` sur `database.neon.production`, jamais depuis le fichier env : aucune chaîne de production n'est stockée sur le poste. Les données de référence (boîtes mail, rôles…) ne passent jamais par ce seed : elles sont insérées par une migration SQL jouée au déploiement (règle « Données de référence » de `rules/stack.md`).
 
 ```jsonc
 "database": {

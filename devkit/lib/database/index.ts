@@ -242,6 +242,7 @@ export function targetEnv(
   return {
     ...base,
     APP_ENV: "production",
+    ENVIRONMENT: "production",
     DATABASE_URL: url,
     DATABASE_URL_UNPOOLED: url,
   }

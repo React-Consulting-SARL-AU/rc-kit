@@ -139,6 +139,7 @@ describe("targetEnv", () => {
 
     expect(targetEnv(loaded, "production", runner)).toMatchObject({
       APP_ENV: "production",
+      ENVIRONMENT: "production",
       DATABASE_URL: prod,
       RC_DATABASE_TARGET: "production",
     })
