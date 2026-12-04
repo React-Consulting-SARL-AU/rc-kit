@@ -1,0 +1,13 @@
+## Erreurs (Sentry)
+
+- Sentry région UE (`https://de.sentry.io/`). Organisation de l'entité : `react-consulting-sarl-au-0x` (React Consulting SARL AU) ou `paperlessia-sarl` (Paperlessia SARL). Un projet Sentry par Worker, nommé `<pfx>-<rôle>` (`gio-admin`, `gio-web`). La clé `sentry` de `rc.config.json` donne l'organisation et le projet de chaque app.
+- Code commun : `@rc/kit/observability/*`, sans dépendance au SDK (le projet déclare `@sentry/cloudflare`, `@sentry/browser` et `@sentry/cli` dans le workspace qui s'en sert, `@rc/kit` en `link:` relatif comme pour `@rc/kit/ai`).
+  - `server` : `serverErrorOptions({ service, env, release, allowlists })` pour `withSentry` / `instrumentDurableObjectWithSentry`, `reportableContext(context)` pour une erreur attrapée. Actif seulement avec `ENVIRONMENT=production` et un `SENTRY_DSN`.
+  - `browser` : `browserErrorOptions({ dsn, front, release })` pour `init` de `@sentry/browser`, chargé à la demande après le démarrage, production seulement.
+  - `tunnel` : `handleErrorTunnel(request, { allowedDsns, enabled, waitUntil })` sur `POST /api/telemetry/errors` de chaque Worker qui sert un front. Le navigateur ne parle jamais à Sentry : le Worker réanonymise et ne relaie qu'aux DSN de `SENTRY_TUNNEL_DSNS`, sans IP ni agent utilisateur.
+  - `anonymize` : rien d'identifiant ne part (compte, e-mail, IP, URL brute, query string, fil d'Ariane). Tags et contexte passent par liste blanche ; un projet l'étend par `allowlists`, jamais avec un identifiant.
+- Le projet garde une couche mince : `packages/shared/src/observability/server-errors.ts` (`withErrorTracking(service, handler)`, `reportServerError(error, context)`) et un `initErrorReporting({ dsn, front })` côté navigateur.
+- Variables publiques, dans les `vars` de `env.production` (vides au niveau local) : `SENTRY_DSN` (Worker), `SENTRY_TUNNEL_DSNS` (DSN de son front), `PUBLIC_SENTRY_DSN` (Astro) ou `VITE_SENTRY_DSN` (TanStack Start), injectées dans le bundle navigateur au build par `scripts/deployed-public-env.ts` (copié de `template/scripts/`), qui lit les `vars` de l'environnement Wrangler construit.
+- Release = commit du build : `scripts/build-commit-sha.ts` (copié de `template/scripts/`) injecté en `__RC_BUILD_SHA__` (`define` Vite ou `--define` Wrangler).
+- Source maps : build en `sourcemap: "hidden"`, puis `bun ../../scripts/upload-sourcemaps.ts --app <app> --directory <sortie> [--delete-maps]` à la fin de `build:cloudflare` (`--delete-maps` sur les assets publics). Le script, copié tel quel de `template/scripts/`, lit `rc.config.json` ; dans Workers Builds il échoue sans `SENTRY_AUTH_TOKEN` (voir `secrets.md`), en local il saute l'envoi.
+- Alertes, membres et règles de regroupement se règlent dans Sentry, pas dans le dépôt.

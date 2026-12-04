@@ -17,6 +17,7 @@ packages/shared  origines et ports, clés Turnstile publiques, contrat des messa
 
 - Le site lit tout par le binding `API` (`apps/web/src/lib/api.ts`). Le formulaire poste sur `POST /api/messages` du site, qui valide le contrat (`@tpl/shared/messages`) et relaie au binding ; `GET /media/*` est relayé de la même façon.
 - L'admin route lui-même `/media/*`, `/api/auth/*` et `/api/*` (`apps/admin/src/worker.ts`) et crée un client Prisma par requête depuis `DB` (`withPrismaClient`) ; le reste du code le lit par `prisma` de `packages/api/src/lib/context.ts`.
+- Erreurs (Sentry, `rules/observability.md`) : chaque Worker est enveloppé par `withErrorTracking` et relaie le navigateur par `POST /api/telemetry/errors` ; couche mince dans `packages/shared/src/observability/`, inactive hors production.
 - Thème : `packages/shared/src/styles/theme.css` relie les tokens sémantiques à la palette (neutre par défaut), importé par les deux apps.
 
 ## Commandes

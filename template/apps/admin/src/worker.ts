@@ -1,6 +1,14 @@
 import { serveMedia } from "@tpl/api/media"
 import { createD1PrismaClient } from "@tpl/db/d1"
 import { withPrismaClient } from "@tpl/db/scope"
+import {
+  ERROR_TUNNEL_PATH,
+  serveErrorTunnel,
+} from "@tpl/shared/observability/error-tunnel"
+import {
+  reportServerError,
+  withErrorTracking,
+} from "@tpl/shared/observability/server-errors"
 import serverEntry from "@tanstack/react-start/server-entry"
 import { withSecurityHeaders } from "./lib/security-headers"
 
@@ -21,11 +29,31 @@ function isAuthPath(pathname: string): boolean {
   return pathname === "/api/auth" || pathname.startsWith("/api/auth/")
 }
 
+function failureResponse(request: Request, error: unknown): Response {
+  const { pathname } = new URL(request.url)
+
+  reportServerError(error, {
+    method: request.method,
+    route: pathname,
+    surface: pathname.startsWith("/api/") ? "api" : "render",
+  })
+
+  return new Response("Internal Server Error", {
+    headers: { "cache-control": "no-store" },
+    status: 500,
+  })
+}
+
 async function route(
   request: Request,
+  env: Cloudflare.Env,
   ctx: ExecutionContext
 ): Promise<Response> {
   const { pathname } = new URL(request.url)
+
+  if (pathname === ERROR_TUNNEL_PATH) {
+    return await serveErrorTunnel(request, env, ctx)
+  }
 
   if (pathname.startsWith("/media/")) {
     return await serveMedia(request, ctx)
@@ -43,12 +71,12 @@ async function route(
   return await serverEntry.fetch(request)
 }
 
-export default {
+export default withErrorTracking("tpl-admin", {
   async fetch(request, env, ctx) {
     const response = withSecurityHeaders(
       await withPrismaClient(createD1PrismaClient(env.DB), () =>
-        route(request, ctx)
-      )
+        route(request, env, ctx)
+      ).catch((error: unknown) => failureResponse(request, error))
     )
 
     if (!new URL(request.url).pathname.startsWith("/media/")) {
@@ -57,4 +85,4 @@ export default {
 
     return response
   },
-} satisfies ExportedHandler<Cloudflare.Env>
+} satisfies ExportedHandler<Cloudflare.Env>)

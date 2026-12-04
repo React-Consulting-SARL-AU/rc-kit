@@ -16,6 +16,10 @@ declare namespace Cloudflare {
     EMAIL_FROM: string
     /** Comma-separated: the only addresses that receive a sign-in link. */
     ADMIN_EMAILS: string
+    /** Empty outside production: server errors stay local. */
+    SENTRY_DSN?: string
+    /** Comma-separated DSNs the browser error tunnel may relay to. */
+    SENTRY_TUNNEL_DSNS?: string
   }
 }
 

@@ -56,6 +56,33 @@
         }
       }
     },
+    "sentry": {
+      "description": "Organisation et projets Sentry (noms non secrets) : scripts/upload-sourcemaps.ts y lit où envoyer les source maps de chaque app.",
+      "type": "object",
+      "required": ["org", "projects"],
+      "additionalProperties": false,
+      "properties": {
+        "org": {
+          "description": "Slug de l'organisation Sentry.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "url": {
+          "description": "Région Sentry, https://de.sentry.io/ par défaut.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "projects": {
+          "description": "Slug du projet Sentry par app (clé de apps).",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        }
+      }
+    },
     "devEnvFiles": {
       "type": "array",
       "items": { "$ref": "#/$defs/devEnvFile" }

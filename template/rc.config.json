@@ -1,12 +1,16 @@
 {
   "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
   "project": "rc-template",
-  "kit": ">=0.3.0",
+  "kit": ">=0.10.0",
   "prefix": "tpl",
   "account": "react-consulting",
   "apps": {
     "admin": { "path": "apps/admin" },
     "web": { "path": "apps/web", "dependsOn": ["admin"] }
+  },
+  "sentry": {
+    "org": "react-consulting-sarl-au-0x",
+    "projects": { "admin": "tpl-admin", "web": "tpl-web" }
   },
   "infisical": {
     "projectId": "00000000-0000-0000-0000-000000000000"

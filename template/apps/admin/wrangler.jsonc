@@ -37,6 +37,9 @@
     "ADMIN_URL": "http://localhost:3000",
     "EMAIL_FROM": "no-reply@example.com",
     "ADMIN_EMAILS": "admin@example.com",
+    "SENTRY_DSN": "",
+    "SENTRY_TUNNEL_DSNS": "",
+    "VITE_SENTRY_DSN": "",
   },
   // Secrets come from .dev.vars (`rc op:sync` or `bun run bootstrap:local`); wrangler loads only those listed.
   "secrets": {
@@ -76,6 +79,10 @@
         "ADMIN_URL": "https://admin.example.com",
         "EMAIL_FROM": "no-reply@example.com",
         "ADMIN_EMAILS": "admin@example.com",
+        // The DSN of the Sentry project tpl-admin, the same in all three.
+        "SENTRY_DSN": "",
+        "SENTRY_TUNNEL_DSNS": "",
+        "VITE_SENTRY_DSN": "",
       },
       "secrets": {
         "required": ["BETTER_AUTH_SECRET", "TURNSTILE_SECRET_KEY"],

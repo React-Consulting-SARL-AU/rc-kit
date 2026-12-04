@@ -20,6 +20,10 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
       "production": "prod"
     }
   },
+  "sentry": {
+    "org": "react-consulting-sarl-au-0x",
+    "projects": { "admin": "gio-admin", "web": "gio-web" }
+  },
   "devEnvFiles": [
     { "path": "apps/admin/.dev.vars" },
     { "path": "apps/web/.env", "include": ["PUBLIC_*"] }
@@ -40,6 +44,9 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | `apps.<nom>.dependsOn` | Workers à déployer avant celui-ci (binding de service) ; `rc deploy all` respecte cet ordre |
 | `infisical.projectId` | identifiant (UUID) du projet Infisical qui porte les secrets ; obligatoire, non secret. `rc op:sync` et `rc secrets:push` le lisent |
 | `infisical.environments` | slug de l'environnement Infisical par clé d'environnement rc. Par défaut : `dev` → `dev`, `production` → `prod`, toute autre clé → la même clé. Un client d'un produit mono-tenant (`"acme"`) pointe vers `"<projet>-acme"` |
+| `sentry.org` | slug de l'organisation Sentry de l'entité ; lu par `scripts/upload-sourcemaps.ts` |
+| `sentry.url` | région Sentry, `https://de.sentry.io/` par défaut |
+| `sentry.projects.<app>` | slug du projet Sentry de chaque app (clé de `apps`), cible de ses source maps |
 | `devEnvFiles[]` | fichiers écrits par `rc op:sync` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
 | `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand Infisical leur donne une valeur (en plus de `secrets.required`) |
 | `apps.<nom>.localOnlyBindings[]` | bindings du niveau local qu'aucun déploiement ne déclare (base d'un site de démonstration) : `rc check:deploy-config` ne les exige pas dans `env.<nom>` et refuse qu'un déploiement les déclare |

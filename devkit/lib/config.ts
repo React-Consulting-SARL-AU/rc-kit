@@ -48,6 +48,12 @@ export interface InfisicalConfig {
   environments?: Record<string, string>
 }
 
+export interface SentryConfig {
+  org: string
+  url?: string
+  projects: Record<string, string>
+}
+
 export interface RcConfig {
   project: string
   kit?: string
@@ -55,6 +61,7 @@ export interface RcConfig {
   account: Account
   apps: Record<string, AppConfig>
   infisical: InfisicalConfig
+  sentry?: SentryConfig
   devEnvFiles?: DevEnvFile[]
   naming?: {
     legacy?: string[]

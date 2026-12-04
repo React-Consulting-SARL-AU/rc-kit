@@ -9,6 +9,9 @@
     "./locales": "./src/locales.ts",
     "./message-rules": "./src/message-rules.ts",
     "./messages": "./src/messages.ts",
+    "./observability/error-reporting": "./src/observability/error-reporting.ts",
+    "./observability/error-tunnel": "./src/observability/error-tunnel.ts",
+    "./observability/server-errors": "./src/observability/server-errors.ts",
     "./project": "./src/project.ts",
     "./theme.css": "./src/styles/theme.css"
   },
@@ -17,6 +20,9 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@rc/kit": "link:../../..",
+    "@sentry/browser": "^11.23.0",
+    "@sentry/cloudflare": "^11.23.0",
     "zod": "catalog:"
   },
   "devDependencies": {

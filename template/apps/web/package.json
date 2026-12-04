@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "MIMALLOC_ALLOW_THP=0 astro dev",
     "build": "astro build",
-    "build:cloudflare": "astro build",
+    "build:cloudflare": "astro build && bun ../../scripts/upload-sourcemaps.ts --app web --directory dist/client --delete-maps && bun ../../scripts/upload-sourcemaps.ts --app web --directory dist/server",
     "preview": "astro preview",
-    "check:types": "astro-check",
+    "check:types": "astro sync && astro-check",
     "deploy:cloudflare": "wrangler deploy",
     "upload:cloudflare": "wrangler versions upload"
   },
@@ -22,6 +22,7 @@
     "@cloudflare/workers-types": "catalog:",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
+    "@sentry/cli": "^3.8.2",
     "@tailwindcss/vite": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

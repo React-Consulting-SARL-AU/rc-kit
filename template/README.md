@@ -37,7 +37,9 @@ bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titr
 
 4. **Domaine** : remplacer `example.com` dans `packages/shared/src/edge/origins.ts` et dans `env.production` des deux `wrangler.jsonc` (routes, `PUBLIC_SITE_URL`, `ADMIN_URL`, `EMAIL_FROM`), ainsi que `ADMIN_EMAILS`.
 
-5. **Mise en production**
+5. **Sentry** : créer les projets `<pfx>-admin` et `<pfx>-web` dans l'organisation de `sentry.org` (`rc.config.json`), coller le DSN de chacun dans `SENTRY_DSN`, `SENTRY_TUNNEL_DSNS` et `VITE_SENTRY_DSN` / `PUBLIC_SENTRY_DSN` d'`env.production` de son `wrangler.jsonc`, puis mettre `SENTRY_AUTH_TOKEN` dans l'environnement `prod` d'Infisical et en variable de build Workers Builds des deux Workers.
+
+6. **Mise en production**
 
    ```bash
    bun run secrets:push admin production

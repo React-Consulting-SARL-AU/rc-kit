@@ -1,6 +1,6 @@
 {
   "name": "@rc/kit",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Règles, composants, outillage et modèle de départ communs aux projets React Consulting",
   "license": "MIT",
@@ -16,6 +16,10 @@
     "./naming": "./devkit/lib/naming.ts",
     "./dev-gateway": "./devkit/lib/dev-gateway.ts",
     "./ai": "./runtime/ai.ts",
+    "./observability/anonymize": "./runtime/observability/anonymize.ts",
+    "./observability/browser": "./runtime/observability/browser.ts",
+    "./observability/server": "./runtime/observability/server.ts",
+    "./observability/tunnel": "./runtime/observability/tunnel.ts",
     "./rc.config.schema.json": "./schema/rc.config.schema.json",
     "./package.json": "./package.json"
   },

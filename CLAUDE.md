@@ -9,7 +9,7 @@ rules/            règles communes, importées par les projets (@../_rc-kit/rule
 registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (paquet à part)
 devkit/           CLI rc (bin de @rc/kit) : op:sync, secrets:push, secrets:check, deploy, check:naming, check:deploy-config, audit, doctor, registry, new, dev ; passerelle de dev (@rc/kit/dev-gateway)
 presets/          preset Vite+ (@rc/kit/vite-plus)
-runtime/          code d'exécution des Workers, sans module Node (@rc/kit/ai)
+runtime/          code d'exécution des Workers, sans module Node (@rc/kit/ai, @rc/kit/observability/*)
 schema/           schéma JSON de rc.config.json
 template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace)
 claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)

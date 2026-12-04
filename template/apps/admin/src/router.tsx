@@ -1,8 +1,13 @@
+import { initErrorReporting } from "@tpl/shared/observability/error-reporting"
 import { QueryClient } from "@tanstack/react-query"
 import { createRouter } from "@tanstack/react-router"
 import { routeTree } from "./routeTree.gen"
 
 export function getRouter() {
+  if (typeof document !== "undefined") {
+    initErrorReporting({ dsn: import.meta.env.VITE_SENTRY_DSN, front: "admin" })
+  }
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { staleTime: 30_000, refetchOnWindowFocus: false },

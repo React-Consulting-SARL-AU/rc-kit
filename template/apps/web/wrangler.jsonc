@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "tpl-web-local",
   "account_id": "00000000000000000000000000000000",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
@@ -13,6 +14,12 @@
   // The top level is local development; production is env.production, which inherits no binding and no var.
   // The site reads everything through the admin Worker, which alone holds D1, R2 and the secrets.
   "services": [{ "binding": "API", "service": "tpl-admin-local" }],
+  "vars": {
+    "ENVIRONMENT": "local",
+    "SENTRY_DSN": "",
+    "SENTRY_TUNNEL_DSNS": "",
+    "PUBLIC_SENTRY_DSN": "",
+  },
   "env": {
     "production": {
       "observability": {
@@ -26,6 +33,13 @@
         { "pattern": "www.example.com", "custom_domain": true },
       ],
       "services": [{ "binding": "API", "service": "tpl-admin-prod" }],
+      "vars": {
+        "ENVIRONMENT": "production",
+        // The DSN of the Sentry project tpl-web, the same in all three.
+        "SENTRY_DSN": "",
+        "SENTRY_TUNNEL_DSNS": "",
+        "PUBLIC_SENTRY_DSN": "",
+      },
     },
   },
 }

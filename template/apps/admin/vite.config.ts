@@ -10,14 +10,30 @@ import tailwindcss from "@tailwindcss/vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite-plus"
+import { resolveBuildCommitSha } from "../../scripts/build-commit-sha"
+import { readDeployedPublicEnv } from "../../scripts/deployed-public-env"
 
 const ADMIN_DIR = fileURLToPath(new URL(".", import.meta.url))
 
 // Found only on the first render, they would make Vite re-optimize mid-request and serve a 500 once.
 const EAGER_DEPS = ["@base-ui/react/tooltip"]
 
+function deployedPublicDefines(command: string): Record<string, string> {
+  const publicEnv =
+    command === "serve" ? {} : readDeployedPublicEnv(ADMIN_DIR, "VITE_")
+
+  return Object.fromEntries(
+    Object.entries(publicEnv).map(([key, value]) => [
+      `import.meta.env.${key}`,
+      JSON.stringify(value),
+    ])
+  )
+}
+
 export default defineConfig(({ command }) => ({
   define: {
+    ...deployedPublicDefines(command),
+    __RC_BUILD_SHA__: JSON.stringify(resolveBuildCommitSha()),
     "import.meta.env.VITE_TURNSTILE_SITE_KEY": JSON.stringify(
       command === "serve" ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY
     ),
