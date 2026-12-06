@@ -128,6 +128,8 @@ describe("migrateToKitPackage", () => {
         devDependencies: { "@rc/kit": "link:../_rc-kit" },
       },
       "rc.config.json": '{ "project": "contoso-api", "kit": ">=0.10.0" }\n',
+      "vite.config.ts":
+        'import { resolveBuildCommitSha } from "./scripts/lib/build-commit-sha.ts"\n',
     })
 
     migrateToKitPackage({ root, kitVersion: "0.13.0" })
@@ -138,6 +140,9 @@ describe("migrateToKitPackage", () => {
 
     expect(manifest.scripts["build:cloudflare"]).toBe(
       "wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(rc build:sha)"
+    )
+    expect(readFileSync(join(root, "vite.config.ts"), "utf8")).toBe(
+      'import { resolveBuildCommitSha } from "@react-consulting/rc-kit/build"\n'
     )
   })
 

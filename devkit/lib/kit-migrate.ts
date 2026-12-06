@@ -53,7 +53,7 @@ const SCRIPT_REWRITES: [RegExp, string][] = [
   [/\brc op:sync\b/g, "rc secrets:pull"],
 ]
 const BUILD_IMPORT_RE =
-  /(["'])(?:\.\.?\/)+scripts\/(?:build-commit-sha|deployed-public-env)(?:\.ts)?\1/g
+  /(["'])(?:\.\.?\/)+scripts\/(?:lib\/)?(?:build-commit-sha|deployed-public-env)(?:\.ts)?\1/g
 const TOOL_CONFIGS = ["biome.json", "biome.jsonc", "tsconfig.json"]
 const TOOL_IGNORE_ENTRY_RE = /"!(?:\.\/)?scripts\/[^"]+"/g
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte|jsonc)$/
