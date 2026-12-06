@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.14.5](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.4...v0.14.5) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** sentry-expo-upload-sourcemaps n'est pas l'ancien script ([ed393cd](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/ed393cd7d238b1fc28e17538da3459f7d0de593c))
+
 ## [0.14.4](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.3...v0.14.4) (2026-12-06)
 
 ### Bug Fixes
