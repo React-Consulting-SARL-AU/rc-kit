@@ -308,10 +308,28 @@ function appsByPath(root: string): Map<string, string> {
   )
 }
 
+type ManifestDir = { dir: string; rel: string; installed: boolean }
+
+// An app of rc.config.json outside the workspaces (a second Worker of a single-package project) runs from the root's install.
+function manifestDirs(root: string): ManifestDir[] {
+  const workspaces = listWorkspaces(root).map((workspace) => ({
+    dir: workspace.dir,
+    rel: workspace.rel,
+    installed: true,
+  }))
+  const known = new Set(workspaces.map((workspace) => workspace.rel))
+  const outsideApps = [...appsByPath(root).keys()]
+    .filter((rel) => !known.has(rel) && rel !== "")
+    .map((rel) => ({ dir: join(root, rel), rel, installed: false }))
+    .filter((app) => existsSync(join(app.dir, "package.json")))
+
+  return [...workspaces, ...outsideApps]
+}
+
 function migrateManifests(migration: Migration, spec: string): void {
   const apps = appsByPath(migration.root)
 
-  for (const workspace of listWorkspaces(migration.root)) {
+  for (const workspace of manifestDirs(migration.root)) {
     const file = join(workspace.dir, "package.json")
     const before = readFileSync(file, "utf8")
     const pkg = JSON.parse(before) as Manifest
@@ -330,7 +348,7 @@ function migrateManifests(migration: Migration, spec: string): void {
     const dependencyNotes = rewriteDependencies(
       pkg,
       spec,
-      workspace.rel !== "." && usesRc(pkg)
+      workspace.installed && workspace.rel !== "." && usesRc(pkg)
     )
     const notes = [...dependencyNotes, ...catalogNotes, ...scriptNotes]
 
@@ -508,7 +526,7 @@ function migratedText(file: string): string {
 function referencingFiles(root: string): string[] {
   return [
     ...sourceFiles(root),
-    ...listWorkspaces(root).map((workspace) =>
+    ...manifestDirs(root).map((workspace) =>
       join(workspace.dir, "package.json")
     ),
   ]

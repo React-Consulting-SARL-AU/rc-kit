@@ -52,6 +52,35 @@ function legacyProject(): string {
 }
 
 describe("migrateToKitPackage", () => {
+  test("an app outside the workspaces is migrated without its own kit dependency", () => {
+    const root = writeTree(tempDir(), {
+      "package.json": {
+        name: "contoso-books",
+        devDependencies: { "@rc/kit": "link:../_rc-kit" },
+      },
+      "workers/jobs/package.json": {
+        name: "contoso-jobs",
+        scripts: {
+          "build:cloudflare":
+            "wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(bun ../../scripts/build-commit-sha.ts) && bun ../../scripts/upload-sourcemaps.ts --app jobs --directory dist",
+        },
+      },
+      "rc.config.json":
+        '{ "project": "contoso-books", "kit": ">=0.10.0", "apps": { "web": { "path": "." }, "jobs": { "path": "workers/jobs" } } }\n',
+    })
+
+    migrateToKitPackage({ root, kitVersion: "0.13.0" })
+
+    const jobs = JSON.parse(
+      readFileSync(join(root, "workers/jobs/package.json"), "utf8")
+    )
+
+    expect(jobs.scripts["build:cloudflare"]).toBe(
+      "wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(rc build:sha) && rc sentry:sourcemaps --app jobs --directory dist"
+    )
+    expect(jobs.devDependencies).toBeUndefined()
+  })
+
   test("a Wrangler build reads its commit from rc build:sha", () => {
     const root = writeTree(tempDir(), {
       "package.json": {
