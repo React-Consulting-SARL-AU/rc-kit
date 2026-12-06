@@ -52,6 +52,42 @@ function legacyProject(): string {
 }
 
 describe("migrateToKitPackage", () => {
+  test("a script only named in ignore lists is removed, with its entries", () => {
+    const root = writeTree(tempDir(), {
+      "package.json": {
+        name: "contoso-site",
+        devDependencies: { "@rc/kit": "link:../_rc-kit" },
+      },
+      "biome.jsonc":
+        '{\n  "files": {\n    "includes": [\n      "**",\n      "!scripts/ensure-rc-kit.ts",\n      "!scripts/on-workers-ci.ts"\n    ]\n  }\n}\n',
+      "tsconfig.json":
+        '{\n  "exclude": [\n    "dist",\n    "scripts/upload-sourcemaps.ts"\n  ]\n}\n',
+      "rc.config.json": '{ "project": "contoso-site", "kit": ">=0.10.0" }\n',
+      "scripts/ensure-rc-kit.ts": "",
+      "scripts/on-workers-ci.ts": "",
+      "scripts/upload-sourcemaps.ts":
+        'import { resolveBuildCommitSha } from "./build-commit-sha"\n',
+      "scripts/build-commit-sha.ts": "",
+    })
+
+    migrateToKitPackage({ root, kitVersion: "0.13.0" })
+
+    for (const script of [
+      "on-workers-ci",
+      "upload-sourcemaps",
+      "build-commit-sha",
+    ]) {
+      expect(existsSync(join(root, `scripts/${script}.ts`))).toBe(false)
+    }
+
+    expect(readFileSync(join(root, "biome.jsonc"), "utf8")).toBe(
+      '{\n  "files": {\n    "includes": [\n      "**"\n    ]\n  }\n}\n'
+    )
+    expect(readFileSync(join(root, "tsconfig.json"), "utf8")).toBe(
+      '{\n  "exclude": [\n    "dist"\n  ]\n}\n'
+    )
+  })
+
   test("an app outside the workspaces is migrated without its own kit dependency", () => {
     const root = writeTree(tempDir(), {
       "package.json": {

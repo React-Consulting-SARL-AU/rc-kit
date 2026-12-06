@@ -54,6 +54,8 @@ const SCRIPT_REWRITES: [RegExp, string][] = [
 ]
 const BUILD_IMPORT_RE =
   /(["'])(?:\.\.?\/)+scripts\/(?:build-commit-sha|deployed-public-env)(?:\.ts)?\1/g
+const TOOL_CONFIGS = ["biome.json", "biome.jsonc", "tsconfig.json"]
+const TOOL_IGNORE_ENTRY_RE = /"!(?:\.\/)?scripts\/[^"]+"/g
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte|jsonc)$/
 const DOC_EXTENSIONS = /\.mdx?$|\.example$/
 const STALE_DOC_RE =
@@ -538,7 +540,7 @@ function stillUsedScripts(
 ): Set<string> {
   const texts = referencingFiles(migration.root).map((file) => ({
     rel: migration.rel(file),
-    text: migratedText(file),
+    text: migratedText(file).replace(TOOL_IGNORE_ENTRY_RE, ""),
   }))
   const kept = new Set<string>()
   let changed = true
@@ -590,6 +592,43 @@ function removeLegacyScripts(migration: Migration): void {
       )
     } else {
       migration.remove(join(migration.root, script), replaced[script] ?? "")
+    }
+  }
+
+  const removed = [
+    LEGACY_SCRIPTS.bootstrap,
+    ...candidates.filter((script) => !kept.has(script)),
+  ]
+
+  dropToolEntries(migration, removed)
+}
+
+// Lint and TypeScript configs list the old scripts in their ignore lists: an entry for a removed file is dropped.
+function dropToolEntries(migration: Migration, scripts: string[]): void {
+  for (const name of TOOL_CONFIGS) {
+    const file = join(migration.root, name)
+
+    if (!existsSync(file)) {
+      continue
+    }
+
+    const text = readFileSync(file, "utf8")
+    const next = text
+      .split("\n")
+      .filter((line) => {
+        const entry = line.trim().match(/^"!?(?:\.\/)?([^"]+)",?$/)?.[1]
+
+        return !entry || !scripts.includes(entry)
+      })
+      .join("\n")
+      .replace(/,(\s*\n\s*[\]}])/g, "$1")
+
+    if (next !== text) {
+      migration.write(
+        file,
+        next,
+        "anciens scripts retirés des listes d'exclusion"
+      )
     }
   }
 }
