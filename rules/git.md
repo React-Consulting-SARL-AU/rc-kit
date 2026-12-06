@@ -1,6 +1,6 @@
 ## Git
 
-- Ne commit et ne pousse que sur demande explicite. Tester en local ou en production est un choix de test, pas un ordre de committer.
+- Commit et push sont permis quand la tâche les rend nécessaires, sans demande à chaque fois ; ne jamais committer ce qui n'a pas été modifié pour la tâche (changements en cours d'un autre travail). Tester en local ou en production ne vaut pas ordre de committer.
 - Jamais `--force` ni `--no-verify` sauf demande explicite.
 - Message de commit dans la convention du dépôt ; avant un commit, `bun run lint:fix`.
 - Dépôts : l'organisation GitHub suit l'entité du projet (`React-Consulting-SARL-AU` pour React Consulting SARL AU, `paperlessia-sarl` pour Paperlessia SARL, voir `cloudflare.md`). Ne pas pousser un dépôt d'une entité vers l'organisation de l'autre.

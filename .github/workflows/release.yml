@@ -1,0 +1,72 @@
+name: Release du kit
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Releases queue up: a release is never cut short halfway between npm and the release commit.
+concurrency:
+  group: kit-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  disabled:
+    name: Release désactivée
+    if: vars.KIT_RELEASE_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain
+        run: echo "::notice title=Release du kit désactivée::La variable de dépôt KIT_RELEASE_ENABLED ne vaut pas true, rien n'est publié. Mettez-la à true une fois l'organisation npm react-consulting et son trusted publisher prêts."
+
+  release:
+    name: Tester et publier le kit
+    if: vars.KIT_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@11
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck the kit
+        run: bun run check:types
+
+      - name: Test the kit
+        run: bun run test
+
+      # npm sets up trusted publishing only on a package that exists: its first publish needs a token, removed once trusted publishing is set.
+      - name: Use the first-publish token
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set "//registry.npmjs.org/:_authToken" "$NPM_TOKEN"
+          fi
+
+      - name: Release
+        run: bun run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

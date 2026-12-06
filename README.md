@@ -60,7 +60,20 @@ Depuis le dossier qui contient `_rc-kit` et les projets :
 bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>"
 ```
 
+## Publication npm
+
+Le paquet `@react-consulting/kit` se publie depuis `main` par `.github/workflows/release.yml` (semantic-release) : chaque commit `feat` ou `fix` crée une version, un tag `v<version>`, une entrée de `CHANGELOG.md` et une release GitHub. Le workflow ne publie rien tant que la variable de dépôt `KIT_RELEASE_ENABLED` ne vaut pas `true`.
+
+Mise en place, une fois :
+
+1. Organisation npm `react-consulting`, paquet `@react-consulting/kit` publié une première fois avec le secret `NPM_TOKEN` (jeton de publication, supprimé ensuite).
+2. Sur npmjs.com, paquet → Settings → Trusted publishing : dépôt `React-Consulting-SARL-AU/rc-kit`, workflow `release.yml`. Une fois en place, retirer `NPM_TOKEN`.
+3. Repère de version : tag `v0.11.0` sur le commit qui porte `version` 0.11.0, pour que la prochaine version parte de 0.11.0 et non de 1.0.0.
+4. Variable de dépôt `KIT_RELEASE_ENABLED` = `true`.
+
+Modifier le kit en local : `bun link` dans `_rc-kit`, puis dans chaque projet `bun link @react-consulting/kit`.
+
 ## CI et déploiement
 
-- rc-kit : `.github/workflows/ci.yml` vérifie le kit et un projet généré sur Ubuntu, macOS et Windows.
+- rc-kit : `.github/workflows/ci.yml` vérifie le kit et un projet généré sur Ubuntu, macOS et Windows ; `.github/workflows/release.yml` publie le paquet npm.
 - Projets : la CI clone rc-kit (public) à côté du projet ; Workers Builds installe en filtrant (`--filter`), sans rc-kit (`rules/cloudflare.md`).
