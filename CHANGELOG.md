@@ -1,5 +1,16 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.13.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.12.1...v0.13.0) (2026-12-06)
+
+### Bug Fixes
+
+* **package:** exclure les artefacts locaux du paquet et recréer AGENTS.md dans rc new ([45a7331](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/45a73316d2af1d6da71d75863d14d3ec73a18d60))
+
+### Features
+
+* kit as a standalone npm package, new build commands and kit:migrate ([977b8b1](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/977b8b13f35d3b7438b6aa8a0a927fb41e2ae688))
+* le paquet npm s'appelle @react-consulting/rc-kit ([d2433c6](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/d2433c619643a425e9ae3b61bd4841eb126d6091))
+
 ## [0.12.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.12.0...v0.12.1) (2026-12-06)
 
 ### Bug Fixes
