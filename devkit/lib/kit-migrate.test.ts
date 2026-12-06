@@ -52,6 +52,30 @@ function legacyProject(): string {
 }
 
 describe("migrateToKitPackage", () => {
+  test("a Wrangler build reads its commit from rc build:sha", () => {
+    const root = writeTree(tempDir(), {
+      "package.json": {
+        name: "contoso-api",
+        scripts: {
+          "build:cloudflare":
+            "wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(bun scripts/lib/build-commit-sha.ts)",
+        },
+        devDependencies: { "@rc/kit": "link:../_rc-kit" },
+      },
+      "rc.config.json": '{ "project": "contoso-api", "kit": ">=0.10.0" }\n',
+    })
+
+    migrateToKitPackage({ root, kitVersion: "0.13.0" })
+
+    const manifest = JSON.parse(
+      readFileSync(join(root, "package.json"), "utf8")
+    )
+
+    expect(manifest.scripts["build:cloudflare"]).toBe(
+      "wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(rc build:sha)"
+    )
+  })
+
   test("moves a project from the sibling clone to the npm package", () => {
     const root = legacyProject()
     const result = migrateToKitPackage({ root, kitVersion: "0.13.0" })

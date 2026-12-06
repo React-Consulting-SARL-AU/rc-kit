@@ -49,6 +49,7 @@ const LEGACY_SCRIPTS = {
 const SCRIPT_REWRITES: [RegExp, string][] = [
   [/bun (?:\.\.\/)*scripts\/on-workers-ci\.ts/g, "rc ci:only"],
   [/bun (?:\.\.\/)*scripts\/upload-sourcemaps\.ts/g, "rc sentry:sourcemaps"],
+  [/bun (?:\.\.\/)*scripts\/(?:lib\/)?build-commit-sha\.ts/g, "rc build:sha"],
   [/\brc op:sync\b/g, "rc secrets:pull"],
 ]
 const BUILD_IMPORT_RE =

@@ -20,6 +20,19 @@ function sentryCli(root: string): string | null {
   return Bun.which("sentry-cli", { PATH: bins.join(delimiter) })
 }
 
+export const buildSha: Command = {
+  usage: "rc build:sha",
+  summary:
+    "écrit le commit du build en JSON, pour --define d'un build Wrangler",
+  details:
+    "Écrit WORKERS_CI_COMMIT_SHA, sinon le commit git du dossier courant, en littéral JSON (null hors dépôt). Usage : wrangler deploy --dry-run --define __RC_BUILD_SHA__:$(rc build:sha). Un build Vite lit plutôt resolveBuildCommitSha() de @react-consulting/rc-kit/build.",
+  cwdRoot: true,
+  run() {
+    process.stdout.write(JSON.stringify(resolveBuildCommitSha()))
+    return 0
+  },
+}
+
 export const ciOnly: Command = {
   usage: "rc ci:only <script> [arguments…]",
   summary: "lance un script du package.json seulement dans Workers Builds",

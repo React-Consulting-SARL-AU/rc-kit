@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { resolve } from "node:path"
 
-import { ciOnly, sentrySourcemaps } from "./commands/build"
+import { buildSha, ciOnly, sentrySourcemaps } from "./commands/build"
 import { audit, checkDeployConfig, checkNaming } from "./commands/checks"
 import type { Command } from "./commands/context"
 import { dbBranch, dbEnv, dbGuard, dbMigrate, dbSeed } from "./commands/db"
@@ -25,6 +25,7 @@ const COMMANDS: Record<string, Command> = {
   "db:guard": dbGuard,
   "db:branch": dbBranch,
   deploy,
+  "build:sha": buildSha,
   "ci:only": ciOnly,
   "sentry:sourcemaps": sentrySourcemaps,
   dev,
