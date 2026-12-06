@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Explain
-        run: echo "::notice title=Release du kit désactivée::La variable de dépôt KIT_RELEASE_ENABLED ne vaut pas true, rien n'est publié. Mettez-la à true une fois l'organisation npm react-consulting et son trusted publisher prêts."
+        run: echo "::notice title=Release du kit désactivée::La variable de dépôt KIT_RELEASE_ENABLED ne vaut pas true, rien n'est publié. Mettez-la à true une fois le trusted publisher du paquet configuré sur npmjs.com."
 
   release:
     name: Tester et publier le kit
@@ -56,15 +56,6 @@ jobs:
 
       - name: Test the kit
         run: bun run test
-
-      # npm sets up trusted publishing only on a package that exists: its first publish needs a token, removed once trusted publishing is set.
-      - name: Use the first-publish token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            npm config set "//registry.npmjs.org/:_authToken" "$NPM_TOKEN"
-          fi
 
       - name: Release
         run: bun run release

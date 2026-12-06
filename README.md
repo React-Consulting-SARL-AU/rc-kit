@@ -84,10 +84,9 @@ Le paquet `@react-consulting/rc-kit` se publie depuis `main` par `.github/workfl
 
 Mise en place, une fois :
 
-1. Organisation npm `react-consulting`, paquet `@react-consulting/rc-kit` publié une première fois avec le secret `NPM_TOKEN` (jeton de publication, supprimé ensuite).
-2. Sur npmjs.com, paquet → Settings → Trusted publishing : ce dépôt GitHub, workflow `release.yml`. Une fois en place, retirer `NPM_TOKEN`.
-3. Repère de version : tag `v0.11.0` sur le commit qui porte `version` 0.11.0, pour que la prochaine version parte de 0.11.0 et non de 1.0.0.
-4. Variable de dépôt `KIT_RELEASE_ENABLED` = `true`.
+1. Sur npmjs.com, paquet → Settings → Trusted publishing → GitHub Actions : ce dépôt, workflow `release.yml`. Le workflow publie par OIDC (`id-token: write`), sans jeton npm dans les secrets. npm n'accepte un trusted publisher que sur un paquet qui existe : un nouveau nom se publie une première fois à la main (`npm publish` avec un compte membre de l'organisation).
+2. Repère de version : un tag `v<version>` existe sur le commit qui porte cette version, pour que semantic-release ne reparte pas de 1.0.0.
+3. Variable de dépôt `KIT_RELEASE_ENABLED` = `true`.
 
 ## CI et déploiement
 
