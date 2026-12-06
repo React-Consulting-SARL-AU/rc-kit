@@ -1,6 +1,6 @@
 {
   "name": "@react-consulting/kit",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Règles, composants, outillage et modèle de départ communs aux projets React Consulting",
   "license": "MIT",
   "repository": {
