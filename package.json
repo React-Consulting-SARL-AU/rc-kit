@@ -8,7 +8,7 @@
     "url": "git+https://github.com/React-Consulting-SARL-AU/rc-kit.git"
   },
   "bin": {
-    "rc": "./devkit/cli.ts"
+    "rc": "devkit/cli.ts"
   },
   "files": [
     "devkit",
