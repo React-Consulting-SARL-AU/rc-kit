@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.14.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.4...v0.14.0) (2026-12-06)
+
+### Features
+
+* **build:** rc build:sha donne le commit du build à un --define Wrangler ([a38b0ed](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/a38b0ed4fc1c8feebbaffc1bf790a845ba4f25b7))
+
 ## [0.13.4](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.3...v0.13.4) (2026-12-06)
 
 ### Bug Fixes
