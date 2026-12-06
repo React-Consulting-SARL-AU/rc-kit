@@ -133,6 +133,7 @@ describe("scaffold", () => {
         .toSorted()
     ).toEqual([
       ".gitignore",
+      "AGENTS.md",
       "CLAUDE.md",
       "apps/admin/.dev.vars.example",
       "apps/admin/package.json",
@@ -142,6 +143,7 @@ describe("scaffold", () => {
       "packages/shared/src/turnstile.ts",
       "rc.config.json",
     ])
+    expect(read("AGENTS.md")).toBe(read("CLAUDE.md"))
     expect(read("apps/admin/wrangler.jsonc")).toContain(
       '"name": "gfa-admin-local"'
     )

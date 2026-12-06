@@ -38,6 +38,8 @@ const EXCLUDED_NAMES = new Set([
 
 // npm drops every .gitignore from a published package, so the template ships it without the dot.
 const RENAMED_FILES: Record<string, string> = { gitignore: ".gitignore" }
+// npm drops symlinks too: the template's AGENTS.md (a link to CLAUDE.md) is rebuilt as a copy.
+const MIRRORED_FILES: Record<string, string> = { "AGENTS.md": "CLAUDE.md" }
 
 const LOCAL_SECRET_RE = /^(?:\.dev\.vars|\.env)(?:\..+)?$/
 const SLUG_RE = /^[a-z][a-z0-9-]*$/
@@ -232,6 +234,20 @@ function copyTree(
   }
 }
 
+function restoreMirroredFiles(targetDir: string, written: string[]): void {
+  for (const [mirror, source] of Object.entries(MIRRORED_FILES)) {
+    const to = join(targetDir, mirror)
+    const from = join(targetDir, source)
+
+    if (existsSync(to) || !existsSync(from)) {
+      continue
+    }
+
+    copyFileSync(from, to)
+    written.push(to)
+  }
+}
+
 export function scaffold(options: ScaffoldOptions): string[] {
   const errors = validateScaffold(options)
 
@@ -242,6 +258,7 @@ export function scaffold(options: ScaffoldOptions): string[] {
   const written: string[] = []
 
   copyTree(options.templateDir, options.targetDir, options, written)
+  restoreMirroredFiles(options.targetDir, written)
 
   for (const file of written) {
     if (basename(file) === "package.json") {

@@ -21,7 +21,18 @@
     "schema",
     "template",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "!**/node_modules",
+    "!**/.turbo",
+    "!**/.wrangler",
+    "!**/.astro",
+    "!**/dist",
+    "!**/.output",
+    "!**/.tanstack",
+    "!**/.dev.vars",
+    "!**/.env",
+    "!**/.infisical-token",
+    "!template/packages/db/src/generated"
   ],
   "type": "module",
   "exports": {
