@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.13.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.0...v0.13.1) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** une seule note pour le script op:sync renommé ([57e3ff0](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/57e3ff07457945bc5385b0c57b904c78a17a680e))
+
 # [0.13.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.12.1...v0.13.0) (2026-12-06)
 
 ### Bug Fixes
