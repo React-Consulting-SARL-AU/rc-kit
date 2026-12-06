@@ -34,9 +34,7 @@
   },
   "type": "module",
   "scripts": {
-    "preinstall": "bun scripts/ensure-rc-kit.ts",
-    "postinstall": "bun scripts/ensure-rc-kit.ts link",
-    "dev": "rc op:sync && turbo run dev",
+    "dev": "rc secrets:pull && turbo run dev",
     "bootstrap:local": "bun scripts/bootstrap-local.ts",
     "build": "turbo run build",
     "build:cloudflare": "turbo run build:cloudflare",
@@ -58,7 +56,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@rc/kit": "link:..",
+    "@react-consulting/kit": "link:..",
     "@tpl/shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",

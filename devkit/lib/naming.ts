@@ -1,9 +1,9 @@
 import type { LevelRef, WranglerConfig, WranglerLevel } from "./wrangler"
 import { bindingsOf, levelsOf } from "./wrangler"
 
-export const ACCOUNTS = ["react-consulting", "paperlessia"] as const
+export type Account = string
 
-export type Account = (typeof ACCOUNTS)[number]
+const ACCOUNT_RE = /^[a-z][a-z0-9-]*$/
 
 export const WORKER_ROLES = [
   "web",
@@ -105,9 +105,7 @@ const ENV_WORDS = new Set([
 const ACCOUNT_ID_RE = /^[0-9a-f]{32}$/
 
 export function isAccount(value: unknown): value is Account {
-  return (
-    typeof value === "string" && (ACCOUNTS as readonly string[]).includes(value)
-  )
+  return typeof value === "string" && ACCOUNT_RE.test(value)
 }
 
 export function isAccountId(value: string): boolean {

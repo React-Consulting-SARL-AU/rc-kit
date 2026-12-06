@@ -41,7 +41,7 @@
     "SENTRY_TUNNEL_DSNS": "",
     "VITE_SENTRY_DSN": "",
   },
-  // Secrets come from .dev.vars (`rc op:sync` or `bun run bootstrap:local`); wrangler loads only those listed.
+  // Secrets come from .dev.vars (`rc secrets:pull` or `bun run bootstrap:local`); wrangler loads only those listed.
   "secrets": {
     "required": ["BETTER_AUTH_SECRET", "TURNSTILE_SECRET_KEY"],
   },

@@ -1,6 +1,6 @@
-# `rc` : la CLI de rc-kit
+# `rc` : la CLI du kit
 
-`rc` regroupe l'outillage commun des projets React Consulting : secrets Infisical, déploiement Cloudflare vérifié, contrôles de nommage et de configuration Wrangler, audit de conformité et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
+`rc` regroupe l'outillage commun des projets : secrets Infisical, déploiement Cloudflare vérifié, build Workers (migrations, source maps), contrôles de nommage et de configuration Wrangler, audit de conformité, migration et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
 
 ## Installation
 
@@ -9,10 +9,10 @@ Dans le `package.json` racine du projet :
 ```jsonc
 {
   "devDependencies": {
-    "@react-consulting/kit": "^0.12.1",
+    "@react-consulting/kit": "^0.13.0",
   },
   "scripts": {
-    "dev": "rc op:sync && turbo run dev",
+    "dev": "rc secrets:pull && turbo run dev",
     "lint": "rc check:naming && rc check:deploy-config && vp lint && vp fmt --check",
     "deploy": "rc deploy all",
     "secrets:push": "rc secrets:push",
@@ -21,14 +21,14 @@ Dans le `package.json` racine du projet :
 }
 ```
 
-Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Le kit vient du registre npm, sans clone à côté du projet. Pour le modifier en local, voir « Modifier le kit » dans le [README de rc-kit](../README.md) (`bun link`).
+Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Le kit vient du registre npm, sans clone à côté du projet. Une app dont les scripts appellent `rc` (`build:cloudflare`) déclare aussi `@react-consulting/kit` dans ses `devDependencies` : l'installation filtrée de Workers Builds ne lui donne pas le `rc` de la racine. Pour modifier le kit en local, voir « Modifier le kit » dans le [README du kit](../README.md) (`bun link`).
 
 ### Sur une nouvelle machine (macOS, Linux, Windows)
 
 Seul le projet est cloné, dans n'importe quel dossier (`~/Projets`, `/home/<user>/code`, `C:\code`) :
 
 ```bash
-git clone git@github.com:React-Consulting-SARL-AU/<projet>.git
+git clone <url du dépôt du projet>
 ```
 
 ```bash
@@ -42,37 +42,36 @@ Options communes à toutes les commandes :
 | Option | Rôle |
 |---|---|
 | `--config <chemin>` | `rc.config.json` à lire (défaut : `<root>/rc.config.json`) |
-| `--root <dossier>` | racine du projet (défaut : dossier courant) |
+| `--root <dossier>` | racine du projet (défaut : le premier dossier qui contient `rc.config.json` en remontant depuis le dossier courant) |
 | `-h`, `--help` | aide générale, ou d'une commande (`rc deploy --help`) |
 
-### Migrer un projet vers Infisical (rc-kit 0.3.0)
+### Migrer un projet depuis l'ancien clone voisin
 
-1. `"kit": ">=0.3.0"` dans `rc.config.json`.
-2. Remplacer la clé `onePassword` par `"infisical": { "projectId": "<uuid>" }` ; `environments` n'est à écrire que pour un nom d'environnement différent de `dev` → `dev` et `production` → `prod`.
-3. Reporter dans le projet Infisical les clés de `.dev.vars.example` et `.env.example` (environnements `dev` et `prod`), puis supprimer `op.config.json` et les gabarits `.env.*.tpl`.
-4. `bunx rc doctor` puis `bunx rc audit` : les points « Configuration rc » et « Scripts et secrets » doivent passer.
+Un projet qui déclare encore `"@rc/kit": "link:../_rc-kit"` passe au paquet npm en une commande :
+
+```bash
+bunx @react-consulting/kit kit:migrate --dry-run
+bunx @react-consulting/kit kit:migrate
+bun install && bun run lint:fix && bun run lint && bun run check:types && bun run test
+```
+
+Voir [`rc kit:migrate`](#rc-kitmigrate---dry-run).
 
 ## Commandes
 
-### `rc op:sync`
+### `rc secrets:pull`
 
 Écrit les secrets de l'environnement `dev` du projet Infisical (`infisical.projectId`) dans les fichiers locaux. `infisical export --projectId <id> --env dev --format json --silent` renvoie un champ par clé, en `UPPER_SNAKE_CASE` ; une valeur vide veut dire « non défini ». Chaque entrée de `devEnvFiles[]` reçoit les clés filtrées par `include` / `exclude` (motifs glob), fusionnées dans le fichier existant (les autres lignes et les commentaires restent). Les clés de `generate` sont créées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas encore de valeur, par exemple `BETTER_AUTH_SECRET`.
 
-Sans la CLI `infisical` ou sans session (`infisical login`), `rc op:sync` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
-
-Le nom `op:sync` est hérité de l'ancien coffre : il est gardé pour ne pas casser les scripts `bun run dev`, mais il lit Infisical.
-
-### Pas de clonage de rc-kit
-
-Le kit s'installe par `bun install` depuis npm : aucun script de projet ne clone rc-kit, et aucun `preinstall` ou `postinstall` n'est nécessaire.
+Sans la CLI `infisical` ou sans session (`infisical login`), `rc secrets:pull` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
 
 ### Jeton Infisical par projet
 
 Si la racine du projet contient un fichier `.infisical-token`, `rc` lit son contenu (espaces et retours à la ligne retirés) et le passe à la CLI dans la variable `INFISICAL_TOKEN`, pour cette seule commande. Sans fichier, `rc` utilise la session `infisical login`. Le fichier doit être ignoré par git : `rc audit` vérifie qu'il figure dans `.gitignore` et qu'il n'est pas suivi, et `rc` refuse de l'utiliser s'il est suivi. Le jeton n'est jamais affiché.
 
 ```bash
-rc op:sync
-INFISICAL_PROJECT_ID=<autre-uuid> rc op:sync
+rc secrets:pull
+INFISICAL_PROJECT_ID=<autre-uuid> rc secrets:pull
 ```
 
 ```jsonc
@@ -82,7 +81,7 @@ INFISICAL_PROJECT_ID=<autre-uuid> rc op:sync
 ]
 ```
 
-Les gabarits `.env.*.tpl` ne servent plus : Infisical fait foi, et les clés attendues sont celles de `.dev.vars.example` et `.env.example`.
+Les clés attendues sont celles de `.dev.vars.example` et `.env.example`.
 
 ### `rc secrets:push <app|all> [env] [--dry-run] [--prune]`
 
@@ -140,6 +139,26 @@ rc deploy all
 rc deploy web staging
 ```
 
+### `rc ci:only <script> [arguments…]`
+
+Lance `bun run <script>` dans le dossier courant seulement dans Workers Builds (`WORKERS_CI=1`) ; ailleurs, affiche qu'il est sauté et sort en 0. Sert aux migrations D1 appelées en tête de `build:cloudflare` : un build local ne migre jamais.
+
+```jsonc
+"build:cloudflare": "rc ci:only migrate:cloudflare && vp build && rc sentry:sourcemaps --app admin --directory dist/client --delete-maps"
+```
+
+### `rc sentry:sourcemaps --app <app> --directory <sortie> [--directory <sortie>] [--delete-maps]`
+
+À la fin de `build:cloudflare`, depuis le dossier de l'app. Lit `sentry.org`, `sentry.url` (défaut `https://de.sentry.io/`) et `sentry.projects.<app>` de `rc.config.json`, lance `sentry-cli sourcemaps inject` puis `upload` sous la release du commit (`WORKERS_CI_COMMIT_SHA`, sinon `git rev-parse HEAD`). Sans `SENTRY_AUTH_TOKEN`, saute l'envoi en local et échoue dans Workers Builds (des erreurs de production illisibles valent un build rouge). `--delete-maps` supprime ensuite les `.map` du dossier, envoyées ou non : à mettre sur les assets publics. Demande `@sentry/cli` dans les dépendances de l'app.
+
+### Aides de build (`@react-consulting/kit/build`)
+
+Pour `vite.config.ts` et `astro.config.ts` (JavaScript sans dépendance, chargeable par Node) :
+
+- `resolveBuildCommitSha(cwd?)` : `WORKERS_CI_COMMIT_SHA`, sinon le commit git, sinon `null` ; à injecter en `__RC_BUILD_SHA__`.
+- `readDeployedPublicEnv(appDir, prefix, env?)` : les `vars` non vides de l'environnement Wrangler construit (`CLOUDFLARE_ENV`) dont le nom commence par `prefix` (`VITE_`, `PUBLIC_`) ; Workers Builds n'a pas de `.env`.
+- `publicEnvDefines(env, target?)` : ces valeurs en entrées `define` (`import.meta.env.<clé>`).
+
 ### `rc check:naming`
 
 Applique [`rules/cloudflare.md`](../rules/cloudflare.md) à chaque `wrangler.jsonc` déclaré dans `apps`, à tous les niveaux : le niveau haut est le local (`-local`), `env.production` → `-prod`, `env.staging` → `-staging`, `env.dev` → `-dev`, toute autre clé est un déploiement client avec son propre préfixe (déclaré dans `naming.clients`, sinon déduit du nom du Worker). Un fichier sans bloc `env` est lu comme un seul niveau déployé (suffixe du nom du Worker, `-prod` par défaut).
@@ -162,7 +181,7 @@ rc check:deploy-config --strict
 
 ### `rc audit [--format md|text] [--output <fichier>]`
 
-Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@react-consulting/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`, `scripts/on-workers-ci.ts` identique au modèle). Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+Rapport de conformité aux règles du kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, `infisical.projectId` renseigné, plus d'ancienne dépendance `@rc/kit`, `@react-consulting/kit` installé depuis npm (pas de lien local) à une version qui satisfait la clé `kit`, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), plus de clone du kit (script d'amorçage, hooks d'installation, checkout en CI), pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`). Les scripts locaux remplacés par le kit (`on-workers-ci.ts`, `upload-sourcemaps.ts`, `build-commit-sha.ts`, `deployed-public-env.ts`, `deploy*.ts`…) sont signalés avec la commande qui les remplace. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
 
 ```bash
 rc audit
@@ -170,29 +189,39 @@ rc audit --format text
 rc audit --output docs/conformity/audit.md
 ```
 
-### `rc doctor [--fetch]`
+### `rc doctor`
 
-Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, `@react-consulting/kit` installé dans `node_modules`, `rc.config.json` valide et clé `kit` satisfaite, import des règles présent dans `node_modules/@react-consulting/kit/rules/index.md`, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, `neonctl` connecté quand `database.provider` vaut `neon`. Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
+Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, pas d'ancienne dépendance `@rc/kit`, `@react-consulting/kit` déclaré à une version publiée et installé dans `node_modules` (avertit quand il est lié à un clone par `bun link`), `rc.config.json` valide et clé `kit` satisfaite, import des règles présent, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, `neonctl` connecté quand `database.provider` vaut `neon`. Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
 
 ```bash
 bunx rc doctor
-bunx rc doctor --fetch
 ```
 
 ### `rc registry [--port <port>]`
 
-Sert le registre `@rc` (`registry/`, qui n'est pas dans le paquet npm : il faut un clone de rc-kit) sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`.
+Sert le registre `@rc` du paquet installé (`registry/public/r`) sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`. Avec un clone lié par `bun link`, un composant modifié puis reconstruit (`bun --cwd=registry run build`) se voit tout de suite.
 
-### `rc new <dossier> --name <slug> --prefix <pfx> --account-id <id> [--no-install]`
+### `rc kit:migrate [--dry-run]`
 
-Crée un projet depuis le modèle `template/` du paquet installé, dans un projet où `@react-consulting/kit` est installé :
+Fait passer un projet de l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`) au paquet npm :
+
+- `@rc/kit` devient `@react-consulting/kit@^<version du kit>` dans chaque `package.json` (catalog compris), et les apps dont les scripts lancent `rc` le déclarent aussi ;
+- imports `@rc/kit/*` → `@react-consulting/kit/*` (le registre de composants `@rc/<nom>` ne change pas), import des règles de `CLAUDE.md` / `AGENTS.md`, `$schema` et clé `kit` de `rc.config.json` (commentaires gardés) ;
+- `scripts/ensure-rc-kit.ts` et les hooks `preinstall` / `postinstall` qui le lancent sont retirés ;
+- `bun ../../scripts/on-workers-ci.ts` → `rc ci:only`, `bun ../../scripts/upload-sourcemaps.ts` → `rc sentry:sourcemaps`, imports de `scripts/build-commit-sha` et `scripts/deployed-public-env` → `@react-consulting/kit/build`, `rc op:sync` → `rc secrets:pull` (le script `op:sync` devient `secrets:pull`) ; chaque ancien script est supprimé quand plus rien ne s'en sert, sinon signalé ;
+- `--project <projet Sentry>` passe à `--app <app>` (l'app de `rc.config.json` dont `path` est le dossier du workspace) ; si `rc.config.json` n'a pas de clé `sentry`, elle est créée avec ces projets et l'organisation lue dans l'ancien `upload-sourcemaps.ts`.
+
+Les dossiers cachés (`.worktrees`…) et les dépôts git imbriqués ne sont pas parcourus. Les workflows GitHub qui clonent encore le kit, la documentation qui décrit encore l'ancien montage et les réglages Workers Builds sont signalés, pas modifiés. `--dry-run` liste les changements sans écrire. Relancer la commande ne change plus rien.
+
+### `rc new <dossier> --name <slug> --prefix <pfx> --account <entité> --account-id <id> [--sentry-org <org>] [--no-install]`
+
+Crée un projet depuis le modèle `template/` du paquet installé :
 
 ```bash
-bunx rc new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode" --account-id 0123456789abcdef0123456789abcdef
-bunx rc new client-x --name client-x --prefix cx1 --account paperlessia --account-id fedcba9876543210fedcba9876543210
+bunx rc new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode" --account contoso --account-id 0123456789abcdef0123456789abcdef --sentry-org contoso
 ```
 
-Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). La dépendance `@react-consulting/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un `account_id` mal formé et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
+Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). `@react-consulting/kit` est déclaré en `^<version du kit qui lance rc new>` (ou `--kit-spec <spec>`, ou `--kit-path <clone>` pour tester un kit non publié), `rc.config.json` reçoit le `$schema` du paquet, `account`, `"kit": ">=<version>"` et `sentry.org`. Le `gitignore` du modèle devient `.gitignore` (npm retire les `.gitignore` des paquets publiés). Refuse une entité ou un `account_id` mal formés et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
 
 ### `rc dev [service|préréglage ...] [--no-db] [--no-bootstrap]`
 
@@ -259,7 +288,7 @@ export default defineConfig({
 
 `rcFmt(options)` et `rcLint(options)` ajoutent `ignorePatterns`, `rules` et `overrides` à ceux du preset ; les autres options remplacent celles du preset. `staged` (aussi export par défaut) lance `vp check --fix` sur les fichiers indexés.
 
-## Développement de rc-kit
+## Développement du kit
 
 ```bash
 bun install
@@ -269,4 +298,4 @@ bun test devkit
 bun devkit/cli.ts --help
 ```
 
-La CI (`.github/workflows/ci.yml`) rejoue lint, types et tests sur Ubuntu, macOS et Windows, puis génère un projet avec `rc new` et le vérifie (lint, types, tests, build, `rc doctor`) sur les trois systèmes. Code portable : règle « Portable sur macOS, Linux et Windows » de `rules/code.md`.
+La CI (`.github/workflows/ci.yml`) rejoue lint, types et tests sur Ubuntu, macOS et Windows, puis génère un projet avec `rc new` et le vérifie (lint, types, tests, build, avec le kit lié par `--kit-path`) sur les trois systèmes. Code portable : règle « Portable sur macOS, Linux et Windows » de `rules/code.md`.

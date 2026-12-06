@@ -85,7 +85,7 @@ export const checkDeployConfig: Command = {
 
 export const audit: Command = {
   usage: "rc audit [--format md|text] [--output <fichier>]",
-  summary: "rapport de conformité du projet aux règles rc-kit",
+  summary: "rapport de conformité du projet aux règles du kit",
   valueFlags: ["format", "output"],
   run(context) {
     const format = stringFlag(context.args, "format") ?? "md"

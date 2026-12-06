@@ -1,7 +1,7 @@
 {
   "name": "@react-consulting/kit",
   "version": "0.12.1",
-  "description": "Règles, composants, outillage et modèle de départ communs aux projets React Consulting",
+  "description": "Règles, composants, CLI rc et modèle de départ pour des projets Cloudflare Workers en Bun",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,18 +14,24 @@
     "devkit",
     "docs",
     "presets",
+    "registry/public/r",
+    "registry/serve.ts",
     "rules",
     "runtime",
     "schema",
     "template",
-    "README.md",
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "type": "module",
   "exports": {
     "./vite-plus": {
       "types": "./presets/vite-plus.d.ts",
       "default": "./presets/vite-plus.js"
+    },
+    "./build": {
+      "types": "./presets/build.d.ts",
+      "default": "./presets/build.js"
     },
     "./naming": "./devkit/lib/naming.ts",
     "./dev-gateway": "./devkit/lib/dev-gateway.ts",

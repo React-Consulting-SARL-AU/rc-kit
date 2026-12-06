@@ -1,8 +1,8 @@
-@../rules/index.md
+@node_modules/@react-consulting/kit/rules/index.md
 
 # RC Template
 
-Projet généré depuis le modèle rc-kit : un site public et un back office sur Cloudflare Workers, l'API vit dans l'admin (duo de `rules/architecture.md`).
+Projet généré depuis le modèle de `@react-consulting/kit` : un site public et un back office sur Cloudflare Workers, l'API vit dans l'admin (duo de `rules/architecture.md`).
 
 ## Structure
 
@@ -25,7 +25,7 @@ packages/shared  origines et ports, clés Turnstile publiques, contrat des messa
 ```bash
 bun install
 bun run bootstrap:local   # apps/admin/.dev.vars, client Prisma, migrations D1 locales, données de démo
-bun dev                   # rc op:sync puis web http://localhost:4321 + admin http://localhost:3000
+bun dev                   # rc secrets:pull puis web http://localhost:4321 + admin http://localhost:3000
 bun run lint              # rc check:naming, rc check:deploy-config, vp lint, vp fmt --check
 bun run check:types
 bun run test

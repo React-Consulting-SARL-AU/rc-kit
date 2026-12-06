@@ -1,4 +1,4 @@
-# Written by `rc op:sync` from the Infisical project's dev environment, or by `bun run bootstrap:local`.
+# Written by `rc secrets:pull` from the Infisical project's dev environment, or by `bun run bootstrap:local`.
 # Better Auth: `openssl rand -base64 32`.
 BETTER_AUTH_SECRET=
 # Cloudflare's always-passing Turnstile test secret.

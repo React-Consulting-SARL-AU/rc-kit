@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin interne React Consulting, adossé au paquet npm `@react-consulting/kit`. Il apporte cinq skills, chargés seulement quand ils servent :
+Plugin Claude Code adossé au paquet npm `@react-consulting/kit`. Il apporte cinq skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|

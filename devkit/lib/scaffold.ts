@@ -7,10 +7,10 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs"
-import { basename, dirname, join, relative } from "node:path"
+import { basename, dirname, join, relative, resolve } from "node:path"
 
 import { parseJsonc } from "./jsonc"
-import { KIT_DIR_NAME, sameDirectory, toPosixPath } from "./kit-link"
+import { KIT_PACKAGE, KIT_SCHEMA_PATH, toPosixPath } from "./kit-package"
 import { type Account, isAccount, isAccountId, isValidPrefix } from "./naming"
 import type { Runner } from "./process"
 
@@ -19,12 +19,9 @@ export const TEMPLATE_TOKENS = {
   scope: "@tpl/",
   slug: "rc-template",
   title: "RC Template",
-  account: "react-consulting" as Account,
+  account: "example",
   accountId: "00000000000000000000000000000000",
-  rulesImport: "@../rules/index.md",
 }
-
-const AGENT_FILES = new Set(["CLAUDE.md", "AGENTS.md"])
 
 const EXCLUDED_NAMES = new Set([
   "node_modules",
@@ -38,6 +35,9 @@ const EXCLUDED_NAMES = new Set([
   ".git",
   ".DS_Store",
 ])
+
+// npm drops every .gitignore from a published package, so the template ships it without the dot.
+const RENAMED_FILES: Record<string, string> = { gitignore: ".gitignore" }
 
 const LOCAL_SECRET_RE = /^(?:\.dev\.vars|\.env)(?:\..+)?$/
 const SLUG_RE = /^[a-z][a-z0-9-]*$/
@@ -60,9 +60,10 @@ export interface ScaffoldTokens {
 export interface ScaffoldOptions extends ScaffoldTokens {
   templateDir: string
   targetDir: string
-  kitRoot: string
+  kitPath?: string
   kitSpec?: string
   kitVersion?: string
+  sentryOrg?: string
 }
 
 export function titleFromSlug(slug: string): string {
@@ -109,7 +110,13 @@ export function validateScaffold(options: ScaffoldOptions): string[] {
 
   if (!isAccount(options.account)) {
     errors.push(
-      `--account « ${String(options.account)} » : react-consulting ou paperlessia.`
+      `--account « ${String(options.account)} » : clé de l'entité propriétaire attendue, en minuscules et tirets (la même que dans les autres projets de l'entité).`
+    )
+  }
+
+  if (!(options.kitSpec || options.kitPath || options.kitVersion)) {
+    errors.push(
+      `Version de ${KIT_PACKAGE} inconnue : passe --kit-spec ou --kit-path.`
     )
   }
 
@@ -140,26 +147,27 @@ function isBinary(buffer: Buffer): boolean {
   return buffer.subarray(0, 8000).includes(0)
 }
 
-function kitPathFrom(dir: string, options: ScaffoldOptions): string {
-  const sibling = join(dirname(options.targetDir), KIT_DIR_NAME)
-  const kitRoot = sameDirectory(sibling, options.kitRoot)
-    ? sibling
-    : options.kitRoot
+function kitSpecFor(dir: string, options: ScaffoldOptions): string {
+  if (options.kitSpec) {
+    return options.kitSpec
+  }
 
-  return toPosixPath(relative(dir, kitRoot))
+  if (options.kitPath) {
+    return `link:${toPosixPath(relative(dir, resolve(options.kitPath))) || "."}`
+  }
+
+  return `^${options.kitVersion}`
 }
 
 function rewriteKitDependency(file: string, options: ScaffoldOptions): void {
   const pkg = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>
-  const spec =
-    options.kitSpec ?? `link:${kitPathFrom(dirname(file), options) || "."}`
   let changed = false
 
   for (const field of DEPENDENCY_FIELDS) {
     const deps = pkg[field] as Record<string, string> | undefined
 
-    if (deps && Object.hasOwn(deps, "@rc/kit")) {
-      deps["@rc/kit"] = spec
+    if (deps && Object.hasOwn(deps, KIT_PACKAGE)) {
+      deps[KIT_PACKAGE] = kitSpecFor(dirname(file), options)
       changed = true
     }
   }
@@ -169,27 +177,20 @@ function rewriteKitDependency(file: string, options: ScaffoldOptions): void {
   }
 }
 
-function rewriteRulesImport(file: string, options: ScaffoldOptions): void {
-  const text = readFileSync(file, "utf8")
-  const rules = `${kitPathFrom(dirname(file), options)}/rules/index.md`
-
-  if (text.includes(TEMPLATE_TOKENS.rulesImport)) {
-    writeFileSync(
-      file,
-      text.replaceAll(TEMPLATE_TOKENS.rulesImport, `@${rules}`)
-    )
-  }
-}
-
 function rewriteRcConfig(file: string, options: ScaffoldOptions): void {
   const config = parseJsonc<Record<string, unknown>>(readFileSync(file, "utf8"))
 
+  config.$schema = KIT_SCHEMA_PATH
   config.project = options.slug
   config.prefix = options.prefix
   config.account = options.account
 
   if (options.kitVersion) {
     config.kit = `>=${options.kitVersion}`
+  }
+
+  if (options.sentryOrg && config.sentry && typeof config.sentry === "object") {
+    config.sentry = { ...config.sentry, org: options.sentryOrg }
   }
 
   writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`)
@@ -209,7 +210,10 @@ function copyTree(
     }
 
     const from = join(source, entry)
-    const to = join(target, replaceTokens(entry, options))
+    const to = join(
+      target,
+      RENAMED_FILES[entry] ?? replaceTokens(entry, options)
+    )
 
     if (statSync(from).isDirectory()) {
       copyTree(from, to, options, written)
@@ -242,13 +246,6 @@ export function scaffold(options: ScaffoldOptions): string[] {
   for (const file of written) {
     if (basename(file) === "package.json") {
       rewriteKitDependency(file, options)
-    }
-
-    if (
-      dirname(file) === options.targetDir &&
-      AGENT_FILES.has(basename(file))
-    ) {
-      rewriteRulesImport(file, options)
     }
   }
 

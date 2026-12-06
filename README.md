@@ -1,16 +1,16 @@
 # rc-kit
 
-Kit commun des projets React Consulting : une seule base pour les règles, les composants, l'outillage et le démarrage de projet. Publié sur npm sous `@react-consulting/kit`.
+Kit commun de projets Cloudflare Workers en Bun : une seule base pour les règles, les composants, l'outillage et le démarrage de projet. Publié sur npm sous `@react-consulting/kit`.
 
 | Dossier | Contenu | Doc |
 |---|---|---|
 | `rules/` | règles communes (stack, architecture, code, interface, Cloudflare, secrets, runtime, erreurs, Git) importées par chaque CLAUDE.md | `rules/index.md` |
 | `registry/` | registre shadcn `@rc` : 81 éléments Base UI en tokens sémantiques, thème, barre de dev et module `/api/dev/*` | `registry/README.md`, `registry/CATALOG.md` |
-| `devkit/` | CLI `rc` : `op:sync`, `secrets:push`, `secrets:check`, `db:*`, `deploy`, `check:naming`, `check:deploy-config`, `audit`, `new` | `devkit/README.md` |
-| `presets/` | preset Vite+ `@react-consulting/kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) | `devkit/README.md` |
+| `devkit/` | CLI `rc` : `secrets:pull`, `secrets:push`, `secrets:check`, `db:*`, `deploy`, `ci:only`, `sentry:sourcemaps`, `check:naming`, `check:deploy-config`, `audit`, `doctor`, `registry`, `kit:migrate`, `new`, `dev` | `devkit/README.md` |
+| `presets/` | preset Vite+ `@react-consulting/kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) et aides de build `@react-consulting/kit/build` (commit du build, `vars` publiques de l'environnement construit) | `devkit/README.md` |
 | `runtime/` | code d'exécution des Workers : `@react-consulting/kit/ai` (modèles Workers AI communs, appel par le binding `AI` et l'AI Gateway), `@react-consulting/kit/observability/*` (erreurs vers Sentry, anonymisées, tunnel) | `rules/runtime.md`, `rules/observability.md` |
 | `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |
-| `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`) | `claude/README.md` |
+| `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`, `worker-performance`) | `claude/README.md` |
 | `docs/` | contrat `rc.config.json` | `docs/` |
 
 ## Installer le kit
@@ -32,7 +32,7 @@ Le binaire `rc` est ensuite disponible dans les scripts du projet et par `bunx r
 Cloner rc-kit n'importe où sur le poste, puis lier le paquet :
 
 ```bash
-git clone git@github.com:React-Consulting-SARL-AU/rc-kit.git
+git clone <url du dépôt rc-kit>
 ```
 
 ```bash
@@ -48,6 +48,10 @@ bun link @react-consulting/kit
 Quand une modification doit atteindre les autres projets, publier : voir « Publication npm ». Un projet dépend alors d'une version précise, et la clé `kit` de son `rc.config.json` la fixe.
 
 ## Brancher un projet
+
+Un projet encore relié à l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`) : `bunx @react-consulting/kit kit:migrate`, puis `bun install`.
+
+Sinon :
 
 1. `"@react-consulting/kit": "^<version>"` en devDependency racine, `packageManager` en `bun@1.4.4` au moins, puis `bun install`.
 2. `rc.config.json` à la racine (`docs/rc-config.md`), avec `"$schema": "./node_modules/@react-consulting/kit/schema/rc.config.schema.json"`, `"kit": ">=<version>"` et `"infisical": { "projectId": "<uuid>" }` (projet Infisical du projet).
@@ -71,7 +75,7 @@ claude plugin install rc@rc-kit
 Dans un projet où le kit est installé :
 
 ```bash
-bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>"
+bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id> --sentry-org <org>
 ```
 
 ## Publication npm
@@ -81,7 +85,7 @@ Le paquet `@react-consulting/kit` se publie depuis `main` par `.github/workflows
 Mise en place, une fois :
 
 1. Organisation npm `react-consulting`, paquet `@react-consulting/kit` publié une première fois avec le secret `NPM_TOKEN` (jeton de publication, supprimé ensuite).
-2. Sur npmjs.com, paquet → Settings → Trusted publishing : dépôt `React-Consulting-SARL-AU/rc-kit`, workflow `release.yml`. Une fois en place, retirer `NPM_TOKEN`.
+2. Sur npmjs.com, paquet → Settings → Trusted publishing : ce dépôt GitHub, workflow `release.yml`. Une fois en place, retirer `NPM_TOKEN`.
 3. Repère de version : tag `v0.11.0` sur le commit qui porte `version` 0.11.0, pour que la prochaine version parte de 0.11.0 et non de 1.0.0.
 4. Variable de dépôt `KIT_RELEASE_ENABLED` = `true`.
 

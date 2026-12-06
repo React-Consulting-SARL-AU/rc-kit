@@ -1,15 +1,15 @@
 {
-  "$schema": "./node_modules/@rc/kit/schema/rc.config.schema.json",
+  "$schema": "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",
   "project": "rc-template",
-  "kit": ">=0.10.0",
+  "kit": ">=0.12.1",
   "prefix": "tpl",
-  "account": "react-consulting",
+  "account": "example",
   "apps": {
     "admin": { "path": "apps/admin" },
     "web": { "path": "apps/web", "dependsOn": ["admin"] }
   },
   "sentry": {
-    "org": "react-consulting-sarl-au-0x",
+    "org": "example",
     "projects": { "admin": "tpl-admin", "web": "tpl-web" }
   },
   "infisical": {

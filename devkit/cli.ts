@@ -1,21 +1,22 @@
 #!/usr/bin/env bun
 import { resolve } from "node:path"
 
+import { ciOnly, sentrySourcemaps } from "./commands/build"
 import { audit, checkDeployConfig, checkNaming } from "./commands/checks"
 import type { Command } from "./commands/context"
 import { dbBranch, dbEnv, dbGuard, dbMigrate, dbSeed } from "./commands/db"
 import { deploy } from "./commands/deploy"
 import { dev } from "./commands/dev"
 import { doctor } from "./commands/doctor"
+import { kitMigrate } from "./commands/kit"
 import { newProject } from "./commands/new"
-import { opSync } from "./commands/op-sync"
 import { registry } from "./commands/registry"
-import { secretsCheck, secretsPush } from "./commands/secrets"
+import { secretsCheck, secretsPull, secretsPush } from "./commands/secrets"
 import { booleanFlag, parseArgs, stringFlag } from "./lib/args"
-import { ConfigError } from "./lib/config"
+import { ConfigError, findProjectRoot } from "./lib/config"
 
 const COMMANDS: Record<string, Command> = {
-  "op:sync": opSync,
+  "secrets:pull": secretsPull,
   "secrets:push": secretsPush,
   "secrets:check": secretsCheck,
   "db:env": dbEnv,
@@ -24,11 +25,14 @@ const COMMANDS: Record<string, Command> = {
   "db:guard": dbGuard,
   "db:branch": dbBranch,
   deploy,
+  "ci:only": ciOnly,
+  "sentry:sourcemaps": sentrySourcemaps,
   dev,
   "check:naming": checkNaming,
   "check:deploy-config": checkDeployConfig,
   audit,
   doctor,
+  "kit:migrate": kitMigrate,
   registry,
   new: newProject,
 }
@@ -39,7 +43,7 @@ function help(): string {
   const width = Math.max(...Object.keys(COMMANDS).map((name) => name.length))
 
   return [
-    "rc : outillage commun des projets React Consulting (rc-kit)",
+    "rc : outillage commun des projets Cloudflare Workers (@react-consulting/kit)",
     "",
     "Usage : rc <commande> [arguments] [--config <rc.config.json>] [--root <dossier>]",
     "",
@@ -92,7 +96,9 @@ export async function main(argv: string[]): Promise<number> {
 
     return await command.run({
       args,
-      root: resolve(stringFlag(args, "root") ?? process.cwd()),
+      root: command.cwdRoot
+        ? resolve(stringFlag(args, "root") ?? process.cwd())
+        : findProjectRoot(stringFlag(args, "root") ?? process.cwd()),
     })
   } catch (error) {
     if (error instanceof ConfigError) {

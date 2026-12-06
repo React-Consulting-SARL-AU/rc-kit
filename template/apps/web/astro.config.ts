@@ -3,8 +3,10 @@ import cloudflare from "@astrojs/cloudflare"
 import { DEV_PORTS, SITE_ORIGIN } from "@tpl/shared/edge/origins"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, envField } from "astro/config"
-import { resolveBuildCommitSha } from "../../scripts/build-commit-sha"
-import { readDeployedPublicEnv } from "../../scripts/deployed-public-env"
+import {
+  readDeployedPublicEnv,
+  resolveBuildCommitSha,
+} from "@react-consulting/kit/build"
 
 const isBuild = process.argv.includes("build")
 const deployedPublicEnv = isBuild

@@ -13,6 +13,7 @@ export interface Command {
   summary: string
   details?: string
   valueFlags?: string[]
+  cwdRoot?: boolean
   run: (context: CommandContext) => number | Promise<number>
 }
 

@@ -14,3 +14,7 @@ dist/
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+.astro/
+.infisical-token
+template/packages/db/src/generated/
+template/packages/db/.shadow.sqlite

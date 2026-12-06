@@ -3,7 +3,7 @@ import { join, posix } from "node:path"
 const PORT = Number(process.env.RC_REGISTRY_PORT ?? 4873)
 const ROOT = join(import.meta.dir, "public")
 
-/** Serves public/r on localhost so `@rc/<item>` resolves while rc-kit has no published URL. */
+// Serves public/r on localhost so `@rc/<item>` resolves without a hosted registry.
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: PORT,

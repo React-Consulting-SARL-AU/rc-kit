@@ -10,8 +10,10 @@ import tailwindcss from "@tailwindcss/vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite-plus"
-import { resolveBuildCommitSha } from "../../scripts/build-commit-sha"
-import { readDeployedPublicEnv } from "../../scripts/deployed-public-env"
+import {
+  readDeployedPublicEnv,
+  resolveBuildCommitSha,
+} from "@react-consulting/kit/build"
 
 const ADMIN_DIR = fileURLToPath(new URL(".", import.meta.url))
 

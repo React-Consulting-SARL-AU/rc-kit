@@ -65,7 +65,7 @@ jobs:
         run: bun run test
 
       - name: Generate a project from the template
-        run: bun _rc-kit/devkit/cli.ts new ci-demo --name ci-demo --prefix zzq --account-id 0123456789abcdef0123456789abcdef
+        run: bun _rc-kit/devkit/cli.ts new ci-demo --name ci-demo --prefix zzq --account demo --account-id 0123456789abcdef0123456789abcdef --kit-path _rc-kit
 
       - name: Check the generated project
         working-directory: ci-demo
@@ -75,4 +75,3 @@ jobs:
           bun run check:types
           bun run test
           bun run build
-          bunx rc doctor

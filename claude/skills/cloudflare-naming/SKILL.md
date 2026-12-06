@@ -1,6 +1,6 @@
 ---
 name: cloudflare-naming
-description: Nommer, créer ou renommer une ressource Cloudflare (Worker, D1, KV, R2, queue, Workflow, AI Gateway, Turnstile, Hyperdrive, Vectorize) ou un binding dans un projet React Consulting, et vérifier un wrangler.jsonc contre la convention <pfx>-<rôle>[-<usage>]-<env>. À utiliser dès qu'on ajoute un binding, un environnement Wrangler, un nouveau client d'un produit mono-tenant, ou qu'on choisit le préfixe d'un nouveau projet.
+description: Nommer, créer ou renommer une ressource Cloudflare (Worker, D1, KV, R2, queue, Workflow, AI Gateway, Turnstile, Hyperdrive, Vectorize) ou un binding dans un projet du kit, et vérifier un wrangler.jsonc contre la convention <pfx>-<rôle>[-<usage>]-<env>. À utiliser dès qu'on ajoute un binding, un environnement Wrangler, un nouveau client d'un produit mono-tenant, ou qu'on choisit le préfixe d'un nouveau projet.
 ---
 
 # Nommage Cloudflare

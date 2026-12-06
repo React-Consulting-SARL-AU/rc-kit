@@ -1,6 +1,6 @@
 # Registre `@rc`
 
-Registre [shadcn](https://ui.shadcn.com/docs/registry) des composants communs aux projets React Consulting : primitives Base UI (`@base-ui/react`) en Tailwind CSS 4, **tokens sémantiques uniquement** (contrat de `rules/ui.md`), le thème qui déclare ces tokens, la barre de dev et son plugin API.
+Registre [shadcn](https://ui.shadcn.com/docs/registry) des composants communs aux projets du kit : primitives Base UI (`@base-ui/react`) en Tailwind CSS 4, **tokens sémantiques uniquement** (contrat de `rules/ui.md`), le thème qui déclare ces tokens, la barre de dev et son plugin API.
 
 Un composant installé est **copié** dans le projet, qui le possède ensuite. Une amélioration utile à tous remonte ici (voir « Contribuer »).
 
@@ -49,7 +49,7 @@ shadcn n'accepte dans `registries` ni chemin local ni URL `file://` (vérifié a
 bunx rc registry   # depuis un projet : http://127.0.0.1:4873/r/{name}.json (--port ou RC_REGISTRY_PORT pour changer de port)
 ```
 
-Depuis rc-kit lui-même : `bun --cwd=registry run serve`. Le registre servi est celui du clone `_rc-kit` : une modification d'un composant se voit tout de suite, après `bun --cwd=registry run build`.
+`rc registry` sert `registry/public/r` du paquet installé. Depuis un clone du kit : `bun --cwd=registry run serve` ; avec ce clone lié au projet par `bun link`, une modification d'un composant se voit tout de suite, après `bun --cwd=registry run build`.
 
 Puis, dans le projet (dans un autre terminal) :
 
@@ -61,19 +61,7 @@ bunx shadcn@latest add @rc/dev-toolbar
 
 shadcn résout les dépendances `@rc/*`, installe les paquets npm avec Bun et écrit les fichiers sous `src/components/ui`, `src/lib`, `src/hooks`, `src/components/dev-toolbar`.
 
-Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ../_rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
-
-### 3. Variante sans clone local
-
-Sur une machine sans `_rc-kit`, le fichier brut de la branche `main` remplace l'URL locale :
-
-```json
-"registries": {
-  "@rc": "https://raw.githubusercontent.com/React-Consulting-SARL-AU/rc-kit/main/registry/public/r/{name}.json"
-}
-```
-
-Les commandes `bunx shadcn@latest add @rc/<nom>` restent identiques. Si le dépôt est privé, shadcn accepte des en-têtes d'authentification par registre (`"@rc": { "url": "…", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" } }`) ; à valider avant de s'en servir.
+Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ./node_modules/@react-consulting/kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
 
 ## Le thème : relier les tokens à la palette du projet
 
@@ -252,7 +240,7 @@ Améliorations reprises d'Fabrikam Motors et de Contoso, APIs rétrocompatibles 
 - `rich-text-editor` : `isAllowedLink` (validateur de liens injectable, `isSafeLink` par défaut).
 - `swatch-picker` : `keepCurrent` garde une couleur enregistrée hors palette comme première pastille (`UiLabels.currentColor`).
 - `avatar` : `width` / `height` sur l'image. `date-range-picker` : `summaryFormat`.
-- Depuis Rihla Stay : `calendar`, `calendar-popover`, `date-picker` et `calendar-days` ; `date-range-picker` réécrit dessus ; `select` exporte `SHEET_POSITIONER_CLASS_NAME`, `SHEET_POPUP_CLASS_NAME` et `SHEET_BACKDROP_CLASS_NAME`.
+- `calendar`, `calendar-popover`, `date-picker` et `calendar-days` ; `date-range-picker` réécrit dessus ; `select` exporte `SHEET_POSITIONER_CLASS_NAME`, `SHEET_POPUP_CLASS_NAME` et `SHEET_BACKDROP_CLASS_NAME`.
 - Placeholders en `ink-3` au lieu d'`ink-4`, pour le contraste AA : `input`, `textarea`, `select`, `combobox`, `search-select`, `rich-text-editor`.
 - Depuis Contoso : `FieldGroup`, `Field` avec `htmlFor` facultatif, `badge` et `highlight` (style dans `rc-theme.css`, attribut `data-field-highlight`), `Select` en feuille du bas sous `sm` avec `defaultValue` et `onValueChange` facultatif, `Switch` avec `defaultChecked` et `id` facultatif, `Sheet` avec `icon` et `[data-autofocus]`, `Tabs` avec `keepMounted`.
 
@@ -303,4 +291,4 @@ Depuis Contoso (`apps/admin/src/components/ui`, `devtools`) :
 - Panneau Environnement : l'envoi de liens de connexion aux adresses admin devient un `environmentActions` du projet.
 - `date-range-picker` : plus de prop `label` (le libellé passe par `Field` ou `aria-label`, `id` devient facultatif), `onChange` devient `onValueChange`, la valeur peut être vide (`EMPTY_DATE_RANGE`, `from` à `""`). `monthStart` et `addMonths` passent dans `@/lib/calendar-days`, `monthDays` est remplacé par `monthWeeks`.
 
-Depuis React Box (`apps/app/src/components/ui`) : seuls `alert-dialog`/`confirm-dialog`, `popover` et `tabs` ont inspiré `confirm-dialog`, `popover`, `tabs` (et `dialog`, `menu`), réécrits en tokens du kit. Le reste (tableaux asynchrones, kanban, PDF, comptabilité, sélecteurs de membres, OCR…) est propre à React Box ou trop lourd pour un registre commun.
+`confirm-dialog`, `popover`, `tabs`, `dialog` et `menu` sont réécrits en tokens du kit depuis des composants de projets existants. Le reste (tableaux asynchrones, kanban, PDF, comptabilité, sélecteurs de membres, OCR…) reste propre à son projet ou trop lourd pour un registre commun.

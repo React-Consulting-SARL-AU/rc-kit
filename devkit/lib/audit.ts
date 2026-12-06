@@ -11,14 +11,15 @@ import { parseJsonc } from "./jsonc"
 import {
   GITATTRIBUTES,
   hasLfAttributes,
+  isLocalSpec,
   isPortableImport,
-  KIT_LINK_SPEC,
+  KIT_PACKAGE,
+  LEGACY_KIT_PACKAGE,
   RULES_IMPORT,
   rulesImportsOf,
-} from "./kit-link"
-import { kitVersionError } from "./kit-version"
+} from "./kit-package"
+import { KIT_VERSION, kitVersionError } from "./kit-version"
 import { TOKEN_FILE, isTokenFileTracked } from "./infisical"
-import { TEMPLATE_DIR } from "./paths"
 import { formatNamingViolation } from "./naming"
 import { deployConfigForProject, namingForProject } from "./project-checks"
 import {
@@ -57,9 +58,15 @@ export const THEMES = {
 } as const
 
 const DUPLICATE_SCRIPTS: { pattern: RegExp; command: string }[] = [
-  { pattern: /^op-sync\.ts$/, command: "rc op:sync" },
-  { pattern: /^op-env\.ts$/, command: "rc op:sync" },
-  { pattern: /^op-push-secrets\.ts$/, command: "rc secrets:push <app> [env]" },
+  { pattern: /^on-workers-ci\.ts$/, command: "rc ci:only <script>" },
+  {
+    pattern: /^upload-sourcemaps\.ts$/,
+    command: "rc sentry:sourcemaps --app <app> --directory <sortie>",
+  },
+  {
+    pattern: /^(?:build-commit-sha|deployed-public-env)\.ts$/,
+    command: `${KIT_PACKAGE}/build`,
+  },
   { pattern: /^check-worker-secrets\.ts$/, command: "rc secrets:check [env]" },
   { pattern: /^deploy.*\.ts$/, command: "rc deploy <app|all> [env]" },
   { pattern: /^check-deploy-config\.ts$/, command: "rc check:deploy-config" },
@@ -123,14 +130,15 @@ function readText(path: string): string | null {
 function configChecks(project: Project): AuditCheck[] {
   const theme = THEMES.config
   const rootPkg = project.workspaces[0]?.pkg
-  const kit = rootPkg ? dependenciesOf(rootPkg)["@rc/kit"] : undefined
+  const kit = rootPkg ? dependenciesOf(rootPkg)[KIT_PACKAGE] : undefined
+  const legacy = depsMatching(project, (name) => name === LEGACY_KIT_PACKAGE)
 
   return [
     check(
       theme,
       "rc.config.json présent et valide",
       project.configError ?? [],
-      "Crée ou corrige rc.config.json à la racine selon docs/rc-config.md de rc-kit (project, prefix, account, apps, infisical, devEnvFiles) ; les erreurs listées nomment la clé en cause."
+      "Crée ou corrige rc.config.json à la racine selon docs/rc-config.md du kit (project, prefix, account, apps, infisical, devEnvFiles) ; les erreurs listées nomment la clé en cause."
     ),
     check(
       theme,
@@ -144,38 +152,30 @@ function configChecks(project: Project): AuditCheck[] {
       "Place rc.config.json à la racine du projet pour que rc le lise sans --config.",
       "warn"
     ),
-    check(
-      theme,
-      "clé onePassword retirée de rc.config.json",
-      project.raw && "onePassword" in project.raw
-        ? ["onePassword présent"]
-        : [],
-      'Remplace la clé onePassword par "infisical": { "projectId": "<id du projet Infisical>" }, puis supprime onePassword.'
-    ),
     infisicalProjectCheck(project),
     check(
       theme,
-      "dépendance @rc/kit à la racine",
-      kit ? [] : ["package.json racine : @rc/kit absent des dependencies"],
-      `Ajoute "@rc/kit": "${KIT_LINK_SPEC}" aux devDependencies du package.json racine, puis bun install.`
+      `pas d'ancienne dépendance ${LEGACY_KIT_PACKAGE}`,
+      legacy,
+      `Lance rc kit:migrate (bunx ${KIT_PACKAGE}@latest kit:migrate si rc n'est pas encore installé), puis bun install.`
     ),
     check(
       theme,
-      `@rc/kit en ${KIT_LINK_SPEC}`,
-      !kit || kit === KIT_LINK_SPEC
+      `${KIT_PACKAGE} à la racine`,
+      kit
         ? []
-        : [`package.json racine : @rc/kit vaut « ${kit} »`],
-      `Remplace la valeur par "${KIT_LINK_SPEC}" (clone _rc-kit voisin, sur macOS, Linux et Windows), passe packageManager à bun@1.4.4 au moins, puis bun install.`
+        : [`package.json racine : ${KIT_PACKAGE} absent des dependencies`],
+      `Lance bun add -d ${KIT_PACKAGE}.`
+    ),
+    check(
+      theme,
+      `${KIT_PACKAGE} installé depuis le registre npm`,
+      kit && isLocalSpec(kit)
+        ? [`package.json racine : ${KIT_PACKAGE} vaut « ${kit} »`]
+        : [],
+      `Remplace la valeur par "^${KIT_VERSION}". Pour développer le kit, bun link dans le clone puis bun link ${KIT_PACKAGE} dans le projet, sans toucher au package.json.`
     ),
     ...kitVersionChecks(project),
-    check(
-      theme,
-      "op.config.json supprimé",
-      existsSync(join(project.root, "op.config.json"))
-        ? ["op.config.json existe encore"]
-        : [],
-      "Supprime op.config.json une fois chaque clé présente comme clé de .env.example ou .dev.vars.example (ces listes de clés font foi) ; les valeurs sont dans le projet Infisical."
-    ),
   ]
 }
 
@@ -215,16 +215,16 @@ function kitVersionChecks(project: Project): AuditCheck[] {
   return [
     check(
       theme,
-      "version de rc-kit déclarée",
+      "version du kit déclarée",
       range ? [] : ["rc.config.json : clé kit absente"],
-      'Ajoute "kit": ">=<version du package.json de rc-kit>" à rc.config.json : rc refusera un clone plus ancien.',
+      `Ajoute "kit": ">=${KIT_VERSION}" à rc.config.json : rc refusera une version installée plus ancienne.`,
       "warn"
     ),
     check(
       theme,
-      "clone rc-kit assez récent",
+      "version installée du kit suffisante",
       error ? [error] : [],
-      "Lance git pull dans le clone _rc-kit."
+      `Lance bun add -d ${KIT_PACKAGE}@latest.`
     ),
   ]
 }
@@ -299,9 +299,9 @@ function toolingChecks(project: Project): AuditCheck[] {
     ...(vitePlus ? [] : ["vite-plus absent des devDependencies racine"]),
     ...(viteConfig === null
       ? ["vite.config.ts absent à la racine"]
-      : viteConfig.includes("@rc/kit/vite-plus")
+      : viteConfig.includes(`${KIT_PACKAGE}/vite-plus`)
         ? []
-        : ["vite.config.ts n'utilise pas @rc/kit/vite-plus"]),
+        : [`vite.config.ts n'utilise pas ${KIT_PACKAGE}/vite-plus`]),
   ]
 
   return [
@@ -321,9 +321,9 @@ function toolingChecks(project: Project): AuditCheck[] {
     ),
     check(
       theme,
-      "Vite+ avec le preset @rc/kit/vite-plus",
+      `Vite+ avec le preset ${KIT_PACKAGE}/vite-plus`,
       vitePlusFailures,
-      'Ajoute vite-plus 1.4.0 (et "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0" en catalog + overrides) à la racine, puis un vite.config.ts : `import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"` et `defineConfig({ staged, fmt: rcFmt(), lint: rcLint() })`.'
+      `Ajoute vite-plus (et "vite": "npm:@voidzero-dev/vite-plus-core@<même version>" en catalog + overrides) à la racine, puis un vite.config.ts : \`import { rcFmt, rcLint, staged } from "${KIT_PACKAGE}/vite-plus"\` et \`defineConfig({ staged, fmt: rcFmt(), lint: rcLint() })\`.`
     ),
   ]
 }
@@ -436,7 +436,7 @@ function uiChecks(project: Project): AuditCheck[] {
             ? `${workspace.rel}/components.json : pas de registre @rc`
             : `${workspace.rel}/components.json absent`
         ),
-      'Ajoute à components.json : "registries": { "@rc": "http://localhost:4873/r/{name}.json" } (registre servi par bun --cwd=../_rc-kit/registry run serve, voir registry/README.md).'
+      'Ajoute à components.json : "registries": { "@rc": "http://localhost:4873/r/{name}.json" } (registre servi en local par bunx rc registry).'
     ),
   ]
 }
@@ -456,29 +456,15 @@ function scriptChecks(project: Project): AuditCheck[] {
       ? [`scripts/${file} → ${match.command}`]
       : []
   })
-  const templates = [
-    ...new Bun.Glob(".env.*.tpl").scanSync({
-      cwd: project.root,
-      onlyFiles: true,
-      dot: true,
-    }),
-  ].toSorted()
 
   return [
-    ...kitBootstrapChecks(project),
+    ...legacyKitChecks(project),
     ...tokenFileChecks(project),
     check(
       theme,
       "pas de script local qui doublonne rc",
       duplicates,
       "Supprime ces scripts (et leurs lib/tests) et fais pointer les scripts du package.json vers la commande rc indiquée."
-    ),
-    check(
-      theme,
-      "pas de gabarit d'ancien coffre (.env.*.tpl)",
-      templates,
-      "rc lit les secrets dans Infisical : supprime ces gabarits une fois chaque clé présente dans .env.example ou .dev.vars.example.",
-      "warn"
     ),
   ]
 }
@@ -493,12 +479,6 @@ function gitignoreEntries(root: string): string[] {
     : []
 }
 
-const KIT_BOOTSTRAP_SCRIPT = "scripts/ensure-rc-kit.ts"
-const KIT_BOOTSTRAP_HOOKS: Record<string, string> = {
-  preinstall: "bun scripts/ensure-rc-kit.ts",
-  postinstall: "bun scripts/ensure-rc-kit.ts link",
-}
-
 function packageScripts(root: string): Record<string, string> {
   try {
     const manifest = JSON.parse(
@@ -511,40 +491,50 @@ function packageScripts(root: string): Record<string, string> {
   }
 }
 
-function kitBootstrapChecks(project: Project): AuditCheck[] {
+const LEGACY_BOOTSTRAP = "scripts/ensure-rc-kit.ts"
+const LEGACY_CLONE_RE = /_rc-kit|\.rc-kit|RC_KIT_TOKEN/
+
+function workflowFiles(root: string): string[] {
+  const dir = join(root, ".github", "workflows")
+
+  return existsSync(dir)
+    ? [
+        ...new Bun.Glob("*.{yml,yaml}").scanSync({ cwd: dir, onlyFiles: true }),
+      ].toSorted()
+    : []
+}
+
+function legacyKitChecks(project: Project): AuditCheck[] {
   const theme = THEMES.scripts
-  const local = join(project.root, KIT_BOOTSTRAP_SCRIPT)
-  const expected = readFileSync(
-    join(TEMPLATE_DIR, KIT_BOOTSTRAP_SCRIPT),
-    "utf8"
-  )
   const scripts = packageScripts(project.root)
-  const failures: string[] = []
-
-  if (!existsSync(local)) {
-    failures.push(`${KIT_BOOTSTRAP_SCRIPT} absent`)
-  } else if (readFileSync(local, "utf8") !== expected) {
-    failures.push(`${KIT_BOOTSTRAP_SCRIPT} diffère du modèle`)
-  }
-
-  for (const [hook, command] of Object.entries(KIT_BOOTSTRAP_HOOKS)) {
-    if (!scripts[hook]?.includes(command)) {
-      failures.push(`package.json : « ${hook} » doit lancer ${command}`)
-    }
-  }
+  const failures = [
+    ...(existsSync(join(project.root, LEGACY_BOOTSTRAP))
+      ? [`${LEGACY_BOOTSTRAP} existe encore`]
+      : []),
+    ...Object.entries(scripts)
+      .filter(([, command]) => command.includes("ensure-rc-kit"))
+      .map(
+        ([name]) => `package.json : le script « ${name} » lance ensure-rc-kit`
+      ),
+    ...workflowFiles(project.root)
+      .filter((file) =>
+        LEGACY_CLONE_RE.test(
+          readFileSync(join(project.root, ".github", "workflows", file), "utf8")
+        )
+      )
+      .map((file) => `.github/workflows/${file} clone encore le kit`),
+  ]
 
   return [
     check(
       theme,
-      "clonage automatique de rc-kit à l'installation",
+      "plus de clone du kit à côté du projet",
       failures,
-      `Copie ${KIT_BOOTSTRAP_SCRIPT} depuis ../_rc-kit/template et reprends les scripts preinstall et postinstall de template/package.json.`,
-      "warn"
+      `Lance rc kit:migrate : le kit s'installe depuis npm (${KIT_PACKAGE}), sans script d'amorçage ni checkout en CI.`
     ),
   ]
 }
 
-const WORKERS_CI_SCRIPT = "scripts/on-workers-ci.ts"
 const CLOUDFLARE_SCRIPTS = [
   "build:cloudflare",
   "deploy:cloudflare",
@@ -561,14 +551,6 @@ function workersBuildsChecks(project: Project): AuditCheck[] {
   }
 
   const failures: string[] = []
-  const local = join(project.root, WORKERS_CI_SCRIPT)
-  const expected = readFileSync(join(TEMPLATE_DIR, WORKERS_CI_SCRIPT), "utf8")
-
-  if (!existsSync(local)) {
-    failures.push(`${WORKERS_CI_SCRIPT} absent`)
-  } else if (readFileSync(local, "utf8") !== expected) {
-    failures.push(`${WORKERS_CI_SCRIPT} diffère du modèle`)
-  }
 
   for (const app of Object.values(project.loaded.config.apps)) {
     const scripts = packageScripts(join(project.root, app.path))
@@ -586,7 +568,7 @@ function workersBuildsChecks(project: Project): AuditCheck[] {
       theme,
       title,
       failures,
-      `Copie ${WORKERS_CI_SCRIPT} depuis ../_rc-kit/template et donne à chaque app les scripts build:cloudflare, deploy:cloudflare et upload:cloudflare : les commandes Workers Builds sont les mêmes partout (rules/cloudflare.md).`,
+      "Donne à chaque app les scripts build:cloudflare, deploy:cloudflare et upload:cloudflare (modèle : template/apps/admin/package.json du kit) : les commandes Workers Builds sont les mêmes partout (rules/cloudflare.md).",
       "warn"
     ),
   ]
@@ -764,7 +746,7 @@ export function formatAuditMarkdown(
   meta: { project: string; root: string; date?: string }
 ): string {
   const lines = [
-    `# Audit de conformité rc-kit : ${meta.project}`,
+    `# Audit de conformité ${KIT_PACKAGE} : ${meta.project}`,
     "",
     `Projet : \`${meta.root}\`${meta.date ? ` · ${meta.date}` : ""}`,
     "",
@@ -805,7 +787,7 @@ export function formatAuditText(
   checks: AuditCheck[],
   meta: { project: string }
 ): string {
-  const lines = [`Audit rc-kit : ${meta.project} (${summary(checks)})`]
+  const lines = [`Audit ${KIT_PACKAGE} : ${meta.project} (${summary(checks)})`]
 
   for (const [theme, entries] of grouped(checks)) {
     lines.push("", theme)

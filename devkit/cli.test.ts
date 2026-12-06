@@ -8,7 +8,7 @@ import {
   spyOn,
   test,
 } from "bun:test"
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { main } from "./cli"
@@ -46,7 +46,7 @@ function project(adminName = "gfa-admin-local"): string {
     "rc.config.json": {
       project: "contoso-mode",
       prefix: "gfa",
-      account: "react-consulting",
+      account: "contoso",
       apps: { admin: { path: "apps/admin" } },
       infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
     },
@@ -101,7 +101,7 @@ describe("rc", () => {
       "rc.json": {
         project: "contoso-mode",
         prefix: "gio",
-        account: "react-consulting",
+        account: "contoso",
         apps: { admin: { path: "apps/admin" } },
         infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
       },
@@ -129,7 +129,7 @@ describe("rc", () => {
 
     expect(await main(["audit", "--root", root, "--output", report])).toBe(1)
     expect(readFileSync(report, "utf8")).toContain(
-      "# Audit de conformité rc-kit : contoso-mode"
+      "# Audit de conformité @react-consulting/kit : contoso-mode"
     )
   })
 
@@ -137,7 +137,7 @@ describe("rc", () => {
     const template = writeTree(tempDir(), {
       "package.json": {
         name: "rc-template",
-        devDependencies: { "@rc/kit": "link:../_rc-kit" },
+        devDependencies: { "@react-consulting/kit": "link:.." },
       },
       "apps/admin/wrangler.jsonc": '{ "name": "tpl-admin-local" }',
     })
@@ -151,6 +151,8 @@ describe("rc", () => {
         "demo",
         "--prefix",
         "dmo",
+        "--account",
+        "demo",
         "--account-id",
         "nope",
         "--template",
@@ -167,6 +169,8 @@ describe("rc", () => {
         "demo",
         "--prefix",
         "dmo",
+        "--account",
+        "demo",
         "--account-id",
         "0123456789abcdef0123456789abcdef",
         "--template",
@@ -178,6 +182,30 @@ describe("rc", () => {
     expect(
       readFileSync(join(target, "apps/admin/wrangler.jsonc"), "utf8")
     ).toContain("dmo-admin-local")
-    expect(existsSync(join(target, "package.json"))).toBe(true)
+    expect(
+      JSON.parse(readFileSync(join(target, "package.json"), "utf8"))
+        .devDependencies["@react-consulting/kit"]
+    ).toMatch(/^\^\d+\.\d+\.\d+/)
+  })
+
+  test("runs a script only inside Workers Builds", async () => {
+    const previous = process.env.WORKERS_CI
+
+    delete process.env.WORKERS_CI
+
+    expect(await main(["ci:only", "migrate:cloudflare"])).toBe(0)
+    expect(output.join("\n")).toContain("n'est pas lancé")
+
+    if (previous !== undefined) {
+      process.env.WORKERS_CI = previous
+    }
+  })
+
+  test("finds rc.config.json from a subfolder of the project", async () => {
+    const root = project()
+
+    expect(
+      await main(["check:deploy-config", "--root", join(root, "apps/admin")])
+    ).toBe(0)
   })
 })

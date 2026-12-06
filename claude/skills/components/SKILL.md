@@ -1,6 +1,6 @@
 ---
 name: components
-description: Trouver, installer ou contribuer un composant React commun du registre @rc de rc-kit (Base UI, Tailwind 4, tokens sémantiques) — boutons, champs, formulaires en feuille, select et combobox, états vide/erreur/chargement, en-têtes de page, barre d'enregistrement, tuiles de stats, éditeur riche, barre de dev. À utiliser avant de créer un composant d'interface dans un projet React Consulting, ou quand on améliore un composant qui pourrait servir aux autres projets.
+description: Trouver, installer ou contribuer un composant React commun du registre @rc du kit (Base UI, Tailwind 4, tokens sémantiques) — boutons, champs, formulaires en feuille, select et combobox, états vide/erreur/chargement, en-têtes de page, barre d'enregistrement, tuiles de stats, éditeur riche, barre de dev. À utiliser avant de créer un composant d'interface dans un projet qui installe le kit, ou quand on améliore un composant qui pourrait servir aux autres projets.
 ---
 
 # Composants communs @rc

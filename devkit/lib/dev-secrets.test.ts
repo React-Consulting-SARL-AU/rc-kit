@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import type { LoadedConfig } from "./config"
-import { syncDevSecrets } from "./op-sync"
+import { syncDevSecrets } from "./dev-secrets"
 import { cleanupTempDirs, fakeRunner, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
@@ -46,7 +46,7 @@ function project(
     config: {
       project: "fabrikam-motors",
       prefix: "adv",
-      account: "react-consulting",
+      account: "contoso",
       apps: { admin: { path: "apps/admin" } },
       infisical: { projectId: PROJECT_ID },
       devEnvFiles,

@@ -300,7 +300,7 @@ describe("checkWranglerNaming", () => {
         {
           prefix: "rbx",
           role: "jobs",
-          project: "react-box",
+          project: "contoso-box",
           accountId: OTHER_ACCOUNT,
         }
       )
@@ -471,9 +471,9 @@ describe("external Workers", () => {
       {
         name: "adv-web-local",
         account_id: RC,
-        services: [{ binding: "VITIBO", service: "vtb-admin-local" }],
+        services: [{ binding: "CATALOG", service: "ctl-admin-local" }],
       },
-      { role: "web", externalWorkers: ["vtb-admin-local"] }
+      { role: "web", externalWorkers: ["ctl-admin-local"] }
     )
 
     expect(result.violations).toEqual([])
@@ -486,7 +486,7 @@ describe("external Workers", () => {
         account_id: RC,
         services: [{ binding: "OTHER", service: "xyz-admin-local" }],
       },
-      { role: "web", externalWorkers: ["vtb-admin-local"] }
+      { role: "web", externalWorkers: ["ctl-admin-local"] }
     )
 
     expect(result.violations.map((violation) => violation.value)).toEqual([

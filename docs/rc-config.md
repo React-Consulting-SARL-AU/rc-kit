@@ -1,14 +1,14 @@
 # `rc.config.json`
 
-Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.config.json` et la clé `onePassword` de rc-kit 0.2.x : depuis la version 0.3.0, la clé `infisical` est obligatoire. Il ne contient que des noms et des identifiants, jamais une valeur secrète.
+Un fichier à la racine de chaque projet, lu par la CLI `rc` (depuis n'importe quel sous-dossier : `rc` remonte jusqu'à lui). Il ne contient que des noms et des identifiants, jamais une valeur secrète.
 
 ```jsonc
 {
   "$schema": "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",
   "project": "contoso-immo",
-  "kit": ">=0.3.0",
-  "prefix": "gio",
-  "account": "react-consulting",
+  "kit": ">=0.13.0",
+  "prefix": "ctm",
+  "account": "contoso",
   "apps": {
     "admin": { "path": "apps/admin" },
     "web": { "path": "apps/web", "dependsOn": ["admin"] }
@@ -21,8 +21,8 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
     }
   },
   "sentry": {
-    "org": "react-consulting-sarl-au-0x",
-    "projects": { "admin": "gio-admin", "web": "gio-web" }
+    "org": "contoso",
+    "projects": { "admin": "ctm-admin", "web": "ctm-web" }
   },
   "devEnvFiles": [
     { "path": "apps/admin/.dev.vars" },
@@ -37,23 +37,23 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc`. Il remplace `op.co
 | Clé | Rôle |
 |---|---|
 | `project` | slug du projet |
-| `kit` | version de rc-kit attendue, en plage semver (`>=0.3.0`) ; `rc` refuse de tourner avec un kit installé plus ancien et demande de mettre `@react-consulting/kit` à jour |
+| `kit` | version de `@react-consulting/kit` attendue, en plage semver (`>=0.13.0`) ; `rc` refuse de tourner avec un kit installé plus ancien et demande de mettre `@react-consulting/kit` à jour |
 | `prefix` | préfixe Cloudflare de 3 lettres, unique sur tous les comptes |
-| `account` | `react-consulting` (React Consulting SARL AU) ou `paperlessia` (Paperlessia SARL) ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare un `account_id` valide, le même pour tous les Workers du projet |
+| `account` | clé de l'entité propriétaire (minuscules et tirets), la même dans tous les projets de l'entité ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare un `account_id` valide, le même pour tous les Workers du projet |
 | `apps.<nom>.path` | dossier du Worker (contient `wrangler.jsonc`) ; le rôle du Worker est le nom de la clé (`admin`, `web`, `api`…) |
 | `apps.<nom>.dependsOn` | Workers à déployer avant celui-ci (binding de service) ; `rc deploy all` respecte cet ordre |
-| `infisical.projectId` | identifiant (UUID) du projet Infisical qui porte les secrets ; obligatoire, non secret. `rc op:sync` et `rc secrets:push` le lisent |
+| `infisical.projectId` | identifiant (UUID) du projet Infisical qui porte les secrets ; obligatoire, non secret. `rc secrets:pull` et `rc secrets:push` le lisent |
 | `infisical.environments` | slug de l'environnement Infisical par clé d'environnement rc. Par défaut : `dev` → `dev`, `production` → `prod`, toute autre clé → la même clé. Un client d'un produit mono-tenant (`"acme"`) pointe vers `"<projet>-acme"` |
-| `sentry.org` | slug de l'organisation Sentry de l'entité ; lu par `scripts/upload-sourcemaps.ts` |
+| `sentry.org` | slug de l'organisation Sentry de l'entité ; lu par `rc sentry:sourcemaps` |
 | `sentry.url` | région Sentry, `https://de.sentry.io/` par défaut |
 | `sentry.projects.<app>` | slug du projet Sentry de chaque app (clé de `apps`), cible de ses source maps |
-| `devEnvFiles[]` | fichiers écrits par `rc op:sync` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
+| `devEnvFiles[]` | fichiers écrits par `rc secrets:pull` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
 | `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand Infisical leur donne une valeur (en plus de `secrets.required`) |
 | `apps.<nom>.localOnlyBindings[]` | bindings du niveau local qu'aucun déploiement ne déclare (base d'un site de démonstration) : `rc check:deploy-config` ne les exige pas dans `env.<nom>` et refuse qu'un déploiement les déclare |
 | `devEnvFiles[].exclude` | motifs glob des clés à ne pas écrire dans ce fichier |
 | `devEnvFiles[].generate` | clés générées sur le poste si elles n'ont pas de valeur (`BETTER_AUTH_SECRET`) |
 | `naming.legacy[]` | noms de ressources existants hors convention, tolérés par `rc check:naming` |
-| `naming.externalWorkers[]` | Workers d'un autre projet qu'un binding de service peut viser (l'admin Vitibo `vtb-admin-<env>` pour un site client) |
+| `naming.externalWorkers[]` | Workers d'un autre projet qu'un binding de service peut viser (l'admin d'un produit mono-tenant, pour le site d'un de ses clients) |
 | `naming.clients` | préfixe de chaque environnement client d'un produit mono-tenant (`{ "<clé env>": "<pfx>" }`) |
 
 | `database.provider` | `neon` (Postgres) ou `d1` (Cloudflare D1) ; active `rc db:*` et la préparation de la base par `rc dev` |

@@ -1,20 +1,21 @@
-# Adopter rc-kit dans un projet existant
+# Adopter le kit dans un projet existant
 
 Premier chantier de toute mise en conformité : il ne change pas le comportement de l'application. Détail des commandes : `node_modules/@react-consulting/kit/devkit/README.md`.
+
+Un projet encore relié à l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`, `scripts/ensure-rc-kit.ts`) commence par `bunx @react-consulting/kit kit:migrate --dry-run`, puis `kit:migrate`, `bun install` et la liste « À faire ensuite » qu'elle affiche ; les étapes ci-dessous ne gardent alors que ce qu'elle n'a pas couvert.
 
 ## 1. Dépendance et configuration
 
 1. `package.json` racine : `"packageManager": "bun@1.4.4"` au minimum, `"@react-consulting/kit": "^<version>"` en devDependency, puis `bun install` ; puis `bunx rc doctor`, qui vérifie la version de Bun, les règles importées et `.gitattributes`.
-2. CI : un `bun install` normal suffit, le kit vient du registre npm (aucun clone ni secret à ajouter). Déploiement : connecter chaque Worker à Workers Builds avec les réglages communs de `rules/cloudflare.md` (racine `/`, `SKIP_DEPENDENCY_INSTALL=1`, installation filtrée, script `build:cloudflare` dans chaque app).
-3. Créer `rc.config.json` (`node_modules/@react-consulting/kit/docs/rc-config.md`) : `project`, `prefix`, `account`, `apps` (avec `dependsOn` pour le site qui dépend de l'admin), `infisical` (étape 5 ci-dessous), `devEnvFiles` repris du script `op-sync` local (fichiers écrits, filtre `PUBLIC_*`, clés générées comme `BETTER_AUTH_SECRET`), `optionalSecrets` pour les secrets facultatifs de production.
-4. Ajouter `"kit": ">=0.3.0"` (ou la version courante de rc-kit) à `rc.config.json` et un `.gitattributes` (`* text=auto eol=lf`, copié de `template/.gitattributes`). Un projet déjà sur rc-kit 0.2.x passe à `>=0.3.0` : la clé `infisical` est obligatoire dès 0.3.0.
-5. Secrets : créer le projet Infisical du projet (environnements `dev` et `prod`), y reporter les clés de `.dev.vars.example` et `.env.example` avec leurs valeurs (à faire par l'utilisateur, jamais par l'agent), puis écrire son identifiant dans `infisical.projectId` de `rc.config.json`. Ajouter `.infisical-token` au `.gitignore` ; le développeur y dépose le jeton du projet (une ligne, transmis par un canal sûr, jamais dans le chat). Remplacer la clé `onePassword` (ancien `vault` et `items`) par cet `infisical.projectId` ; les noms `dev` → `dev` et `production` → `prod` sont ceux par défaut, `infisical.environments` ne sert qu'à un autre nom.
-6. Supprimer `op.config.json` et les gabarits `.env.*.tpl` une fois chaque clé présente dans `.env.example` ou `.dev.vars.example`.
+2. CI : un `bun install` normal suffit, le kit vient du registre npm (aucun clone à ajouter). Déploiement : connecter chaque Worker à Workers Builds avec les réglages communs de `rules/cloudflare.md` (racine `/`, `SKIP_DEPENDENCY_INSTALL=1`, installation filtrée, script `build:cloudflare` dans chaque app). Chaque app dont les scripts appellent `rc` déclare aussi `@react-consulting/kit` dans ses `devDependencies`.
+3. Créer `rc.config.json` (`node_modules/@react-consulting/kit/docs/rc-config.md`) : `$schema`, `project`, `kit` (`>=<version installée>`), `prefix`, `account`, `apps` (avec `dependsOn` pour le site qui dépend de l'admin), `infisical` (étape 5), `sentry`, `devEnvFiles` (fichiers écrits, filtre `PUBLIC_*`, clés générées comme `BETTER_AUTH_SECRET`), `optionalSecrets` pour les secrets facultatifs de production.
+4. Ajouter un `.gitattributes` (`* text=auto eol=lf`, copié de `template/.gitattributes`).
+5. Secrets : créer le projet Infisical du projet (environnements `dev` et `prod`), y reporter les clés de `.dev.vars.example` et `.env.example` avec leurs valeurs (à faire par l'utilisateur, jamais par l'agent), puis écrire son identifiant dans `infisical.projectId` de `rc.config.json`. Ajouter `.infisical-token` au `.gitignore` ; le développeur y dépose le jeton du projet (une ligne, transmis par un canal sûr, jamais dans le chat).
 
 ## 2. Scripts
 
-1. Remplacer dans `package.json` : `op:sync` → `rc op:sync`, `secrets:push` → `rc secrets:push`, `deploy*` → `rc deploy <app|all>`, `check:deploy-config` → `rc check:deploy-config`, ajouter `secrets:check` et `audit` (`rc audit`). `dev` = `rc op:sync && turbo run dev`. `lint` commence par `rc check:naming && rc check:deploy-config`.
-2. Supprimer les scripts locaux devenus doublons (`scripts/op-sync.ts`, `op-push-secrets.ts`, `deploy*.ts`, `check-deploy-config.ts` et leurs `lib/` s'ils ne servent plus) ; garder les scripts propres au projet.
+1. Faire pointer les scripts du `package.json` vers `rc` : `dev` = `rc secrets:pull && turbo run dev`, `secrets:push` → `rc secrets:push`, `deploy*` → `rc deploy <app|all>`, ajouter `secrets:check` et `audit` (`rc audit`). `lint` commence par `rc check:naming && rc check:deploy-config`. Dans `build:cloudflare` : `rc ci:only migrate:cloudflare` pour les migrations, `rc sentry:sourcemaps --app <app> --directory <sortie>` pour les source maps.
+2. Supprimer les scripts locaux devenus doublons (`rc audit` les liste : `deploy*.ts`, `check-deploy-config.ts`, `check-worker-secrets.ts`, `on-workers-ci.ts`, `upload-sourcemaps.ts`, `build-commit-sha.ts`, `deployed-public-env.ts`, et leurs `lib/` s'ils ne servent plus) ; garder les scripts propres au projet. Les configs Vite et Astro importent `resolveBuildCommitSha` et `readDeployedPublicEnv` de `@react-consulting/kit/build`.
 3. Vérifier en local : `bun run dev` (avec et sans session `infisical login`), `bunx rc secrets:push all --dry-run`, `bunx rc deploy all --dry-run`.
 
 ## 3. Règles et Claude

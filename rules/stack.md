@@ -14,13 +14,13 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | Site public | Astro (SSR sur Worker) ; TanStack Start seulement quand le site partage l'essentiel de son code React avec l'app |
 | API | Elysia, client Eden treaty, schémas TypeBox (`t.*`) |
 | Authentification | Better Auth |
-| Base de données | **Prisma** : D1 via `@prisma/adapter-d1` par défaut, Postgres (Neon) quand le volume ou les besoins relationnels l'exigent. Migrations SQL versionnées, appliquées par Wrangler (D1) ou Prisma Migrate (Postgres). Deux bases séparées, production et `<projet>-dev`, pilotées par la clé `database` de `rc.config.json` et `rc db:*` (voir `docs/rc-config.md` de rc-kit). Pas de Drizzle |
+| Base de données | **Prisma** : D1 via `@prisma/adapter-d1` par défaut, Postgres (Neon) quand le volume ou les besoins relationnels l'exigent. Migrations SQL versionnées, appliquées par Wrangler (D1) ou Prisma Migrate (Postgres). Deux bases séparées, production et `<projet>-dev`, pilotées par la clé `database` de `rc.config.json` et `rc db:*` (voir `docs/rc-config.md` du kit). Pas de Drizzle |
 | Composants | **Base UI** (`@base-ui/react`), Tailwind CSS 4, icônes `lucide-react`, toasts `sonner`, `cn()` (`clsx` + `tailwind-merge`) dans `@/lib/utils`. Registre commun `@rc` (voir `ui.md`) |
 | Validation partagée | Zod pour les contrats de `packages/shared`, TypeBox pour les routes Elysia |
 | E-mails | Cloudflare Email Service (binding `send_email`) |
 | IA | Workers AI par `@react-consulting/kit/ai` : binding `AI`, toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>`, les deux modèles communs du kit |
 | Anti-bot | Turnstile, widget `<pfx>-turnstile` |
-| Secrets | Infisical (un projet par projet), lus par `rc op:sync` (dev) et `rc secrets:push` (production) (voir `secrets.md`) |
+| Secrets | Infisical (un projet par projet), lus par `rc secrets:pull` (dev) et `rc secrets:push` (production) (voir `secrets.md`) |
 | Tests | `bun test` |
 
 Décisions tranchées (novembre 2026) : Prisma plutôt que Drizzle, Base UI plutôt que Radix ou du flottant maison, Vite+ plutôt que Biome/Ultracite. Un projet qui diverge encore est en dette de conformité, pas en exception.

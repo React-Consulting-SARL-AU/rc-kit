@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Auditer un projet React Consulting contre les règles communes de rc-kit (stack Prisma, Base UI, Vite+, nommage Cloudflare, secrets Infisical, CLI rc, registre @rc) et produire ou exécuter le plan de mise en conformité. À utiliser quand l'utilisateur demande si un projet est conforme, veut le mettre aux normes, migrer de Drizzle vers Prisma, de Biome vers Vite+, vers Base UI ou vers la CLI rc.
+description: Auditer un projet contre les règles communes de @react-consulting/kit (stack Prisma, Base UI, Vite+, nommage Cloudflare, secrets Infisical, CLI rc, registre @rc) et produire ou exécuter le plan de mise en conformité. À utiliser quand l'utilisateur demande si un projet est conforme, veut le mettre aux normes, migrer de Drizzle vers Prisma, de Biome vers Vite+, vers Base UI ou vers la CLI rc.
 ---
 
 # Audit et mise en conformité

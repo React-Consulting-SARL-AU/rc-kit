@@ -2,18 +2,18 @@
 
 # rc-kit
 
-Kit commun des projets React Consulting : les règles que chaque CLAUDE.md importe, le registre de composants `@rc`, la CLI `rc`, le modèle de départ et le plugin Claude Code `rc`.
+Kit commun de projets Cloudflare Workers : les règles que chaque CLAUDE.md importe, le registre de composants `@rc`, la CLI `rc`, le modèle de départ et le plugin Claude Code `rc`.
 
 ```txt
 rules/            règles communes, importées par les projets (@node_modules/@react-consulting/kit/rules/index.md)
-registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (paquet à part, non publié sur npm)
-devkit/           CLI rc (bin de @react-consulting/kit) : op:sync, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, check:naming, check:deploy-config, audit, doctor, registry, new, dev ; passerelle de dev (@react-consulting/kit/dev-gateway)
-presets/          preset Vite+ (@react-consulting/kit/vite-plus)
+registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (sources hors paquet npm ; public/r et serve.ts y sont, servis par rc registry)
+devkit/           CLI rc (bin de @react-consulting/kit) : secrets:pull, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, ci:only, sentry:sourcemaps, check:naming, check:deploy-config, audit, doctor, kit:migrate, registry, new, dev ; passerelle de dev (@react-consulting/kit/dev-gateway)
+presets/          preset Vite+ (@react-consulting/kit/vite-plus), aides de build en JavaScript (@react-consulting/kit/build)
 runtime/          code d'exécution des Workers, sans module Node (@react-consulting/kit/ai, @react-consulting/kit/observability/*)
 schema/           schéma JSON de rc.config.json
-template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace)
+template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace ; son .gitignore s'appelle gitignore, npm retirant les .gitignore)
 claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)
-.claude-plugin/   marketplace rc-kit (GitHub React-Consulting-SARL-AU/rc-kit)
+.claude-plugin/   marketplace rc-kit (ce dépôt GitHub)
 .github/          CI sur Ubuntu, macOS et Windows : kit, puis projet généré par rc new
 docs/             contrat rc.config.json
 ```

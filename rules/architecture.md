@@ -19,7 +19,7 @@ packages/design  assets de marque générés (logos, favicons, fichiers servis, 
 
 ### Assets de marque : `packages/design`
 
-Tout fichier de marque d'un projet sort d'un seul paquet `@<scope>/design`, généré depuis le dessin du logo (composant ou tracés partagés) : on ne retouche jamais un fichier généré à la main. Modèles : React Box et Rihla Stay.
+Tout fichier de marque d'un projet sort d'un seul paquet `@<scope>/design`, généré depuis le dessin du logo (composant ou tracés partagés) : on ne retouche jamais un fichier généré à la main.
 
 ```txt
 packages/design
@@ -31,17 +31,17 @@ packages/design
 ```
 
 - Scripts : `assets:build` (génère, `vp fmt assets`, puis `assets:sync`), `assets:sync` (copie vers les `public/` des apps), `test`, `check:types`. `exports: { "./assets/*": "./assets/*" }` pour qu'une app importe un fichier généré.
-- Réseaux : formats et noms de Rihla Stay (`social/linkedin/linkedin-company-cover-1128x191-fr.png`, `x-header-1500x500`, `instagram-story-1080x1920`…), en `-fr` et `-en` dès qu'un visuel porte l'accroche ; sur les couvertures LinkedIn et X, le texte commence après le premier quart, que le logo de la page recouvre.
+- Réseaux : formats et noms fixes (`social/linkedin/linkedin-company-cover-1128x191-fr.png`, `x-header-1500x500`, `instagram-story-1080x1920`…), en `-fr` et `-en` dès qu'un visuel porte l'accroche ; sur les couvertures LinkedIn et X, le texte commence après le premier quart, que le logo de la page recouvre.
 - L'accroche est recopiée du hero du site dans `src/lib/copy.ts` : les deux changent ensemble.
 - Les icônes natives d'une app Expo restent dans l'app mobile (build natif).
 
-### Quand découper davantage : le cas React Box
+### Quand découper davantage : un Worker par rôle
 
-React Box (`rbx`) est l'exception assumée : l'application est énorme (web, mobile Expo, comptabilité, OCR, temps réel, boîtes mail), donc l'API Elysia vit dans **son propre Worker** `rbx-api-prod`, à côté de `rbx-site-prod`, `rbx-app-prod`, `rbx-realtime-prod`, `rbx-jobs-prod` et `rbx-mail-prod`. Quel Worker sert quel chemin est déclaré une seule fois (`EDGE_ROUTES`), les fronts passent par l'API (Eden dans le navigateur, binding `API` côté serveur) et seul le Worker API détient les secrets.
+Une application très large (web, mobile, comptabilité, OCR, temps réel, boîtes mail) sort l'API Elysia dans **son propre Worker** `<pfx>-api-<env>`, à côté de `<pfx>-site-<env>`, `<pfx>-app-<env>`, `<pfx>-realtime-<env>`, `<pfx>-jobs-<env>` et `<pfx>-mail-<env>`. Quel Worker sert quel chemin est déclaré une seule fois (`EDGE_ROUTES`), les fronts passent par l'API (Eden dans le navigateur, binding `API` côté serveur) et seul le Worker API détient les secrets.
 
 On ne sort l'API de l'admin que si l'un de ces signaux est réel, pas anticipé :
 - un deuxième client de l'API (app mobile, intégration tierce, MCP) qui ne doit pas dépendre du déploiement du back office ;
 - des tâches de fond (crons, queues, Workflows) ou du temps réel (Durable Objects) qui méritent leur propre cycle de déploiement ;
 - un bundle admin qui approche les limites de taille ou de démarrage d'un Worker.
 
-Dans ce cas, reprendre le découpage React Box (un Worker par rôle, routes déclarées une fois) plutôt que d'en inventer un autre.
+Dans ce cas, reprendre ce découpage (un Worker par rôle, routes déclarées une fois) plutôt que d'en inventer un autre.

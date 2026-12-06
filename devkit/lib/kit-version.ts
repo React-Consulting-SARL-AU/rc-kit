@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { KIT_PACKAGE } from "./kit-package"
 import { KIT_ROOT } from "./paths"
 
 export const KIT_VERSION = (
@@ -11,12 +12,11 @@ export const KIT_VERSION = (
 
 export function kitVersionError(
   range: string | undefined,
-  version = KIT_VERSION,
-  kitRoot = KIT_ROOT
+  version = KIT_VERSION
 ): string | undefined {
   if (!range || Bun.semver.satisfies(version, range)) {
     return undefined
   }
 
-  return `rc.config.json demande rc-kit ${range}, le clone ${kitRoot} est en ${version} : lance « git pull » dans ce dossier.`
+  return `rc.config.json demande ${KIT_PACKAGE} ${range}, la version installée est ${version} : lance « bun add -d ${KIT_PACKAGE}@latest » (ou une version qui satisfait ${range}).`
 }

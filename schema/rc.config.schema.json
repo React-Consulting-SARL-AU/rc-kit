@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/react-consulting/rc-kit/schema/rc.config.schema.json",
   "title": "rc.config.json",
-  "description": "Configuration d'un projet React Consulting lue par la CLI rc. Des noms uniquement, jamais une valeur secrète.",
+  "description": "Configuration d'un projet lue par la CLI rc (@react-consulting/kit). Des noms uniquement, jamais une valeur secrète.",
   "type": "object",
   "required": ["project", "prefix", "account", "apps", "infisical"],
   "additionalProperties": false,
@@ -14,7 +13,7 @@
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "kit": {
-      "description": "Version de rc-kit attendue, en plage semver (\">=0.3.0\") ; rc refuse de tourner avec un clone plus ancien.",
+      "description": "Version de @react-consulting/kit attendue, en plage semver (\">=0.13.0\") ; rc refuse de tourner avec une version installée plus ancienne.",
       "type": "string",
       "minLength": 1
     },
@@ -24,8 +23,9 @@
       "pattern": "^[a-z]{3}$"
     },
     "account": {
-      "description": "Entité propriétaire du projet ; check:naming vérifie que chaque wrangler.jsonc déclare le même account_id.",
-      "enum": ["react-consulting", "paperlessia"]
+      "description": "Clé de l'entité propriétaire du projet (en minuscules et tirets) : elle fixe ensemble le compte Cloudflare, l'organisation GitHub et l'organisation Sentry. check:naming vérifie que chaque wrangler.jsonc déclare le même account_id.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
     },
     "apps": {
       "description": "Workers du projet ; la clé est le rôle du Worker.",
@@ -35,7 +35,7 @@
       "additionalProperties": { "$ref": "#/$defs/app" }
     },
     "infisical": {
-      "description": "Projet Infisical qui porte les secrets (identifiant non secret) : rc op:sync lit l'environnement dev, rc secrets:push l'environnement de chaque déploiement.",
+      "description": "Projet Infisical qui porte les secrets (identifiant non secret) : rc secrets:pull lit l'environnement dev, rc secrets:push l'environnement de chaque déploiement.",
       "type": "object",
       "required": ["projectId"],
       "additionalProperties": false,
@@ -98,7 +98,7 @@
           "uniqueItems": true
         },
         "externalWorkers": {
-          "description": "Workers d'un autre projet qu'un binding de service peut viser (par exemple l'admin Vitibo pour un site client).",
+          "description": "Workers d'un autre projet qu'un binding de service peut viser (par exemple l'admin d'une plateforme pour un site client).",
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true

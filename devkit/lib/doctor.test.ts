@@ -1,60 +1,50 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { mkdirSync, symlinkSync } from "node:fs"
+import { mkdirSync, rmSync, symlinkSync } from "node:fs"
 import { join } from "node:path"
 
 import { type DoctorCheck, formatDoctor, runDoctor } from "./doctor"
+import { installedKitDir } from "./kit-package"
 import { cleanupTempDirs, fakeRunner, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
 
-function workspace(overrides: Record<string, string | object> = {}): {
-  root: string
-  kitRoot: string
-} {
-  const parent = tempDir()
-  const kitRoot = writeTree(join(parent, "_rc-kit"), {
-    "rules/index.md": "# Règles\n",
-  })
-  const root = writeTree(join(parent, "demo"), {
-    "package.json": { devDependencies: { "@rc/kit": "link:../_rc-kit" } },
+function workspace(overrides: Record<string, string | object> = {}): string {
+  return writeTree(tempDir(), {
+    "package.json": {
+      devDependencies: { "@react-consulting/kit": "^0.13.0" },
+    },
+    "node_modules/@react-consulting/kit/package.json": { version: "0.13.0" },
+    "node_modules/@react-consulting/kit/rules/index.md": "# Règles\n",
     "rc.config.json": {
       project: "demo",
-      kit: ">=0.3.0",
+      kit: ">=0.13.0",
       prefix: "dmo",
-      account: "react-consulting",
+      account: "demo",
       apps: { admin: { path: "apps/admin" } },
       infisical: { projectId: "22222222-2222-4222-8222-222222222222" },
     },
-    "CLAUDE.md": "@../_rc-kit/rules/index.md\n",
+    "CLAUDE.md": "@node_modules/@react-consulting/kit/rules/index.md\n",
     ".gitattributes": "* text=auto eol=lf\n",
     ...overrides,
   })
-
-  mkdirSync(join(root, "node_modules", "@rc"), { recursive: true })
-  symlinkSync(kitRoot, join(root, "node_modules", "@rc", "kit"), "junction")
-
-  return { root, kitRoot }
 }
 
 interface DoctorOverrides {
   kitVersion?: string
-  behind?: string
   infisical?: boolean
   loggedIn?: boolean
 }
 
 function doctor(
-  paths: { root: string; kitRoot: string },
+  root: string,
   overrides: DoctorOverrides = {}
 ): Record<string, DoctorCheck> {
-  const { runner } = fakeRunner((command) =>
-    command[0] === "infisical"
-      ? { exitCode: overrides.loggedIn === false ? 1 : 0 }
-      : { stdout: `0\t${overrides.behind ?? "0"}\n` }
-  )
+  const { runner } = fakeRunner(() => ({
+    exitCode: overrides.loggedIn === false ? 1 : 0,
+  }))
   const checks = runDoctor({
-    ...paths,
-    kitVersion: overrides.kitVersion ?? "0.3.0",
+    root,
+    kitVersion: overrides.kitVersion ?? "0.13.0",
     bunVersion: "1.4.4",
     runner,
     which: (command) =>
@@ -73,33 +63,61 @@ function failures(checks: Record<string, DoctorCheck>): string[] {
 }
 
 describe("runDoctor", () => {
-  test("passes a project next to its rc-kit clone", () => {
+  test("passes a project that installs the published kit", () => {
     expect(failures(doctor(workspace()))).toEqual([])
   })
 
-  test("reports a stale clone, a machine-bound import and CRLF risk", () => {
-    const paths = workspace({
-      "CLAUDE.md": "@~/Projets/_rc-kit/rules/index.md\n",
+  test("reports a legacy or local dependency, an old version and CRLF risk", () => {
+    const root = workspace({
+      "CLAUDE.md": "@~/code/kit/rules/index.md\n",
       ".gitattributes": "*.png binary\n",
-      "package.json": { devDependencies: { "@rc/kit": "file:../_rc-kit" } },
+      "package.json": {
+        devDependencies: {
+          "@rc/kit": "link:../_rc-kit",
+          "@react-consulting/kit": "link:../kit",
+        },
+      },
     })
-    const checks = doctor(paths, {
-      kitVersion: "0.2.0",
-      behind: "3",
-      infisical: false,
-    })
+    const checks = doctor(root, { kitVersion: "0.12.0", infisical: false })
 
     expect(failures(checks)).toEqual([
-      "@rc/kit en link:../_rc-kit",
-      "rc-kit >=0.3.0",
-      "règles communes importées par un chemin relatif",
+      "pas d'ancienne dépendance @rc/kit",
+      "@react-consulting/kit dans les devDependencies",
+      "@react-consulting/kit >=0.13.0",
+      "règles communes importées depuis le paquet",
       ".gitattributes impose les fins de ligne LF",
       "CLI Infisical (infisical)",
-      "rc-kit à jour avec GitHub",
     ])
-    expect(checks["rc-kit à jour avec GitHub"]?.detail).toContain(
-      "3 commit(s) de retard"
+    expect(
+      checks["@react-consulting/kit dans les devDependencies"]?.detail
+    ).toContain("bun link")
+  })
+
+  test("asks for bun install when the kit is missing from node_modules", () => {
+    const root = workspace()
+
+    rmSync(join(root, "node_modules"), { recursive: true })
+
+    expect(doctor(root)["@react-consulting/kit installé"]?.detail).toContain(
+      "bun install"
     )
+  })
+
+  test("warns while the kit is linked to a local clone", () => {
+    const root = workspace()
+    const clone = writeTree(tempDir(), {
+      "package.json": { version: "0.13.0" },
+      "rules/index.md": "# Règles\n",
+    })
+
+    rmSync(installedKitDir(root), { recursive: true })
+    mkdirSync(join(installedKitDir(root), ".."), { recursive: true })
+    symlinkSync(clone, installedKitDir(root), "junction")
+
+    const check = doctor(root)["@react-consulting/kit installé"]
+
+    expect(check?.status).toBe("warn")
+    expect(check?.detail).toContain("bun link")
   })
 
   test("warns with the install or login step when Infisical is not ready", () => {

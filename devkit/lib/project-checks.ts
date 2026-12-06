@@ -2,7 +2,7 @@ import { relative } from "node:path"
 
 import { appDir, type LoadedConfig } from "./config"
 import { checkDeployConfig, type DeployConfigReport } from "./deploy-config"
-import { toPosixPath } from "./kit-link"
+import { toPosixPath } from "./kit-package"
 import { checkWranglerNaming, type NamingResult } from "./naming"
 import { readWranglerConfig, wranglerConfigPath } from "./wrangler"
 

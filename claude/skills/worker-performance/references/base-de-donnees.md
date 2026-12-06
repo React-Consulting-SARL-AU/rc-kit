@@ -2,7 +2,7 @@
 
 ## Une connexion par requête, un seul chemin
 
-- `neonConfig.poolQueryViaFetch = true` : toute requête hors transaction est un `fetch` HTTP, sans session Postgres à ouvrir (~150 ms de CPU évités par requête, mesuré sur React Box).
+- `neonConfig.poolQueryViaFetch = true` : toute requête hors transaction est un `fetch` HTTP, sans session Postgres à ouvrir (~150 ms de CPU évités par requête, mesuré sur le projet A).
 - Un `$transaction` interactif ouvre un WebSocket du pool Neon de la requête. Workers interdit à un objet d'I/O de survivre à la requête qui l'a ouvert : le pool se crée paresseusement par requête (`RequestDatabaseConnection`) et se ferme avec le contexte de la requête, **après** ses tâches différées.
 - Le client Prisma, lui, vit dans l'isolate : une fabrique d'adaptateur délègue à la connexion de la requête courante, et le DataLoader de Prisma reste limité à la requête.
 - Pas d'Hyperdrive (voir `SKILL.md`).

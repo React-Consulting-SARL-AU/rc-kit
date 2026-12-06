@@ -23,7 +23,7 @@ Quand les fronts ne montent pas l'API (`apps/api` séparé, app mobile), leur cl
 
 ### API sur Workers
 
-Mesuré sur React Box et Rihla Stay (novembre 2026). Procédure, chiffres et implémentations de référence : skill `rc:worker-performance`.
+Mesuré sur deux API Elysia + Prisma en production (novembre 2026). Procédure, chiffres et implémentations de référence : skill `rc:worker-performance`.
 
 - **Mesurer d'abord.** Traces à `head_sampling_rate: 1` sur chaque Worker, à chaque niveau Wrangler ; span racine nommé par motif de route ; état de référence des routes (condensat de réponse et nombre de requêtes SQL par route) rejoué avant et après chaque optimisation : zéro réponse différente exigée.
 - **Démarrage d'isolate.** L'API se construit par domaine (registre de domaines, test d'équivalence avec l'app complète) ; les dépendances lourdes (PDF, Excel, MCP, OpenAPI, SDK d'IA) s'importent à l'appel ; le runtime edge de Prisma est patché (décodage paresseux du graphe de paramètres), contrôle dans `bun run lint` ; l'i18n résout clé par clé et rend sans formatjs un message sans syntaxe ICU.

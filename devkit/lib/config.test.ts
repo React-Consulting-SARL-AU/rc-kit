@@ -12,7 +12,7 @@ import {
 const VALID: RcConfig = {
   project: "contoso-immo",
   prefix: "gio",
-  account: "react-consulting",
+  account: "contoso",
   apps: {
     admin: { path: "apps/admin" },
     web: { path: "apps/web", dependsOn: ["admin"] },
@@ -32,7 +32,7 @@ describe("validateConfig", () => {
     ).text()
     const example = doc.match(/```jsonc\n([\s\S]*?)```/)?.[1] ?? ""
 
-    expect(parseConfig(example, "rc.config.json").prefix).toBe("gio")
+    expect(parseConfig(example, "rc.config.json").prefix).toBe("ctm")
     expect(validateConfig(VALID)).toEqual([])
   })
 
@@ -41,13 +41,13 @@ describe("validateConfig", () => {
       validateConfig({
         ...VALID,
         prefix: "contoso",
-        account: "acme",
+        account: "Acme Co",
         extra: true,
         apps: { admin: {} },
       })
     ).toEqual([
       "/prefix : « contoso » ne respecte pas ^[a-z]{3}$",
-      '/account : valeur attendue parmi "react-consulting", "paperlessia"',
+      "/account : « Acme Co » ne respecte pas ^[a-z][a-z0-9-]*$",
       "/apps/admin : propriété requise « path » absente",
       "/extra : propriété inconnue",
     ])
@@ -102,7 +102,7 @@ describe("validateConfig", () => {
     ).toEqual(["/apps : dépendance circulaire a → b → a"])
   })
 
-  test("requires an Infisical project id and refuses the old onePassword key", () => {
+  test("requires an Infisical project id and refuses unknown keys", () => {
     expect(validateConfig({ ...VALID, infisical: {} })).toEqual([
       "/infisical : propriété requise « projectId » absente",
     ])
@@ -111,8 +111,8 @@ describe("validateConfig", () => {
     ).toEqual([
       expect.stringContaining("/infisical/projectId : « gio » ne respecte pas"),
     ])
-    expect(validateConfig({ ...VALID, onePassword: {} })).toEqual([
-      "/onePassword : propriété inconnue",
+    expect(validateConfig({ ...VALID, vault: {} })).toEqual([
+      "/vault : propriété inconnue",
     ])
   })
 

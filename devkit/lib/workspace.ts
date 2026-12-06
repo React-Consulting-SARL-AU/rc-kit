@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 
-import { toPosixPath } from "./kit-link"
+import { toPosixPath } from "./kit-package"
 
 export interface PackageJson {
   name?: string

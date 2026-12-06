@@ -1,16 +1,16 @@
 # RC Template
 
-Modèle de départ des projets React Consulting : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `rules/` de rc-kit.
+Modèle de départ de `@react-consulting/kit` : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `rules/` du kit.
 
 ## Créer un projet
 
 Choisir d'abord un préfixe de 3 lettres qu'aucun autre projet n'utilise, puis, depuis un projet où `@react-consulting/kit` est installé :
 
 ```bash
-bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account-id <id du compte Cloudflare>
+bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id du compte Cloudflare> --sentry-org <organisation Sentry>
 ```
 
-`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, `account_id`, scope npm des workspaces, slug du projet et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
+`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, `account_id`, scope npm des workspaces, slug du projet et titre ; `@react-consulting/kit` est déclaré à la version qui a lancé `rc new`. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
 
 ## Premiers pas
 
@@ -24,7 +24,7 @@ bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account-id <
 
    Site sur http://localhost:4321, back office sur http://localhost:3000. Le lien de connexion arrive dans la dev toolbar (bouton « Dev » de l'admin).
 
-2. **Projet Infisical** : créer le projet `<slug>` (ou demander son identifiant), avec les environnements `dev` et `prod`, et y mettre une clé par variable de `apps/admin/.dev.vars.example` (`BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`) et de `secrets.required` d'`apps/admin/wrangler.jsonc`. Écrire l'identifiant dans `infisical.projectId` de `rc.config.json`. `bun dev` écrit ensuite les secrets de l'environnement `dev` par `rc op:sync` (CLI `infisical`, connectée par `infisical login`).
+2. **Projet Infisical** : créer le projet `<slug>` (ou demander son identifiant), avec les environnements `dev` et `prod`, et y mettre une clé par variable de `apps/admin/.dev.vars.example` (`BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`) et de `secrets.required` d'`apps/admin/wrangler.jsonc`. Écrire l'identifiant dans `infisical.projectId` de `rc.config.json`. `bun dev` écrit ensuite les secrets de l'environnement `dev` par `rc secrets:pull` (CLI `infisical`, connectée par `infisical login`).
 
 3. **Ressources Cloudflare** sur le compte Cloudflare de l'entité (celui de `account_id`), nommées selon la convention :
 

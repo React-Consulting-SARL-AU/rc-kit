@@ -1,6 +1,4 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
 
 import {
   type AuditCheck,
@@ -10,7 +8,6 @@ import {
   RULES_IMPORT,
   runAudit,
 } from "./audit"
-import { TEMPLATE_DIR } from "./paths"
 import { cleanupTempDirs, tempDir, writeTree } from "./test-utils"
 
 afterAll(cleanupTempDirs)
@@ -21,7 +18,7 @@ const RC_CONFIG = {
   project: "contoso-mode",
   kit: ">=0.1.0",
   prefix: "gfa",
-  account: "react-consulting",
+  account: "contoso",
   apps: { admin: { path: "apps/admin" } },
   infisical: { projectId: "11111111-1111-4111-8111-111111111111" },
 }
@@ -58,30 +55,19 @@ function conformingProject(): string {
     "CLAUDE.md": `${RULES_IMPORT}\n\n# Contoso Mode\n`,
     ".gitattributes": "* text=auto eol=lf\n",
     ".gitignore": "node_modules/\n.env*\n.infisical-token\n",
-    "scripts/ensure-rc-kit.ts": readFileSync(
-      join(TEMPLATE_DIR, "scripts/ensure-rc-kit.ts"),
-      "utf8"
-    ),
     "package.json": {
       name: "contoso-mode",
-      scripts: {
-        preinstall: "bun scripts/ensure-rc-kit.ts",
-        postinstall: "bun scripts/ensure-rc-kit.ts link",
-      },
       workspaces: {
         packages: ["apps/*", "packages/*"],
         catalog: { "vite-plus": "1.4.0" },
       },
       devDependencies: {
-        "@rc/kit": "link:../_rc-kit",
+        "@react-consulting/kit": "^0.1.0",
         "vite-plus": "catalog:",
       },
     },
-    "vite.config.ts": 'import { rcFmt, rcLint } from "@rc/kit/vite-plus"\n',
-    "scripts/on-workers-ci.ts": readFileSync(
-      join(TEMPLATE_DIR, "scripts/on-workers-ci.ts"),
-      "utf8"
-    ),
+    "vite.config.ts":
+      'import { rcFmt, rcLint } from "@react-consulting/kit/vite-plus"\n',
     "apps/admin/package.json": {
       name: "@gfa/admin",
       scripts: {
@@ -165,16 +151,14 @@ describe("runAudit", () => {
 
   test("flags every deviation with a fix hint", () => {
     const root = writeTree(tempDir(), {
-      "op.config.json": { vault: "DEV - React Consulting" },
       "CLAUDE.md": "# Legacy\n",
       "biome.jsonc": "{}",
-      ".env.dev.tpl": "",
       "package.json": {
         name: "legacy",
         workspaces: ["apps/*", "packages/*"],
         devDependencies: { "@biomejs/biome": "^2.0.0", ultracite: "^7.0.0" },
       },
-      "scripts/op-sync.ts": "",
+      "scripts/upload-sourcemaps.ts": "",
       "scripts/deploy-admin.ts": "",
       "scripts/check-deploy-config.ts": "",
       "scripts/morocco-borders.ts": "",
@@ -199,12 +183,11 @@ describe("runAudit", () => {
 
     expect(failed).toEqual([
       "rc.config.json présent et valide",
-      "dépendance @rc/kit à la racine",
-      "op.config.json supprimé",
+      "@react-consulting/kit à la racine",
       "CLAUDE.md importe les règles communes",
       ".gitattributes impose les fins de ligne LF",
       "pas de Biome ni d'Ultracite",
-      "Vite+ avec le preset @rc/kit/vite-plus",
+      "Vite+ avec le preset @react-consulting/kit/vite-plus",
       "pas de Drizzle",
       "Prisma dans packages/db",
       "@base-ui/react dans les workspaces avec components/ui",
@@ -216,14 +199,11 @@ describe("runAudit", () => {
     expect(checks["pas de script local qui doublonne rc"]?.details).toEqual([
       "scripts/check-deploy-config.ts → rc check:deploy-config",
       "scripts/deploy-admin.ts → rc deploy <app|all> [env]",
-      "scripts/op-sync.ts → rc op:sync",
+      "scripts/upload-sourcemaps.ts → rc sentry:sourcemaps --app <app> --directory <sortie>",
     ])
     expect(checks["pas de Drizzle"]?.details).toEqual([
       "packages/db/package.json : drizzle-kit, drizzle-orm",
     ])
-    expect(checks["pas de gabarit d'ancien coffre (.env.*.tpl)"]).toMatchObject(
-      { status: "warn", details: [".env.dev.tpl"] }
-    )
     expect(checks["nommage Cloudflare (rc check:naming)"]?.status).toBe("skip")
     expect(
       Object.values(checks).every(
@@ -232,26 +212,22 @@ describe("runAudit", () => {
     ).toBe(true)
   })
 
-  test("flags a leftover onePassword key and a placeholder Infisical project", () => {
+  test("skips the Infisical check while rc.config.json is invalid", () => {
     const root = conformingProject()
 
     writeTree(root, {
       "rc.config.json": {
         ...RC_CONFIG,
         infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
-        onePassword: { vault: "DEV - React Consulting" },
+        vault: {},
       },
     })
 
     const checks = byTitle(runAudit({ root }))
 
-    expect(checks["clé onePassword retirée de rc.config.json"]).toMatchObject({
-      status: "fail",
-      details: ["onePassword présent"],
-    })
     expect(checks["rc.config.json présent et valide"]?.details).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("/onePassword : propriété inconnue"),
+        expect.stringContaining("/vault : propriété inconnue"),
       ])
     )
     expect(checks["infisical.projectId renseigné"]).toMatchObject({
@@ -277,7 +253,7 @@ describe("runAudit", () => {
     })
   })
 
-  test("flags a machine-bound rc-kit setup", () => {
+  test("flags a legacy, local or outdated kit", () => {
     const root = conformingProject()
 
     writeTree(root, {
@@ -287,7 +263,8 @@ describe("runAudit", () => {
         name: "contoso-mode",
         workspaces: { catalog: { "vite-plus": "1.4.0" } },
         devDependencies: {
-          "@rc/kit": "file:../_rc-kit",
+          "@rc/kit": "link:../_rc-kit",
+          "@react-consulting/kit": "file:../kit",
           "vite-plus": "catalog:",
         },
       },
@@ -295,12 +272,44 @@ describe("runAudit", () => {
 
     const checks = byTitle(runAudit({ root }))
 
-    expect(checks["@rc/kit en link:../_rc-kit"]?.details).toEqual([
-      "package.json racine : @rc/kit vaut « file:../_rc-kit »",
+    expect(checks["pas d'ancienne dépendance @rc/kit"]?.details).toEqual([
+      "package.json : @rc/kit",
     ])
-    expect(checks["clone rc-kit assez récent"]?.status).toBe("fail")
+    expect(
+      checks["@react-consulting/kit installé depuis le registre npm"]?.details
+    ).toEqual([
+      "package.json racine : @react-consulting/kit vaut « file:../kit »",
+    ])
+    expect(checks["version installée du kit suffisante"]?.status).toBe("fail")
     expect(checks["import des règles par un chemin relatif"]?.details).toEqual([
       "@~/Projets/_rc-kit/rules/index.md dépend du poste",
+    ])
+  })
+
+  test("flags the leftovers of the sibling clone", () => {
+    const root = conformingProject()
+
+    writeTree(root, {
+      "scripts/ensure-rc-kit.ts": "",
+      ".github/workflows/ci.yml": "run: bun install --cwd ../_rc-kit\n",
+      "package.json": {
+        name: "contoso-mode",
+        scripts: { preinstall: "bun scripts/ensure-rc-kit.ts" },
+        workspaces: { catalog: { "vite-plus": "1.4.0" } },
+        devDependencies: {
+          "@react-consulting/kit": "^0.1.0",
+          "vite-plus": "catalog:",
+        },
+      },
+    })
+
+    expect(
+      byTitle(runAudit({ root }))["plus de clone du kit à côté du projet"]
+        ?.details
+    ).toEqual([
+      "scripts/ensure-rc-kit.ts existe encore",
+      "package.json : le script « preinstall » lance ensure-rc-kit",
+      ".github/workflows/ci.yml clone encore le kit",
     ])
   })
 
@@ -365,7 +374,7 @@ describe("audit formats", () => {
   test("renders a markdown checklist grouped by theme", () => {
     expect(formatAuditMarkdown(checks, { project: "demo", root: "/p" })).toBe(
       [
-        "# Audit de conformité rc-kit : demo",
+        "# Audit de conformité @react-consulting/kit : demo",
         "",
         "Projet : `/p`",
         "",

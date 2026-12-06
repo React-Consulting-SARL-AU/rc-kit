@@ -41,7 +41,7 @@ function project(
     config: {
       project: "fabrikam",
       prefix: "fab",
-      account: "react-consulting",
+      account: "contoso",
       apps: { api: { path: "apps/api" } },
       infisical: { projectId: "22222222-2222-4222-8222-222222222222" },
       database,

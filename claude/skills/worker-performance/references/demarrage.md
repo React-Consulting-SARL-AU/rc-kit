@@ -9,9 +9,9 @@ Le runtime `wasm-compiler-edge` décode à chaque création de client un graphe 
 Le patch (`bun patch @prisma/client`, déclaré dans `patchedDependencies` du `package.json` racine) :
 
 - prend le `Buffer` natif de `nodejs_compat` quand il existe ;
-- rend le décodage paresseux : le constructeur ne repère que l'offset de chaque nœud, un nœud n'est matérialisé qu'à sa première lecture (`RbxLazyGraphNodes`, lu par `.at()` dans `inputEdge`/`outputEdge`).
+- rend le décodage paresseux : le constructeur ne repère que l'offset de chaque nœud, un nœud n'est matérialisé qu'à sa première lecture (`LazyGraphNodes`, lu par `.at()` dans `inputEdge`/`outputEdge`).
 
-Le résultat est identique arête par arête. Le patch est indexé par **version exacte** et cesse de s'appliquer en silence à la montée suivante : `scripts/check-prisma-runtime-patch.ts`, lancé par `bun run lint`, échoue si `RbxLazyGraphNodes` ou `globalThis.Buffer` manque dans le runtime installé. À chaque montée de Prisma, repatcher en partant du patch de React Box.
+Le résultat est identique arête par arête. Le patch est indexé par **version exacte** et cesse de s'appliquer en silence à la montée suivante : `scripts/check-prisma-runtime-patch.ts`, lancé par `bun run lint`, échoue si `LazyGraphNodes` ou `globalThis.Buffer` manque dans le runtime installé. À chaque montée de Prisma, repatcher en partant du patch précédent.
 
 ## i18n
 
@@ -35,7 +35,7 @@ Construire l'app Elysia complète à la première requête coûte toutes les rou
 - Un test compare l'app complète à la réunion des apps de domaine : routes, méthodes, hooks (fonction, ordre, portée), schémas. Il échoue si un routeur n'est servi par aucun domaine ou si un domaine sert une route d'un autre segment.
 - Un nouveau routeur se déclare dans `routes/index.ts` **et** dans `API_DOMAINS`.
 
-Mesuré sur Rihla Stay (`workerd serve`, médianes de 5 isolates neufs) : première requête ~300 ms → ~130 ms ; `auth/providers` 270 → 34 ms ; requête suivante inchangée (2 à 6 ms).
+Mesuré sur le projet B (`workerd serve`, médianes de 5 isolates neufs) : première requête ~300 ms → ~130 ms ; `auth/providers` 270 → 34 ms ; requête suivante inchangée (2 à 6 ms).
 
 ## Dépendances lourdes à l'appel
 

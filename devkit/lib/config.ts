@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
-import { isAbsolute, join, resolve } from "node:path"
+import { dirname, isAbsolute, join, resolve } from "node:path"
 
 import { parseJsonc } from "./jsonc"
 import { type JsonSchema, validateSchema } from "./json-schema"
@@ -291,6 +291,22 @@ export function parseConfig(source: string, configPath: string): RcConfig {
   }
 
   return value as RcConfig
+}
+
+export function findProjectRoot(start: string): string {
+  let dir = resolve(start)
+
+  while (!existsSync(join(dir, CONFIG_FILE))) {
+    const parent = dirname(dir)
+
+    if (parent === dir) {
+      return resolve(start)
+    }
+
+    dir = parent
+  }
+
+  return dir
 }
 
 export function resolveConfigPath(root: string, explicit?: string): string {
