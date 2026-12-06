@@ -53,7 +53,7 @@ const SCRIPT_REWRITES: [RegExp, string][] = [
 ]
 const BUILD_IMPORT_RE =
   /(["'])(?:\.\.?\/)+scripts\/(?:build-commit-sha|deployed-public-env)(?:\.ts)?\1/g
-const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte)$/
+const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte|jsonc)$/
 const DOC_EXTENSIONS = /\.mdx?$|\.example$/
 const STALE_DOC_RE =
   /_rc-kit|@rc\/kit(?![\w-])|ensure-rc-kit|\bop:sync\b|upload-sourcemaps|on-workers-ci/
@@ -382,7 +382,9 @@ function migrateAgentFiles(migration: Migration): void {
       next = next.replaceAll(`@${spec}`, RULES_IMPORT)
     }
 
-    next = next.replace(LEGACY_IMPORT_RE, KIT_PACKAGE)
+    next = next
+      .replace(LEGACY_IMPORT_RE, KIT_PACKAGE)
+      .replace(LEGACY_SECRETS_COMMAND_RE, `rc ${SECRETS_SCRIPT}`)
 
     if (next !== text) {
       migration.write(file, next, `règles importées par ${RULES_IMPORT}`)

@@ -184,6 +184,8 @@ describe("migrateToKitPackage", () => {
         'spawnSync(rc, ["op:sync"])\nconsole.warn("rc op:sync a échoué")\n',
       "vendor/other/.git": "gitdir: elsewhere\n",
       "vendor/other/b.ts": 'import "@rc/kit"\n',
+      "CLAUDE.md": "bun dev   # rc op:sync puis turbo\n",
+      "apps/api/wrangler.jsonc": "// secrets lus par `rc op:sync`\n{}\n",
       "rc.config.json":
         '{\n  "project": "contoso-stay",\n  "apps": { "api": { "path": "apps/api" } }\n}\n',
     })
@@ -217,6 +219,12 @@ describe("migrateToKitPackage", () => {
     expect(result.manual.some((line) => line.includes(".env.example"))).toBe(
       true
     )
+    expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toContain(
+      "rc secrets:pull puis turbo"
+    )
+    expect(
+      readFileSync(join(root, "apps/api/wrangler.jsonc"), "utf8")
+    ).toContain("`rc secrets:pull`")
     expect(readFileSync(join(root, "scripts/dev/boot.ts"), "utf8")).toBe(
       'spawnSync(rc, ["secrets:pull"])\nconsole.warn("rc secrets:pull a échoué")\n'
     )
