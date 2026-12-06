@@ -61,7 +61,7 @@ export const sentrySourcemaps: Command = {
     "rc sentry:sourcemaps --app <app> --directory <sortie> [--directory <sortie>] [--delete-maps]",
   summary: "envoie les source maps d'un build à Sentry (release = commit)",
   details:
-    "À la fin de build:cloudflare, depuis le dossier de l'app. Lit sentry.org, sentry.url et sentry.projects.<app> de rc.config.json, injecte les identifiants de débogage puis envoie les maps sous la release du commit (WORKERS_CI_COMMIT_SHA, sinon git). Sans SENTRY_AUTH_TOKEN : saute l'envoi en local, échoue dans Workers Builds. --delete-maps supprime ensuite les .map, envoyées ou non (à mettre sur les assets publics). Demande @sentry/cli dans l'app.",
+    "À la fin de build:cloudflare, depuis le dossier de l'app. Lit sentry.org, sentry.url et sentry.projects.<app> de rc.config.json, injecte les identifiants de débogage puis envoie les maps sous la release du commit (WORKERS_CI_COMMIT_SHA, sinon git). Sans SENTRY_AUTH_TOKEN : saute l'envoi en local, échoue dans Workers Builds. Un envoi refusé par Sentry n'arrête qu'un build de Workers Builds ; en local il est signalé et le build continue. --delete-maps supprime ensuite les .map, envoyées ou non (à mettre sur les assets publics). Demande @sentry/cli dans l'app.",
   valueFlags: ["app", "directory"],
   run(context) {
     const loaded = loadProjectConfig(context)
@@ -104,25 +104,28 @@ export const sentrySourcemaps: Command = {
         )
       }
 
-      for (const args of sentryCliCommands(
+      const failed = sentryCliCommands(
         plan,
         loaded.config.sentry?.org ?? "",
         directories
-      )) {
-        const result = runCommand([binary, ...args], {
-          env: { SENTRY_URL: plan.url },
-          inherit: true,
-        })
+      ).find(
+        (args) =>
+          runCommand([binary, ...args], {
+            env: { SENTRY_URL: plan.url },
+            inherit: true,
+          }).exitCode !== 0
+      )
 
-        if (result.exitCode !== 0) {
-          throw new Error(
-            `[sourcemaps] sentry-cli ${args[0]} ${args[1]} a échoué.`
-          )
-        }
+      if (failed && isWorkersBuild(process.env)) {
+        throw new Error(
+          `[sourcemaps] sentry-cli ${failed[0]} ${failed[1]} a échoué.`
+        )
       }
 
       console.log(
-        `[sourcemaps] ${plan.project}@${plan.release} envoyé à Sentry.`
+        failed
+          ? `[sourcemaps] sentry-cli ${failed[0]} ${failed[1]} a échoué : envoi abandonné, le build local continue (vérifie SENTRY_AUTH_TOKEN et sentry.org).`
+          : `[sourcemaps] ${plan.project}@${plan.release} envoyé à Sentry.`
       )
     }
 
