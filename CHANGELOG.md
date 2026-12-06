@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.14.3](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.2...v0.14.3) (2026-12-06)
+
+### Bug Fixes
+
+* **sourcemaps:** un envoi refusé par Sentry n'arrête plus un build local ([1c4dd6a](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/1c4dd6add3490c4c4502a1bf43bf08270871e7e3))
+
 ## [0.14.2](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.1...v0.14.2) (2026-12-06)
 
 ### Bug Fixes
