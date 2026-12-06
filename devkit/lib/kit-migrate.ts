@@ -54,7 +54,7 @@ const SCRIPT_REWRITES: [RegExp, string][] = [
 const BUILD_IMPORT_RE =
   /(["'])(?:\.\.?\/)+scripts\/(?:build-commit-sha|deployed-public-env)(?:\.ts)?\1/g
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte)$/
-const DOC_EXTENSIONS = /\.mdx?$/
+const DOC_EXTENSIONS = /\.mdx?$|\.example$/
 const STALE_DOC_RE =
   /_rc-kit|@rc\/kit(?![\w-])|ensure-rc-kit|\bop:sync\b|upload-sourcemaps|on-workers-ci/
 const SKIPPED_DIRS = new Set([
@@ -77,6 +77,8 @@ const DEPENDENCY_FIELDS = [
 
 const LEGACY_SECRETS_SCRIPT = "op:sync"
 const SECRETS_SCRIPT = "secrets:pull"
+const LEGACY_SECRETS_LITERAL_RE = /(["'`])op:sync\1/g
+const LEGACY_SECRETS_COMMAND_RE = /\brc op:sync\b/g
 const SOURCEMAPS_PROJECT_RE = /rc sentry:sourcemaps --project (\S+)/g
 const LEGACY_SENTRY_ORG_RE = /SENTRY_ORG\s*\?\?\s*["']([^"']+)["']/
 
@@ -351,9 +353,11 @@ function migrateSources(migration: Migration): void {
     const next = text
       .replace(LEGACY_IMPORT_RE, KIT_PACKAGE)
       .replace(BUILD_IMPORT_RE, `$1${KIT_PACKAGE}/build$1`)
+      .replace(LEGACY_SECRETS_LITERAL_RE, `$1${SECRETS_SCRIPT}$1`)
+      .replace(LEGACY_SECRETS_COMMAND_RE, `rc ${SECRETS_SCRIPT}`)
 
     if (next !== text) {
-      migration.write(file, next, `imports vers ${KIT_PACKAGE}`)
+      migration.write(file, next, `imports et appels vers ${KIT_PACKAGE}`)
     }
   }
 }
@@ -586,18 +590,18 @@ function reportDocs(migration: Migration): void {
 }
 
 function reportWorkflows(migration: Migration): void {
-  const dir = join(migration.root, ".github", "workflows")
+  const dir = join(migration.root, ".github")
 
   if (!existsSync(dir)) {
     return
   }
 
-  for (const entry of readdirSync(dir)) {
-    const text = readFileSync(join(dir, entry), "utf8")
+  for (const file of sourceFiles(dir, /\.ya?ml$/)) {
+    const text = readFileSync(file, "utf8")
 
     if (/_rc-kit|\.rc-kit|RC_KIT_TOKEN|repository:\s*\S+\/rc-kit/.test(text)) {
       migration.manual.push(
-        `.github/workflows/${entry} : retire le checkout du kit, son déplacement et « bun install --cwd ../_rc-kit » ; reprends template/.github/workflows/ci.yml du kit.`
+        `${migration.rel(file)} : retire le checkout du kit, son déplacement et « bun install --cwd ../_rc-kit » ; reprends template/.github/workflows/ci.yml du kit.`
       )
     }
   }

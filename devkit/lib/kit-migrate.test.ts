@@ -178,6 +178,10 @@ describe("migrateToKitPackage", () => {
       "scripts/upload-sourcemaps.ts":
         'const SENTRY_ORG = process.env.SENTRY_ORG ?? "contoso-org"\n',
       ".worktrees/kit/src/a.ts": 'import "@rc/kit"\n',
+      ".github/actions/setup/action.yml": "        path: .rc-kit\n",
+      ".env.example": "# secrets lus par rc op:sync\n",
+      "scripts/dev/boot.ts":
+        'spawnSync(rc, ["op:sync"])\nconsole.warn("rc op:sync a échoué")\n',
       "vendor/other/.git": "gitdir: elsewhere\n",
       "vendor/other/b.ts": 'import "@rc/kit"\n',
       "rc.config.json":
@@ -205,6 +209,17 @@ describe("migrateToKitPackage", () => {
       projects: { api: "ctz-api" },
     })
     expect(result.manual.some((line) => line.includes("ctz-tools"))).toBe(true)
+    expect(
+      result.manual.some((line) =>
+        line.startsWith(".github/actions/setup/action.yml")
+      )
+    ).toBe(true)
+    expect(result.manual.some((line) => line.includes(".env.example"))).toBe(
+      true
+    )
+    expect(readFileSync(join(root, "scripts/dev/boot.ts"), "utf8")).toBe(
+      'spawnSync(rc, ["secrets:pull"])\nconsole.warn("rc secrets:pull a échoué")\n'
+    )
     expect(result.changes.map((change) => change.file)).not.toContain(
       ".worktrees/kit/src/a.ts"
     )

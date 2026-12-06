@@ -208,10 +208,10 @@ Fait passer un projet de l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`) 
 - `@rc/kit` devient `@react-consulting/rc-kit@^<version du kit>` dans chaque `package.json` (catalog compris), et les apps dont les scripts lancent `rc` le déclarent aussi ;
 - imports `@rc/kit/*` → `@react-consulting/rc-kit/*` (le registre de composants `@rc/<nom>` ne change pas), import des règles de `CLAUDE.md` / `AGENTS.md`, `$schema` et clé `kit` de `rc.config.json` (commentaires gardés) ;
 - `scripts/ensure-rc-kit.ts` et les hooks `preinstall` / `postinstall` qui le lancent sont retirés ;
-- `bun ../../scripts/on-workers-ci.ts` → `rc ci:only`, `bun ../../scripts/upload-sourcemaps.ts` → `rc sentry:sourcemaps`, imports de `scripts/build-commit-sha` et `scripts/deployed-public-env` → `@react-consulting/rc-kit/build`, `rc op:sync` → `rc secrets:pull` (le script `op:sync` devient `secrets:pull`) ; chaque ancien script est supprimé quand plus rien ne s'en sert, sinon signalé ;
+- `bun ../../scripts/on-workers-ci.ts` → `rc ci:only`, `bun ../../scripts/upload-sourcemaps.ts` → `rc sentry:sourcemaps`, imports de `scripts/build-commit-sha` et `scripts/deployed-public-env` → `@react-consulting/rc-kit/build`, `rc op:sync` → `rc secrets:pull` (le script `op:sync` devient `secrets:pull`, y compris quand un script TypeScript le lance) ; chaque ancien script est supprimé quand plus rien ne s'en sert, sinon signalé ;
 - `--project <projet Sentry>` passe à `--app <app>` (l'app de `rc.config.json` dont `path` est le dossier du workspace) ; si `rc.config.json` n'a pas de clé `sentry`, elle est créée avec ces projets et l'organisation lue dans l'ancien `upload-sourcemaps.ts`.
 
-Les dossiers cachés (`.worktrees`…) et les dépôts git imbriqués ne sont pas parcourus. Les workflows GitHub qui clonent encore le kit, la documentation qui décrit encore l'ancien montage et les réglages Workers Builds sont signalés, pas modifiés. `--dry-run` liste les changements sans écrire. Relancer la commande ne change plus rien.
+Les dossiers cachés (`.worktrees`…) et les dépôts git imbriqués ne sont pas parcourus. Les workflows et actions GitHub (`.github/**/*.yml`) qui clonent encore le kit, la documentation et les fichiers `*.example` qui décrivent encore l'ancien montage et les réglages Workers Builds sont signalés, pas modifiés. `--dry-run` liste les changements sans écrire. Relancer la commande ne change plus rien.
 
 ### `rc new <dossier> --name <slug> --prefix <pfx> --account <entité> --account-id <id> [--sentry-org <org>] [--no-install]`
 
