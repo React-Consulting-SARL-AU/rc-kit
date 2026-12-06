@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.13.3](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.2...v0.13.3) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** op:sync dans CLAUDE.md, AGENTS.md et les fichiers jsonc ([6d15724](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/6d1572446e11ebe267c6d5e53b686e646b1ffc92))
+
 ## [0.13.2](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.1...v0.13.2) (2026-12-06)
 
 ### Bug Fixes
