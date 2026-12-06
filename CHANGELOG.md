@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.13.4](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.3...v0.13.4) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** bun run op:sync dans le code et les règles du projet ([c2e060e](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/c2e060e84dde2717acfbd5301e1fb517dbd61bd9))
+
 ## [0.13.3](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.2...v0.13.3) (2026-12-06)
 
 ### Bug Fixes
