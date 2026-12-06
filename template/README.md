@@ -4,10 +4,10 @@ Modèle de départ des projets React Consulting : site public Astro et back offi
 
 ## Créer un projet
 
-Choisir d'abord un préfixe de 3 lettres qu'aucun autre projet n'utilise, puis, depuis le dossier qui contient `_rc-kit` et les projets :
+Choisir d'abord un préfixe de 3 lettres qu'aucun autre projet n'utilise, puis, depuis un projet où `@react-consulting/kit` est installé :
 
 ```bash
-bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account-id <id du compte Cloudflare>
+bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account-id <id du compte Cloudflare>
 ```
 
 `rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, `account_id`, scope npm des workspaces, slug du projet et titre. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.

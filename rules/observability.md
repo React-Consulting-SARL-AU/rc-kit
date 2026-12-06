@@ -1,7 +1,7 @@
 ## Erreurs (Sentry)
 
 - Sentry région UE (`https://de.sentry.io/`). Organisation de l'entité : `react-consulting-sarl-au-0x` (React Consulting SARL AU) ou `paperlessia-sarl` (Paperlessia SARL). Un projet Sentry par Worker, nommé `<pfx>-<rôle>` (`gio-admin`, `gio-web`). La clé `sentry` de `rc.config.json` donne l'organisation et le projet de chaque app.
-- Code commun : `@rc/kit/observability/*`, sans dépendance au SDK (le projet déclare `@sentry/cloudflare`, `@sentry/browser` et `@sentry/cli` dans le workspace qui s'en sert, `@rc/kit` en `link:` relatif comme pour `@rc/kit/ai`).
+- Code commun : `@react-consulting/kit/observability/*`, sans dépendance au SDK (le projet déclare `@sentry/cloudflare`, `@sentry/browser` et `@sentry/cli` dans le workspace qui s'en sert, `@react-consulting/kit` en dépendance npm, comme pour `@react-consulting/kit/ai`).
   - `server` : `serverErrorOptions({ service, env, release, allowlists })` pour `withSentry` / `instrumentDurableObjectWithSentry`, `reportableContext(context)` pour une erreur attrapée. Actif seulement avec `ENVIRONMENT=production` et un `SENTRY_DSN`.
   - `browser` : `browserErrorOptions({ dsn, front, release })` pour `init` de `@sentry/browser`, chargé à la demande après le démarrage, production seulement.
   - `tunnel` : `handleErrorTunnel(request, { allowedDsns, enabled, waitUntil })` sur `POST /api/telemetry/errors` de chaque Worker qui sert un front. Le navigateur ne parle jamais à Sentry : le Worker réanonymise et ne relaie qu'aux DSN de `SENTRY_TUNNEL_DSNS`, sans IP ni agent utilisateur.

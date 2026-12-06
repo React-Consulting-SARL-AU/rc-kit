@@ -9,7 +9,7 @@
       "name": "rc",
       "description": "Conventions React Consulting : nommage Cloudflare, catalogue de composants @rc, création de projet, audit de conformité et performance des Workers",
       "source": "./claude",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "category": "development",
       "tags": ["cloudflare", "components", "conventions"]
     }

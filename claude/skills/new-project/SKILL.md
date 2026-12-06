@@ -6,15 +6,15 @@ disable-model-invocation: true
 
 # Nouveau projet
 
-rc-kit est cloné sous le nom `_rc-kit` dans le dossier qui contient les projets. Le modèle vit dans `_rc-kit/template` et suit `_rc-kit/rules/architecture.md` (duo `apps/web` + `apps/admin`, API dans l'admin).
+rc-kit est un paquet npm, `@react-consulting/kit`, installé dans le projet de référence (`node_modules`). Le modèle vit dans `node_modules/@react-consulting/kit/template` et suit `node_modules/@react-consulting/kit/rules/architecture.md` (duo `apps/web` + `apps/admin`, API dans l'admin).
 
 1. **Cadrer.** Demande le slug du projet (`kebab-case`), son titre, l'entité et donc le compte Cloudflare (`react-consulting` par défaut, `paperlessia` = Paperlessia SARL, voir `rules/cloudflare.md`) et si le duo site + admin suffit. Si l'utilisateur décrit un produit qui coche les critères de découpage de `rules/architecture.md` (app mobile, tâches de fond lourdes, temps réel), signale-le avant de générer.
 2. **Préfixe et compte.** Propose un préfixe de 3 lettres et fais confirmer à l'utilisateur qu'aucun autre projet ne l'utilise. Demande l'identifiant du compte Cloudflare de l'entité (32 caractères hexadécimaux, dans l'URL du tableau de bord), ou utilise `CLOUDFLARE_ACCOUNT_ID` s'il est défini.
 3. **Générer.**
 
    ```bash
-   # depuis le dossier qui contient _rc-kit et les projets
-   bun _rc-kit/devkit/cli.ts new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id>
+   # depuis un projet où @react-consulting/kit est installé
+   bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id>
    ```
 
 4. **Installer et vérifier** dans le nouveau dossier : `bun install`, `bun run db:generate`, `bun run bootstrap:local`, `bun run lint`, `bun run check:types`, `bun run build`.

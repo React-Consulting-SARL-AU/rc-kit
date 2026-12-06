@@ -5,7 +5,7 @@ description: Nommer, créer ou renommer une ressource Cloudflare (Worker, D1, KV
 
 # Nommage Cloudflare
 
-La règle complète est dans `../_rc-kit/rules/cloudflare.md` : lis-la avant de nommer quoi que ce soit. Résumé : `<pfx>-<rôle>[-<usage>]-<env>`, préfixe de 3 lettres propre au projet, `env` ∈ `local`, `dev`, `staging`, `prod`, bindings en `UPPER_SNAKE_CASE`.
+La règle complète est dans `node_modules/@react-consulting/kit/rules/cloudflare.md` : lis-la avant de nommer quoi que ce soit. Résumé : `<pfx>-<rôle>[-<usage>]-<env>`, préfixe de 3 lettres propre au projet, `env` ∈ `local`, `dev`, `staging`, `prod`, bindings en `UPPER_SNAKE_CASE`.
 
 ## Ajouter une ressource
 

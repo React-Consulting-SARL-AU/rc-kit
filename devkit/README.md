@@ -9,8 +9,7 @@ Dans le `package.json` racine du projet :
 ```jsonc
 {
   "devDependencies": {
-    // rc-kit cloné sous le nom _rc-kit à côté du projet : modifications visibles tout de suite
-    "@rc/kit": "link:../_rc-kit",
+    "@react-consulting/kit": "^0.12.1",
   },
   "scripts": {
     "dev": "rc op:sync && turbo run dev",
@@ -22,15 +21,11 @@ Dans le `package.json` racine du projet :
 }
 ```
 
-Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Toujours `link:`, jamais `file:` : avec Bun, `file:` sur un dossier copie tout rc-kit (`.git` et `template/` compris) dans `node_modules`, et les modifications de rc-kit ne se voient plus.
+Puis `bun install` : le binaire `rc` est disponible dans les scripts et par `bunx rc`. Le kit vient du registre npm, sans clone à côté du projet. Pour le modifier en local, voir « Modifier le kit » dans le [README de rc-kit](../README.md) (`bun link`).
 
 ### Sur une nouvelle machine (macOS, Linux, Windows)
 
-rc-kit et les projets sont clonés côte à côte, dans n'importe quel dossier parent (`~/Projets`, `/home/<user>/code`, `C:\code`) :
-
-```bash
-git clone git@github.com:React-Consulting-SARL-AU/rc-kit.git _rc-kit
-```
+Seul le projet est cloné, dans n'importe quel dossier (`~/Projets`, `/home/<user>/code`, `C:\code`) :
 
 ```bash
 git clone git@github.com:React-Consulting-SARL-AU/<projet>.git
@@ -40,7 +35,7 @@ git clone git@github.com:React-Consulting-SARL-AU/<projet>.git
 cd <projet> && bun install && bunx rc doctor
 ```
 
-Mettre rc-kit à jour : `git pull` dans `_rc-kit`, rien d'autre (le lien suit le clone). `rc` refuse de tourner quand le clone est plus ancien que la clé `kit` de `rc.config.json`.
+Mettre le kit à jour : changer la version de `@react-consulting/kit` dans le `package.json` du projet puis `bun install`. `rc` refuse de tourner quand la version installée est plus ancienne que la clé `kit` de `rc.config.json`.
 
 Options communes à toutes les commandes :
 
@@ -67,11 +62,9 @@ Sans la CLI `infisical` ou sans session (`infisical login`), `rc op:sync` affich
 
 Le nom `op:sync` est hérité de l'ancien coffre : il est gardé pour ne pas casser les scripts `bun run dev`, mais il lit Infisical.
 
-### Clonage automatique de rc-kit
+### Pas de clonage de rc-kit
 
-Un projet déclare `"preinstall": "bun scripts/ensure-rc-kit.ts"` et `"postinstall": "bun scripts/ensure-rc-kit.ts link"`, avec le script copié de `template/scripts/ensure-rc-kit.ts` (`rc audit` vérifie qu'il est identique au modèle). Si le dossier visé par `"@rc/kit": "link:…"` est absent, `bun install` clone rc-kit : en HTTPS (rc-kit est public), sinon en SSH. Le repli sur un jeton `RC_KIT_TOKEN` (variable d'environnement ou Infisical) ne sert plus depuis que le dépôt est public. Le script ne fait jamais échouer l'installation par lui-même.
-
-Bun résout les liens avant `preinstall` : la toute première installation après le clonage relie `node_modules/@rc/kit` dans `postinstall`, mais Bun peut finir sur « Failed to install 1 package ». Un second `bun install` sort en 0.
+Le kit s'installe par `bun install` depuis npm : aucun script de projet ne clone rc-kit, et aucun `preinstall` ou `postinstall` n'est nécessaire.
 
 ### Jeton Infisical par projet
 
@@ -157,7 +150,7 @@ Contrôles : nom du Worker (`<pfx>-<rôle>-<env>`, le rôle étant la clé de l'
 rc check:naming
 ```
 
-Les règles sont aussi exposées en fonctions pures : `import { checkWranglerNaming } from "@rc/kit/naming"`.
+Les règles sont aussi exposées en fonctions pures : `import { checkWranglerNaming } from "@react-consulting/kit/naming"`.
 
 ### `rc check:deploy-config [--strict]`
 
@@ -169,7 +162,7 @@ rc check:deploy-config --strict
 
 ### `rc audit [--format md|text] [--output <fichier>]`
 
-Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@rc/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`, `scripts/on-workers-ci.ts` identique au modèle). Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+Rapport de conformité aux règles rc-kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), dépendance `@react-consulting/kit`, `infisical.projectId` renseigné et clé `onePassword` retirée, `op.config.json` et gabarits `.env.*.tpl` supprimés, pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`, `scripts/on-workers-ci.ts` identique au modèle). Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
 
 ```bash
 rc audit
@@ -179,7 +172,7 @@ rc audit --output docs/conformity/audit.md
 
 ### `rc doctor [--fetch]`
 
-Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, clone `_rc-kit` à côté du projet, `@rc/kit` en `link:../_rc-kit` et `node_modules/@rc/kit` qui pointe dessus, `rc.config.json` valide et clé `kit` satisfaite, import des règles par un chemin relatif qui mène à un fichier, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, `neonctl` connecté quand `database.provider` vaut `neon`, retard du clone sur sa branche distante (`--fetch` interroge GitHub d'abord). Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
+Vérifie le poste, à lancer après avoir cloné un projet sur une nouvelle machine : Bun 1.4.4 ou plus, `@react-consulting/kit` installé dans `node_modules`, `rc.config.json` valide et clé `kit` satisfaite, import des règles présent dans `node_modules/@react-consulting/kit/rules/index.md`, `.gitattributes` en LF, CLI `infisical` installée et session ouverte, `neonctl` connecté quand `database.provider` vaut `neon`. Sort en 1 si un point bloque ; les avertissements (`!`) ne bloquent pas.
 
 ```bash
 bunx rc doctor
@@ -188,18 +181,18 @@ bunx rc doctor --fetch
 
 ### `rc registry [--port <port>]`
 
-Sert le registre `@rc` du clone `_rc-kit` sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`.
+Sert le registre `@rc` (`registry/`, qui n'est pas dans le paquet npm : il faut un clone de rc-kit) sur `http://127.0.0.1:4873/r/{name}.json`, l'URL que déclarent les `components.json`. À laisser tourner dans un terminal pendant `bunx shadcn@latest add @rc/<nom>`.
 
 ### `rc new <dossier> --name <slug> --prefix <pfx> --account-id <id> [--no-install]`
 
-Crée un projet depuis `rc-kit/template`, depuis le dossier qui contient `_rc-kit` et les projets :
+Crée un projet depuis le modèle `template/` du paquet installé, dans un projet où `@react-consulting/kit` est installé :
 
 ```bash
-bun _rc-kit/devkit/cli.ts new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode" --account-id 0123456789abcdef0123456789abcdef
-bun _rc-kit/devkit/cli.ts new client-x --name client-x --prefix cx1 --account paperlessia --account-id fedcba9876543210fedcba9876543210
+bunx rc new contoso-mode --name contoso-mode --prefix gfa --title "Contoso Mode" --account-id 0123456789abcdef0123456789abcdef
+bunx rc new client-x --name client-x --prefix cx1 --account paperlessia --account-id fedcba9876543210fedcba9876543210
 ```
 
-Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). La dépendance `@rc/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un `account_id` mal formé et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
+Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, `.tanstack`, `bun.lock` ni secrets locaux (`.dev.vars`, `.env*` hors `.example`), puis remplace les jetons : préfixe `tpl-` des ressources, scope `@tpl/`, slug `rc-template`, titre `RC Template`, `account_id` par `--account-id` (ou `CLOUDFLARE_ACCOUNT_ID`). La dépendance `@react-consulting/kit` devient `link:../_rc-kit` (chemin relatif vers rc-kit, ou `--kit-spec`), l'import des règles du CLAUDE.md suit le même chemin et `rc.config.json` reçoit `"kit": ">=<version de rc-kit>"`. Refuse un `account_id` mal formé et un dossier non vide. Lance enfin `bun install` puis `bun run format` dans le nouveau dossier (les remplacements changent la longueur des lignes : le projet passe `bun run lint` tout de suite) ; `--no-install` saute ces deux étapes et affiche les commandes à lancer. L'unicité du préfixe se vérifie à la main avant.
 
 ### `rc dev [service|préréglage ...] [--no-db] [--no-bootstrap]`
 
@@ -240,18 +233,18 @@ Refuse (code 1) un fichier env local qui viserait la production : `APP_ENV` diff
 
 Supprime la branche `feature/*` de la branche git (la courante par défaut). Refuse `development` et `main`.
 
-### Passerelle de dev (`@rc/kit/dev-gateway`)
+### Passerelle de dev (`@react-consulting/kit/dev-gateway`)
 
 `createDevGateway({ upstreamPorts, resolve })` transmet les requêtes HTTP et les WebSockets vers le service que `resolve(request)` désigne, avec le chemin à lui donner (`{ upstream, path }`). Le projet garde ses règles de routage ; le kit fournit le transport, les en-têtes `x-forwarded-*` et la page 502 quand le service ne répond pas. `listenDevGateway({ gateway, port, name })` écoute sur `127.0.0.1` et `::1` et sort en 1 avec un message clair si le port est pris.
 
 ## Preset Vite+
 
-`@rc/kit/vite-plus` fournit la configuration Oxfmt / Oxlint commune (pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes, ignore des sorties de build, des fichiers générés et des migrations).
+`@react-consulting/kit/vite-plus` fournit la configuration Oxfmt / Oxlint commune (pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes, ignore des sorties de build, des fichiers générés et des migrations).
 
 ```ts
 // vite.config.ts à la racine du projet
 import { defineConfig } from "vite-plus"
-import { rcFmt, rcLint, staged } from "@rc/kit/vite-plus"
+import { rcFmt, rcLint, staged } from "@react-consulting/kit/vite-plus"
 
 export default defineConfig({
   staged,

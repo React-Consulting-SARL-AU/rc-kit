@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des projets. Il apporte cinq skills, chargés seulement quand ils servent :
+Plugin interne React Consulting, adossé au paquet npm `@react-consulting/kit`. Il apporte cinq skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|
@@ -10,7 +10,7 @@ Plugin interne React Consulting, adossé au clone `_rc-kit` posé à côté des 
 | `rc:worker-performance` | mesurer et réduire la latence d'une API Elysia + Prisma sur Workers : traces, état de référence des routes, démarrage d'isolate, jointures Prisma, authentification, travail après la réponse |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
 
-Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@../_rc-kit/rules/index.md`.
+Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@node_modules/@react-consulting/kit/rules/index.md`.
 
 ## Installation
 
@@ -21,7 +21,7 @@ claude plugin marketplace add React-Consulting-SARL-AU/rc-kit
 claude plugin install rc@rc-kit
 ```
 
-Pour tester des skills modifiés avant de les pousser : `claude plugin marketplace add ./_rc-kit` depuis le dossier qui contient les projets.
+Pour tester des skills modifiés avant de les pousser : `claude plugin marketplace add <dossier du clone de rc-kit>`.
 
 Dans un projet, pour que le plugin soit proposé à toute personne qui l'ouvre, ajouter à `.claude/settings.json` :
 

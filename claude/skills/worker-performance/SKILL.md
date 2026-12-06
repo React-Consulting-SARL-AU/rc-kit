@@ -5,7 +5,7 @@ description: Mesurer et réduire la latence d'une API Elysia + Prisma sur Cloudf
 
 # Performance d'une API sur Workers
 
-Les règles courtes sont dans `../_rc-kit/rules/performance.md` (section « API sur Workers ») : lis-les d'abord. Ce skill donne la procédure, mesurée sur React Box (`rbx`, novembre 2026) puis portée sur Rihla Stay (`rhs`).
+Les règles courtes sont dans `node_modules/@react-consulting/kit/rules/performance.md` (section « API sur Workers ») : lis-les d'abord. Ce skill donne la procédure, mesurée sur React Box (`rbx`, novembre 2026) puis portée sur Rihla Stay (`rhs`).
 
 ## Ordre des lots
 
@@ -38,7 +38,7 @@ Le lot 4 ne vaut que sur Postgres : `relationJoins` n'existe pas pour SQLite, do
 
 ## Implémentations de référence
 
-Les deux dépôts sont clonés à côté de `_rc-kit` sur les postes de l'équipe. Les chemins sont identiques dans les deux, au préfixe près.
+Les deux dépôts sont clonés sur les postes de l'équipe. Les chemins sont identiques dans les deux, au préfixe près.
 
 | Sujet | Fichiers |
 |---|---|
