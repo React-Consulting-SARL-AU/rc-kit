@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.13.2](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.1...v0.13.2) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** actions GitHub, appels à op:sync dans le code et fichiers .example ([cb5614e](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/cb5614ef968c9906bb88bd9b8085ed896f74ede4))
+
 ## [0.13.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.0...v0.13.1) (2026-12-06)
 
 ### Bug Fixes
