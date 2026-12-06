@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.14.4](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.3...v0.14.4) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** imports de scripts/lib/build-commit-sha vers @react-consulting/rc-kit/build ([3351347](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/3351347d1732560be28e7dae3271b76d7a25555d))
+
 ## [0.14.3](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.2...v0.14.3) (2026-12-06)
 
 ### Bug Fixes
