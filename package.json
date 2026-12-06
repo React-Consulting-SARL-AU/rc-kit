@@ -1,6 +1,6 @@
 {
   "name": "@react-consulting/kit",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "Règles, composants, CLI rc et modèle de départ pour des projets Cloudflare Workers en Bun",
   "license": "MIT",
   "repository": {
