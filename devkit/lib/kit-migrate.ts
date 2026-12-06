@@ -269,9 +269,16 @@ function rewriteScripts(
   }
 
   sentryProjectsToApps(migration, scripts, app)
-  notes.push(...renameSecretsScript(scripts))
+  const renamed = renameSecretsScript(scripts)
 
-  return notes
+  if (renamed.length === 0) {
+    return notes
+  }
+
+  return [
+    ...notes.filter((note) => note !== `script ${LEGACY_SECRETS_SCRIPT}`),
+    ...renamed,
+  ]
 }
 
 function usesRc(pkg: Manifest): boolean {

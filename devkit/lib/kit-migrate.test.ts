@@ -197,6 +197,9 @@ describe("migrateToKitPackage", () => {
     expect(json("apps/tools/package.json").scripts.build).toContain(
       "--project ctz-tools"
     )
+    expect(
+      result.changes.find((change) => change.file === "package.json")?.detail
+    ).not.toContain("script op:sync,")
     expect(json("rc.config.json").sentry).toEqual({
       org: "contoso-org",
       projects: { api: "ctz-api" },
