@@ -59,7 +59,7 @@ const TOOL_IGNORE_ENTRY_RE = /"!(?:\.\/)?scripts\/[^"]+"/g
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|astro|vue|svelte|jsonc)$/
 const DOC_EXTENSIONS = /\.mdx?$|\.example$/
 const STALE_DOC_RE =
-  /_rc-kit|@rc\/kit(?![\w-])|ensure-rc-kit|\bop:sync\b|upload-sourcemaps|on-workers-ci/
+  /_rc-kit|@rc\/kit(?![\w-])|ensure-rc-kit|\bop:sync\b|(?<![\w-])upload-sourcemaps|on-workers-ci/
 const SKIPPED_DIRS = new Set([
   "node_modules",
   ".git",
