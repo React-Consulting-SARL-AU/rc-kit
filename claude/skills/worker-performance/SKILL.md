@@ -5,7 +5,7 @@ description: Mesurer et réduire la latence d'une API Elysia + Prisma sur Cloudf
 
 # Performance d'une API sur Workers
 
-Les règles courtes sont dans `node_modules/@react-consulting/kit/rules/performance.md` (section « API sur Workers ») : lis-les d'abord. Ce skill donne la procédure, mesurée sur deux API Elysia + Prisma sur Neon en production (novembre 2026) : une grande API dans son propre Worker (projet A), puis une API plus petite (projet B).
+Les règles courtes sont dans `node_modules/@react-consulting/rc-kit/rules/performance.md` (section « API sur Workers ») : lis-les d'abord. Ce skill donne la procédure, mesurée sur deux API Elysia + Prisma sur Neon en production (novembre 2026) : une grande API dans son propre Worker (projet A), puis une API plus petite (projet B).
 
 ## Ordre des lots
 

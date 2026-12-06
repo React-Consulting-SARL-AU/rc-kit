@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin Claude Code adossé au paquet npm `@react-consulting/kit`. Il apporte cinq skills, chargés seulement quand ils servent :
+Plugin Claude Code adossé au paquet npm `@react-consulting/rc-kit`. Il apporte cinq skills, chargés seulement quand ils servent :
 
 | Skill | Rôle |
 |---|---|
@@ -10,7 +10,7 @@ Plugin Claude Code adossé au paquet npm `@react-consulting/kit`. Il apporte cin
 | `rc:worker-performance` | mesurer et réduire la latence d'une API Elysia + Prisma sur Workers : traces, état de référence des routes, démarrage d'isolate, jointures Prisma, authentification, travail après la réponse |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
 
-Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@node_modules/@react-consulting/kit/rules/index.md`.
+Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@node_modules/@react-consulting/rc-kit/rules/index.md`.
 
 ## Installation
 

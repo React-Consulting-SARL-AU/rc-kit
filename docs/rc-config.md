@@ -4,7 +4,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc` (depuis n'importe q
 
 ```jsonc
 {
-  "$schema": "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",
+  "$schema": "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json",
   "project": "contoso-immo",
   "kit": ">=0.13.0",
   "prefix": "ctm",
@@ -37,7 +37,7 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc` (depuis n'importe q
 | Clé | Rôle |
 |---|---|
 | `project` | slug du projet |
-| `kit` | version de `@react-consulting/kit` attendue, en plage semver (`>=0.13.0`) ; `rc` refuse de tourner avec un kit installé plus ancien et demande de mettre `@react-consulting/kit` à jour |
+| `kit` | version de `@react-consulting/rc-kit` attendue, en plage semver (`>=0.13.0`) ; `rc` refuse de tourner avec un kit installé plus ancien et demande de mettre `@react-consulting/rc-kit` à jour |
 | `prefix` | préfixe Cloudflare de 3 lettres, unique sur tous les comptes |
 | `account` | clé de l'entité propriétaire (minuscules et tirets), la même dans tous les projets de l'entité ; `rc check:naming` vérifie que chaque `wrangler.jsonc` déclare un `account_id` valide, le même pour tous les Workers du projet |
 | `apps.<nom>.path` | dossier du Worker (contient `wrangler.jsonc`) ; le rôle du Worker est le nom de la clé (`admin`, `web`, `api`…) |

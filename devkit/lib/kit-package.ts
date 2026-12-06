@@ -2,7 +2,7 @@ import { lstatSync, readlinkSync } from "node:fs"
 import { homedir } from "node:os"
 import { isAbsolute, join, resolve } from "node:path"
 
-export const KIT_PACKAGE = "@react-consulting/kit"
+export const KIT_PACKAGE = "@react-consulting/rc-kit"
 export const LEGACY_KIT_PACKAGE = "@rc/kit"
 export const KIT_RULES_PATH = `node_modules/${KIT_PACKAGE}/rules/index.md`
 export const RULES_IMPORT = `@${KIT_RULES_PATH}`

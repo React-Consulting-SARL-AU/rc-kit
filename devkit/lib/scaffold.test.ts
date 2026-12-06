@@ -29,7 +29,7 @@ function fixtureTemplate(): string {
     "package.json": {
       name: "rc-template",
       devDependencies: {
-        "@react-consulting/kit": "link:..",
+        "@react-consulting/rc-kit": "link:..",
         "@tpl/shared": "workspace:*",
       },
     },
@@ -43,7 +43,7 @@ function fixtureTemplate(): string {
       infisical: { projectId: "00000000-0000-0000-0000-000000000000" },
     },
     "CLAUDE.md":
-      "@node_modules/@react-consulting/kit/rules/index.md\n\n# RC Template\n\nWorker tpl-admin-* (rc-template).\n",
+      "@node_modules/@react-consulting/rc-kit/rules/index.md\n\n# RC Template\n\nWorker tpl-admin-* (rc-template).\n",
     "apps/admin/package.json": {
       name: "@tpl/admin",
       dependencies: { "@tpl/shared": "workspace:*" },
@@ -154,7 +154,7 @@ describe("scaffold", () => {
       '"name": "gfa-admin-prod"'
     )
     expect(read("CLAUDE.md")).toBe(
-      "@node_modules/@react-consulting/kit/rules/index.md\n\n# Contoso Mode\n\nWorker gfa-admin-* (contoso-mode).\n"
+      "@node_modules/@react-consulting/rc-kit/rules/index.md\n\n# Contoso Mode\n\nWorker gfa-admin-* (contoso-mode).\n"
     )
     expect(read("packages/shared/src/turnstile.ts")).toContain(
       "replace-with-gfa-turnstile"
@@ -164,12 +164,12 @@ describe("scaffold", () => {
       dependencies: { "@contoso-mode/shared": "workspace:*" },
     })
     expect(JSON.parse(read("package.json")).devDependencies).toEqual({
-      "@react-consulting/kit": "^0.2.0",
+      "@react-consulting/rc-kit": "^0.2.0",
       "@contoso-mode/shared": "workspace:*",
     })
     expect(JSON.parse(read("rc.config.json"))).toMatchObject({
       $schema:
-        "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",
+        "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json",
       project: "contoso-mode",
       kit: ">=0.2.0",
       prefix: "gfa",
@@ -193,7 +193,7 @@ describe("scaffold", () => {
 
     expect(
       JSON.parse(readFileSync(join(target, "package.json"), "utf8"))
-        .devDependencies["@react-consulting/kit"]
+        .devDependencies["@react-consulting/rc-kit"]
     ).toBe("0.1.0")
     expect(
       readFileSync(join(target, "apps/admin/wrangler.jsonc"), "utf8")
@@ -216,7 +216,7 @@ describe("scaffold", () => {
 
     expect(
       JSON.parse(readFileSync(join(target, "package.json"), "utf8"))
-        .devDependencies["@react-consulting/kit"]
+        .devDependencies["@react-consulting/rc-kit"]
     ).toBe("link:../kit")
   })
 

@@ -56,7 +56,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@react-consulting/kit": "link:..",
+    "@react-consulting/rc-kit": "link:..",
     "@tpl/shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",

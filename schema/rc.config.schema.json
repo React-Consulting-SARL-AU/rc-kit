@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "rc.config.json",
-  "description": "Configuration d'un projet lue par la CLI rc (@react-consulting/kit). Des noms uniquement, jamais une valeur secrète.",
+  "description": "Configuration d'un projet lue par la CLI rc (@react-consulting/rc-kit). Des noms uniquement, jamais une valeur secrète.",
   "type": "object",
   "required": ["project", "prefix", "account", "apps", "infisical"],
   "additionalProperties": false,
@@ -13,7 +13,7 @@
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "kit": {
-      "description": "Version de @react-consulting/kit attendue, en plage semver (\">=0.13.0\") ; rc refuse de tourner avec une version installée plus ancienne.",
+      "description": "Version de @react-consulting/rc-kit attendue, en plage semver (\">=0.13.0\") ; rc refuse de tourner avec une version installée plus ancienne.",
       "type": "string",
       "minLength": 1
     },

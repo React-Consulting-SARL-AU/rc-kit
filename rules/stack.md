@@ -4,11 +4,11 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 
 | Domaine | Choix |
 |---|---|
-| Runtime et paquets | Bun uniquement (`bun install`, `bun run`, `bunx`), `packageManager: "bun@1.4.4"` au minimum, workspaces Bun, `catalog` racine ; le kit s'installe depuis npm (`@react-consulting/kit`) |
+| Runtime et paquets | Bun uniquement (`bun install`, `bun run`, `bunx`), `packageManager: "bun@1.4.4"` au minimum, workspaces Bun, `catalog` racine ; le kit s'installe depuis npm (`@react-consulting/rc-kit`) |
 | Plateformes | macOS, Linux (VPS) et Windows, à égalité (voir `code.md`) |
 | Orchestration | Turborepo (`turbo run <tâche>`), un `package.json` par workspace |
 | Langage | TypeScript 6, vérification par `tsgo --noEmit` (`@typescript/native-preview`) |
-| Lint et format | Vite+ : `vp lint` (Oxlint) et `vp fmt` (Oxfmt), une seule config dans le `vite.config.ts` racine, preset `@react-consulting/kit/vite-plus`. Pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes. Hooks Git dans `.vite-hooks/` (`vp config`, `vp staged`) |
+| Lint et format | Vite+ : `vp lint` (Oxlint) et `vp fmt` (Oxfmt), une seule config dans le `vite.config.ts` racine, preset `@react-consulting/rc-kit/vite-plus`. Pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes. Hooks Git dans `.vite-hooks/` (`vp config`, `vp staged`) |
 | Hébergement | Cloudflare Workers, configuration `wrangler.jsonc` par Worker |
 | Back office et app connectée | TanStack Start (React 19, TanStack Router, TanStack Query) |
 | Site public | Astro (SSR sur Worker) ; TanStack Start seulement quand le site partage l'essentiel de son code React avec l'app |
@@ -18,7 +18,7 @@ Un projet n'ajoute pas d'outil hors de cette liste sans le demander. Les version
 | Composants | **Base UI** (`@base-ui/react`), Tailwind CSS 4, icônes `lucide-react`, toasts `sonner`, `cn()` (`clsx` + `tailwind-merge`) dans `@/lib/utils`. Registre commun `@rc` (voir `ui.md`) |
 | Validation partagée | Zod pour les contrats de `packages/shared`, TypeBox pour les routes Elysia |
 | E-mails | Cloudflare Email Service (binding `send_email`) |
-| IA | Workers AI par `@react-consulting/kit/ai` : binding `AI`, toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>`, les deux modèles communs du kit |
+| IA | Workers AI par `@react-consulting/rc-kit/ai` : binding `AI`, toujours via une AI Gateway nommée `<pfx>-ai-gateway-<env>`, les deux modèles communs du kit |
 | Anti-bot | Turnstile, widget `<pfx>-turnstile` |
 | Secrets | Infisical (un projet par projet), lus par `rc secrets:pull` (dev) et `rc secrets:push` (production) (voir `secrets.md`) |
 | Tests | `bun test` |

@@ -13,7 +13,7 @@ import { defineConfig } from "vite-plus"
 import {
   readDeployedPublicEnv,
   resolveBuildCommitSha,
-} from "@react-consulting/kit/build"
+} from "@react-consulting/rc-kit/build"
 
 const ADMIN_DIR = fileURLToPath(new URL(".", import.meta.url))
 

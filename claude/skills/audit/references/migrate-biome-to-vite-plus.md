@@ -1,12 +1,12 @@
 # Migrer un projet de Biome/Ultracite vers Vite+
 
-Cible : `vite.config.ts` racine de `node_modules/@react-consulting/kit/template`, preset `@react-consulting/kit/vite-plus`.
+Cible : `vite.config.ts` racine de `node_modules/@react-consulting/rc-kit/template`, preset `@react-consulting/rc-kit/vite-plus`.
 
 1. **Dépendances racine** : retirer `@biomejs/biome` et `ultracite` ; ajouter `vite-plus` au catalogue et en devDependency racine, avec `vite` aliasé sur `npm:@voidzero-dev/vite-plus-core@<même version>` dans le catalogue et dans `overrides` (voir le `package.json` du modèle). Ajouter `"prepare": "vp config"`.
 2. **Configuration** : supprimer `biome.jsonc` ; créer `vite.config.ts` :
 
    ```ts
-   import { rcFmt, rcLint, staged } from "@react-consulting/kit/vite-plus"
+   import { rcFmt, rcLint, staged } from "@react-consulting/rc-kit/vite-plus"
    import { defineConfig } from "vite-plus"
 
    export default defineConfig({

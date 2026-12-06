@@ -1,7 +1,7 @@
 import {
   serverErrorOptions,
   reportableContext,
-} from "@react-consulting/kit/observability/server"
+} from "@react-consulting/rc-kit/observability/server"
 import {
   type CloudflareOptions,
   captureException,

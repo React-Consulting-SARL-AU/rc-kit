@@ -6,7 +6,7 @@ import { defineConfig, envField } from "astro/config"
 import {
   readDeployedPublicEnv,
   resolveBuildCommitSha,
-} from "@react-consulting/kit/build"
+} from "@react-consulting/rc-kit/build"
 
 const isBuild = process.argv.includes("build")
 const deployedPublicEnv = isBuild

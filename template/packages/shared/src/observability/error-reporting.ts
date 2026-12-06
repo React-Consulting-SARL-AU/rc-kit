@@ -1,4 +1,4 @@
-import { browserErrorOptions } from "@react-consulting/kit/observability/browser"
+import { browserErrorOptions } from "@react-consulting/rc-kit/observability/browser"
 import { buildRelease } from "./build-release"
 
 export type TErrorReportingFront = "admin" | "web"

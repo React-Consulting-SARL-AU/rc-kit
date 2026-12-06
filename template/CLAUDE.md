@@ -1,8 +1,8 @@
-@node_modules/@react-consulting/kit/rules/index.md
+@node_modules/@react-consulting/rc-kit/rules/index.md
 
 # RC Template
 
-Projet généré depuis le modèle de `@react-consulting/kit` : un site public et un back office sur Cloudflare Workers, l'API vit dans l'admin (duo de `rules/architecture.md`).
+Projet généré depuis le modèle de `@react-consulting/rc-kit` : un site public et un back office sur Cloudflare Workers, l'API vit dans l'admin (duo de `rules/architecture.md`).
 
 ## Structure
 

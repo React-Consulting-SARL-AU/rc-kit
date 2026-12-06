@@ -11,10 +11,10 @@ afterAll(cleanupTempDirs)
 function workspace(overrides: Record<string, string | object> = {}): string {
   return writeTree(tempDir(), {
     "package.json": {
-      devDependencies: { "@react-consulting/kit": "^0.13.0" },
+      devDependencies: { "@react-consulting/rc-kit": "^0.13.0" },
     },
-    "node_modules/@react-consulting/kit/package.json": { version: "0.13.0" },
-    "node_modules/@react-consulting/kit/rules/index.md": "# Règles\n",
+    "node_modules/@react-consulting/rc-kit/package.json": { version: "0.13.0" },
+    "node_modules/@react-consulting/rc-kit/rules/index.md": "# Règles\n",
     "rc.config.json": {
       project: "demo",
       kit: ">=0.13.0",
@@ -23,7 +23,7 @@ function workspace(overrides: Record<string, string | object> = {}): string {
       apps: { admin: { path: "apps/admin" } },
       infisical: { projectId: "22222222-2222-4222-8222-222222222222" },
     },
-    "CLAUDE.md": "@node_modules/@react-consulting/kit/rules/index.md\n",
+    "CLAUDE.md": "@node_modules/@react-consulting/rc-kit/rules/index.md\n",
     ".gitattributes": "* text=auto eol=lf\n",
     ...overrides,
   })
@@ -74,7 +74,7 @@ describe("runDoctor", () => {
       "package.json": {
         devDependencies: {
           "@rc/kit": "link:../_rc-kit",
-          "@react-consulting/kit": "link:../kit",
+          "@react-consulting/rc-kit": "link:../kit",
         },
       },
     })
@@ -82,14 +82,14 @@ describe("runDoctor", () => {
 
     expect(failures(checks)).toEqual([
       "pas d'ancienne dépendance @rc/kit",
-      "@react-consulting/kit dans les devDependencies",
-      "@react-consulting/kit >=0.13.0",
+      "@react-consulting/rc-kit dans les devDependencies",
+      "@react-consulting/rc-kit >=0.13.0",
       "règles communes importées depuis le paquet",
       ".gitattributes impose les fins de ligne LF",
       "CLI Infisical (infisical)",
     ])
     expect(
-      checks["@react-consulting/kit dans les devDependencies"]?.detail
+      checks["@react-consulting/rc-kit dans les devDependencies"]?.detail
     ).toContain("bun link")
   })
 
@@ -98,7 +98,7 @@ describe("runDoctor", () => {
 
     rmSync(join(root, "node_modules"), { recursive: true })
 
-    expect(doctor(root)["@react-consulting/kit installé"]?.detail).toContain(
+    expect(doctor(root)["@react-consulting/rc-kit installé"]?.detail).toContain(
       "bun install"
     )
   })
@@ -114,7 +114,7 @@ describe("runDoctor", () => {
     mkdirSync(join(installedKitDir(root), ".."), { recursive: true })
     symlinkSync(clone, installedKitDir(root), "junction")
 
-    const check = doctor(root)["@react-consulting/kit installé"]
+    const check = doctor(root)["@react-consulting/rc-kit installé"]
 
     expect(check?.status).toBe("warn")
     expect(check?.detail).toContain("bun link")

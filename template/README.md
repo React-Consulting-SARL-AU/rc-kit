@@ -1,16 +1,16 @@
 # RC Template
 
-Modèle de départ de `@react-consulting/kit` : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `rules/` du kit.
+Modèle de départ de `@react-consulting/rc-kit` : site public Astro et back office TanStack Start sur Cloudflare Workers, API Elysia, Better Auth (magic link), Prisma sur D1, Base UI, Vite+. Il suit les règles de `rules/` du kit.
 
 ## Créer un projet
 
-Choisir d'abord un préfixe de 3 lettres qu'aucun autre projet n'utilise, puis, depuis un projet où `@react-consulting/kit` est installé :
+Choisir d'abord un préfixe de 3 lettres qu'aucun autre projet n'utilise, puis, depuis un projet où `@react-consulting/rc-kit` est installé :
 
 ```bash
 bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id du compte Cloudflare> --sentry-org <organisation Sentry>
 ```
 
-`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, `account_id`, scope npm des workspaces, slug du projet et titre ; `@react-consulting/kit` est déclaré à la version qui a lancé `rc new`. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
+`rc new` copie ce dossier (sans `node_modules` ni état local) et remplace les jetons du modèle : préfixe Cloudflare, `account_id`, scope npm des workspaces, slug du projet et titre ; `@react-consulting/rc-kit` est déclaré à la version qui a lancé `rc new`. Le nouveau projet est ensuite autonome : ce README et le CLAUDE.md lui appartiennent.
 
 ## Premiers pas
 

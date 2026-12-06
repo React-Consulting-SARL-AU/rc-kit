@@ -1,6 +1,6 @@
 {
   "name": "rc",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Conventions du kit : nommage Cloudflare, catalogue de composants @rc, création de projet, audit de conformité et performance des Workers, adossés à rc-kit.",
   "author": {
     "name": "Jordan Monier"

@@ -19,24 +19,24 @@ import { tempDir } from "./test-utils"
 describe("kit-package", () => {
   test("imports the rules from the installed package", () => {
     expect(RULES_IMPORT).toBe(
-      "@node_modules/@react-consulting/kit/rules/index.md"
+      "@node_modules/@react-consulting/rc-kit/rules/index.md"
     )
   })
 
   test("lists the rules imports of an instructions file", () => {
     expect(
       rulesImportsOf(
-        "@node_modules/@react-consulting/kit/rules/index.md\n\n# Projet\n@~/code/kit/rules/index.md\nvoir @rules/index.md dans le texte\n"
+        "@node_modules/@react-consulting/rc-kit/rules/index.md\n\n# Projet\n@~/code/kit/rules/index.md\nvoir @rules/index.md dans le texte\n"
       )
     ).toEqual([
-      "node_modules/@react-consulting/kit/rules/index.md",
+      "node_modules/@react-consulting/rc-kit/rules/index.md",
       "~/code/kit/rules/index.md",
     ])
   })
 
   test("accepts only relative imports", () => {
     expect(
-      isPortableImport("node_modules/@react-consulting/kit/rules/index.md")
+      isPortableImport("node_modules/@react-consulting/rc-kit/rules/index.md")
     ).toBe(true)
     expect(isPortableImport("~/code/kit/rules/index.md")).toBe(false)
     expect(isPortableImport("/srv/kit/rules/index.md")).toBe(false)

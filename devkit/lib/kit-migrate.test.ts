@@ -59,37 +59,37 @@ describe("migrateToKitPackage", () => {
     const json = (path: string) => JSON.parse(read(path))
 
     expect(json("package.json").devDependencies).toEqual({
-      "@react-consulting/kit": "^0.13.0",
+      "@react-consulting/rc-kit": "^0.13.0",
       turbo: "^2.0.0",
     })
     expect(json("package.json").scripts).toEqual({
       dev: "rc secrets:pull && turbo run dev",
     })
     expect(json("packages/shared/package.json").dependencies).toEqual({
-      "@react-consulting/kit": "^0.13.0",
+      "@react-consulting/rc-kit": "^0.13.0",
     })
     expect(json("apps/admin/package.json")).toMatchObject({
       scripts: {
         "build:cloudflare":
           "rc ci:only migrate:cloudflare && vp build && rc sentry:sourcemaps --app admin --directory dist/client",
       },
-      devDependencies: { "@react-consulting/kit": "^0.13.0" },
+      devDependencies: { "@react-consulting/rc-kit": "^0.13.0" },
     })
     expect(read("apps/admin/vite.config.ts")).toBe(
       [
-        'import { resolveBuildCommitSha } from "@react-consulting/kit/build"',
-        'import { readDeployedPublicEnv } from "@react-consulting/kit/build"',
+        'import { resolveBuildCommitSha } from "@react-consulting/rc-kit/build"',
+        'import { readDeployedPublicEnv } from "@react-consulting/rc-kit/build"',
         "",
       ].join("\n")
     )
     expect(read("packages/shared/src/errors.ts")).toBe(
-      'import { serverErrorOptions } from "@react-consulting/kit/observability/server"\nimport { Button } from "@rc/ui-labels"\n'
+      'import { serverErrorOptions } from "@react-consulting/rc-kit/observability/server"\nimport { Button } from "@rc/ui-labels"\n'
     )
     expect(read("CLAUDE.md")).toBe(
-      "@node_modules/@react-consulting/kit/rules/index.md\n\n# Contoso\n"
+      "@node_modules/@react-consulting/rc-kit/rules/index.md\n\n# Contoso\n"
     )
     expect(read("rc.config.json")).toBe(
-      '{\n  "$schema": "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",\n  // commentaire gardé\n  "project": "contoso-mode",\n  "kit": ">=0.13.0"\n}\n'
+      '{\n  "$schema": "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json",\n  // commentaire gardé\n  "project": "contoso-mode",\n  "kit": ">=0.13.0"\n}\n'
     )
     expect(
       [
@@ -134,7 +134,7 @@ describe("migrateToKitPackage", () => {
       JSON.parse(readFileSync(join(root, "rc.config.json"), "utf8"))
     ).toEqual({
       $schema:
-        "./node_modules/@react-consulting/kit/schema/rc.config.schema.json",
+        "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json",
       kit: ">=0.13.0",
       project: "contoso-mode",
     })

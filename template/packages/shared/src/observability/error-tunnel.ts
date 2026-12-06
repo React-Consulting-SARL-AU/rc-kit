@@ -1,6 +1,6 @@
-import { handleErrorTunnel } from "@react-consulting/kit/observability/tunnel"
+import { handleErrorTunnel } from "@react-consulting/rc-kit/observability/tunnel"
 
-export { ERROR_TUNNEL_PATH } from "@react-consulting/kit/observability/tunnel"
+export { ERROR_TUNNEL_PATH } from "@react-consulting/rc-kit/observability/tunnel"
 
 interface TErrorTunnelEnv {
   ENVIRONMENT?: string

@@ -5,7 +5,7 @@ description: Trouver, installer ou contribuer un composant React commun du regis
 
 # Composants communs @rc
 
-Catalogue à jour : `node_modules/@react-consulting/kit/registry/CATALOG.md` (une ligne par élément : rôle, dépendances). Sources : `node_modules/@react-consulting/kit/registry/src`. Mode d'installation vérifié : `node_modules/@react-consulting/kit/registry/README.md`.
+Catalogue à jour : `node_modules/@react-consulting/rc-kit/registry/CATALOG.md` (une ligne par élément : rôle, dépendances). Sources : `node_modules/@react-consulting/rc-kit/registry/src`. Mode d'installation vérifié : `node_modules/@react-consulting/rc-kit/registry/README.md`.
 
 ## Avant de créer un composant
 
@@ -34,4 +34,4 @@ Le composant est copié dans le projet, ses dépendances npm et ses dépendances
 
 ## Contribuer en retour
 
-Une amélioration générique faite dans un projet (nouvelle variante, correction d'accessibilité, nouveau composant utile ailleurs) remonte dans `node_modules/@react-consulting/kit/registry/src` : tokens sémantiques uniquement, aucune logique métier, entrée dans `registry.json` avec une description d'une ligne, puis `bun --cwd=node_modules/@react-consulting/kit/registry run build` et `run catalog`. Signale à l'utilisateur les projets qui gagneraient à réinstaller l'élément.
+Une amélioration générique faite dans un projet (nouvelle variante, correction d'accessibilité, nouveau composant utile ailleurs) remonte dans `node_modules/@react-consulting/rc-kit/registry/src` : tokens sémantiques uniquement, aucune logique métier, entrée dans `registry.json` avec une description d'une ligne, puis `bun --cwd=node_modules/@react-consulting/rc-kit/registry run build` et `run catalog`. Signale à l'utilisateur les projets qui gagneraient à réinstaller l'élément.

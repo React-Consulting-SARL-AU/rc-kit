@@ -8,7 +8,7 @@
       "@semantic-release/changelog",
       {
         "changelogFile": "CHANGELOG.md",
-        "changelogTitle": "# Journal des versions de @react-consulting/kit"
+        "changelogTitle": "# Journal des versions de @react-consulting/rc-kit"
       }
     ],
     "@semantic-release/npm",

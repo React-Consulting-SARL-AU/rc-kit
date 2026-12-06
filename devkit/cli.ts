@@ -43,7 +43,7 @@ function help(): string {
   const width = Math.max(...Object.keys(COMMANDS).map((name) => name.length))
 
   return [
-    "rc : outillage commun des projets Cloudflare Workers (@react-consulting/kit)",
+    "rc : outillage commun des projets Cloudflare Workers (@react-consulting/rc-kit)",
     "",
     "Usage : rc <commande> [arguments] [--config <rc.config.json>] [--root <dossier>]",
     "",

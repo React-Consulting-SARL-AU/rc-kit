@@ -61,7 +61,7 @@ bunx shadcn@latest add @rc/dev-toolbar
 
 shadcn résout les dépendances `@rc/*`, installe les paquets npm avec Bun et écrit les fichiers sous `src/components/ui`, `src/lib`, `src/hooks`, `src/components/dev-toolbar`.
 
-Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ./node_modules/@react-consulting/kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
+Un fichier JSON se donne aussi par son chemin (`bunx shadcn@latest add ./node_modules/@react-consulting/rc-kit/registry/public/r/badge.json`), mais seulement pour un élément sans dépendance `@rc/*` ou dans un projet qui déclare déjà `@rc` : sinon shadcn répond `Unknown registry "@rc"`.
 
 ## Le thème : relier les tokens à la palette du projet
 

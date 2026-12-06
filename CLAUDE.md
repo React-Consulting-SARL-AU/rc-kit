@@ -5,11 +5,11 @@
 Kit commun de projets Cloudflare Workers : les règles que chaque CLAUDE.md importe, le registre de composants `@rc`, la CLI `rc`, le modèle de départ et le plugin Claude Code `rc`.
 
 ```txt
-rules/            règles communes, importées par les projets (@node_modules/@react-consulting/kit/rules/index.md)
+rules/            règles communes, importées par les projets (@node_modules/@react-consulting/rc-kit/rules/index.md)
 registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (sources hors paquet npm ; public/r et serve.ts y sont, servis par rc registry)
-devkit/           CLI rc (bin de @react-consulting/kit) : secrets:pull, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, ci:only, sentry:sourcemaps, check:naming, check:deploy-config, audit, doctor, kit:migrate, registry, new, dev ; passerelle de dev (@react-consulting/kit/dev-gateway)
-presets/          preset Vite+ (@react-consulting/kit/vite-plus), aides de build en JavaScript (@react-consulting/kit/build)
-runtime/          code d'exécution des Workers, sans module Node (@react-consulting/kit/ai, @react-consulting/kit/observability/*)
+devkit/           CLI rc (bin de @react-consulting/rc-kit) : secrets:pull, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, ci:only, sentry:sourcemaps, check:naming, check:deploy-config, audit, doctor, kit:migrate, registry, new, dev ; passerelle de dev (@react-consulting/rc-kit/dev-gateway)
+presets/          preset Vite+ (@react-consulting/rc-kit/vite-plus), aides de build en JavaScript (@react-consulting/rc-kit/build)
+runtime/          code d'exécution des Workers, sans module Node (@react-consulting/rc-kit/ai, @react-consulting/rc-kit/observability/*)
 schema/           schéma JSON de rc.config.json
 template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace ; son .gitignore s'appelle gitignore, npm retirant les .gitignore)
 claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)
@@ -37,5 +37,5 @@ claude plugin validate claude
 - Une nouvelle commande `rc` ou un nouvel élément du registre s'accompagne de sa documentation (README du dossier, `CATALOG.md`, skill concerné) et de ses tests.
 - `template/` doit toujours passer `bun install`, `bun run check:types`, `bun run lint` et `bun run build` ; `rc new` remplace les jetons `tpl`, `@tpl/`, `rc-template` et `RC Template`, à n'utiliser nulle part ailleurs.
 - `registry/public/r` est généré mais versionné : régénérer après toute modification d'un composant.
-- rc-kit est un paquet npm (`@react-consulting/kit`) : les projets l'installent en dépendance, pas à côté d'eux. Il doit tourner sur macOS, Linux et Windows : aucun chemin absolu ni `~/…`, règle « Portable » de `rules/code.md`.
+- rc-kit est un paquet npm (`@react-consulting/rc-kit`) : les projets l'installent en dépendance, pas à côté d'eux. Il doit tourner sur macOS, Linux et Windows : aucun chemin absolu ni `~/…`, règle « Portable » de `rules/code.md`.
 - Un changement dont un projet dépend (nouvelle commande, nouvelle clé de `rc.config.json`, contrôle plus strict) se publie : la version vient de semantic-release (voir README, « Publication npm »), et le projet relève sa clé `kit` pour exiger cette version. Une modification des skills augmente aussi `version` dans `claude/.claude-plugin/plugin.json` et `.claude-plugin/marketplace.json`.

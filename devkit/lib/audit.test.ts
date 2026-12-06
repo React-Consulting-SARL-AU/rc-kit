@@ -62,12 +62,12 @@ function conformingProject(): string {
         catalog: { "vite-plus": "1.4.0" },
       },
       devDependencies: {
-        "@react-consulting/kit": "^0.1.0",
+        "@react-consulting/rc-kit": "^0.1.0",
         "vite-plus": "catalog:",
       },
     },
     "vite.config.ts":
-      'import { rcFmt, rcLint } from "@react-consulting/kit/vite-plus"\n',
+      'import { rcFmt, rcLint } from "@react-consulting/rc-kit/vite-plus"\n',
     "apps/admin/package.json": {
       name: "@gfa/admin",
       scripts: {
@@ -183,11 +183,11 @@ describe("runAudit", () => {
 
     expect(failed).toEqual([
       "rc.config.json présent et valide",
-      "@react-consulting/kit à la racine",
+      "@react-consulting/rc-kit à la racine",
       "CLAUDE.md importe les règles communes",
       ".gitattributes impose les fins de ligne LF",
       "pas de Biome ni d'Ultracite",
-      "Vite+ avec le preset @react-consulting/kit/vite-plus",
+      "Vite+ avec le preset @react-consulting/rc-kit/vite-plus",
       "pas de Drizzle",
       "Prisma dans packages/db",
       "@base-ui/react dans les workspaces avec components/ui",
@@ -264,7 +264,7 @@ describe("runAudit", () => {
         workspaces: { catalog: { "vite-plus": "1.4.0" } },
         devDependencies: {
           "@rc/kit": "link:../_rc-kit",
-          "@react-consulting/kit": "file:../kit",
+          "@react-consulting/rc-kit": "file:../kit",
           "vite-plus": "catalog:",
         },
       },
@@ -276,9 +276,10 @@ describe("runAudit", () => {
       "package.json : @rc/kit",
     ])
     expect(
-      checks["@react-consulting/kit installé depuis le registre npm"]?.details
+      checks["@react-consulting/rc-kit installé depuis le registre npm"]
+        ?.details
     ).toEqual([
-      "package.json racine : @react-consulting/kit vaut « file:../kit »",
+      "package.json racine : @react-consulting/rc-kit vaut « file:../kit »",
     ])
     expect(checks["version installée du kit suffisante"]?.status).toBe("fail")
     expect(checks["import des règles par un chemin relatif"]?.details).toEqual([
@@ -297,7 +298,7 @@ describe("runAudit", () => {
         scripts: { preinstall: "bun scripts/ensure-rc-kit.ts" },
         workspaces: { catalog: { "vite-plus": "1.4.0" } },
         devDependencies: {
-          "@react-consulting/kit": "^0.1.0",
+          "@react-consulting/rc-kit": "^0.1.0",
           "vite-plus": "catalog:",
         },
       },
@@ -374,7 +375,7 @@ describe("audit formats", () => {
   test("renders a markdown checklist grouped by theme", () => {
     expect(formatAuditMarkdown(checks, { project: "demo", root: "/p" })).toBe(
       [
-        "# Audit de conformité @react-consulting/kit : demo",
+        "# Audit de conformité @react-consulting/rc-kit : demo",
         "",
         "Projet : `/p`",
         "",

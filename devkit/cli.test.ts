@@ -129,7 +129,7 @@ describe("rc", () => {
 
     expect(await main(["audit", "--root", root, "--output", report])).toBe(1)
     expect(readFileSync(report, "utf8")).toContain(
-      "# Audit de conformité @react-consulting/kit : contoso-mode"
+      "# Audit de conformité @react-consulting/rc-kit : contoso-mode"
     )
   })
 
@@ -137,7 +137,7 @@ describe("rc", () => {
     const template = writeTree(tempDir(), {
       "package.json": {
         name: "rc-template",
-        devDependencies: { "@react-consulting/kit": "link:.." },
+        devDependencies: { "@react-consulting/rc-kit": "link:.." },
       },
       "apps/admin/wrangler.jsonc": '{ "name": "tpl-admin-local" }',
     })
@@ -184,7 +184,7 @@ describe("rc", () => {
     ).toContain("dmo-admin-local")
     expect(
       JSON.parse(readFileSync(join(target, "package.json"), "utf8"))
-        .devDependencies["@react-consulting/kit"]
+        .devDependencies["@react-consulting/rc-kit"]
     ).toMatch(/^\^\d+\.\d+\.\d+/)
   })
 
