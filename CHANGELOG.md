@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.14.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.0...v0.14.1) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** les apps de rc.config.json hors workspaces sont migrées ([a7e1e64](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/a7e1e6474b894d80ddd0cbefc62197de506cd0eb))
+
 # [0.14.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.13.4...v0.14.0) (2026-12-06)
 
 ### Features
