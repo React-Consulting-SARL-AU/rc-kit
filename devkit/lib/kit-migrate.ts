@@ -78,7 +78,7 @@ const DEPENDENCY_FIELDS = [
 const LEGACY_SECRETS_SCRIPT = "op:sync"
 const SECRETS_SCRIPT = "secrets:pull"
 const LEGACY_SECRETS_LITERAL_RE = /(["'`])op:sync\1/g
-const LEGACY_SECRETS_COMMAND_RE = /\brc op:sync\b/g
+const LEGACY_SECRETS_COMMAND_RE = /\b(rc|run) op:sync\b/g
 const SOURCEMAPS_PROJECT_RE = /rc sentry:sourcemaps --project (\S+)/g
 const LEGACY_SENTRY_ORG_RE = /SENTRY_ORG\s*\?\?\s*["']([^"']+)["']/
 
@@ -354,7 +354,7 @@ function migrateSources(migration: Migration): void {
       .replace(LEGACY_IMPORT_RE, KIT_PACKAGE)
       .replace(BUILD_IMPORT_RE, `$1${KIT_PACKAGE}/build$1`)
       .replace(LEGACY_SECRETS_LITERAL_RE, `$1${SECRETS_SCRIPT}$1`)
-      .replace(LEGACY_SECRETS_COMMAND_RE, `rc ${SECRETS_SCRIPT}`)
+      .replace(LEGACY_SECRETS_COMMAND_RE, `$1 ${SECRETS_SCRIPT}`)
 
     if (next !== text) {
       migration.write(file, next, `imports et appels vers ${KIT_PACKAGE}`)
@@ -384,7 +384,7 @@ function migrateAgentFiles(migration: Migration): void {
 
     next = next
       .replace(LEGACY_IMPORT_RE, KIT_PACKAGE)
-      .replace(LEGACY_SECRETS_COMMAND_RE, `rc ${SECRETS_SCRIPT}`)
+      .replace(LEGACY_SECRETS_COMMAND_RE, `$1 ${SECRETS_SCRIPT}`)
 
     if (next !== text) {
       migration.write(file, next, `règles importées par ${RULES_IMPORT}`)
