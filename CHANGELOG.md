@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+## [0.14.2](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.1...v0.14.2) (2026-12-06)
+
+### Bug Fixes
+
+* **kit-migrate:** un ancien script cité seulement dans les listes d'exclusion est supprimé ([37c95e1](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/37c95e13aaac04a837780ceb788d996c62b8d359))
+
 ## [0.14.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.0...v0.14.1) (2026-12-06)
 
 ### Bug Fixes
