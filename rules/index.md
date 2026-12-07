@@ -6,6 +6,7 @@ Ces règles valent pour tous les projets qui installent le kit. Elles vivent dan
 @architecture.md
 @code.md
 @ui.md
+@seo.md
 @cloudflare.md
 @secrets.md
 @runtime.md

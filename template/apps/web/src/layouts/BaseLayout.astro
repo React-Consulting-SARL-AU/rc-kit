@@ -1,27 +1,82 @@
 ---
+import { SITE_ORIGIN } from "@tpl/shared/edge/origins"
+import { LOCALE_TAGS, type TLocale } from "@tpl/shared/locales"
 import { PROJECT_TITLE } from "@tpl/shared/project"
-import { DEFAULT_LOCALE, LOCALE_TAGS } from "@tpl/shared/locales"
+
+import { pagePath, type TPageId } from "@/lib/i18n"
+import { absoluteUrl, alternateUrls, xDefaultUrl } from "@/lib/seo"
 import "@/styles/global.css"
 
 interface Props {
-  title?: string
   description?: string
+  locale: TLocale
+  page?: TPageId
+  title?: string
 }
 
 const {
-  title = PROJECT_TITLE,
   description = `${PROJECT_TITLE} : site public.`,
+  locale,
+  page,
+  title = PROJECT_TITLE,
 } = Astro.props
+
+const canonical = page && absoluteUrl(pagePath(page, locale))
+const structuredData = canonical && {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}/#website`,
+      url: SITE_ORIGIN,
+      name: PROJECT_TITLE,
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: LOCALE_TAGS[locale],
+      isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+    },
+  ],
+}
 ---
 
 <!doctype html>
-<html lang={LOCALE_TAGS[DEFAULT_LOCALE]}>
+<html lang={LOCALE_TAGS[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={page ? "index, follow, max-image-preview:large" : "noindex, follow"}
+    />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      page &&
+        alternateUrls(page).map((alternate) => (
+          <link rel="alternate" hreflang={alternate.locale} href={alternate.href} />
+        ))
+    }
+    {page && <link rel="alternate" hreflang="x-default" href={xDefaultUrl(page)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={PROJECT_TITLE} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {
+      structuredData && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData)}
+        />
+      )
+    }
   </head>
   <body class="min-h-dvh bg-paper text-ink antialiased">
     <slot />

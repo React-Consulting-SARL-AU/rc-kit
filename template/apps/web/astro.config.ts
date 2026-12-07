@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url"
 import cloudflare from "@astrojs/cloudflare"
 import { DEV_PORTS, SITE_ORIGIN } from "@tpl/shared/edge/origins"
+import { DEFAULT_LOCALE, LOCALES } from "@tpl/shared/locales"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, envField } from "astro/config"
 import {
@@ -20,6 +21,12 @@ export default defineConfig({
   site: SITE_ORIGIN,
   output: "server",
   session: false,
+  trailingSlash: "always",
+  i18n: {
+    locales: [...LOCALES],
+    defaultLocale: DEFAULT_LOCALE,
+    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
+  },
   adapter: cloudflare({
     imageService: "compile",
     inspectorPort: false,

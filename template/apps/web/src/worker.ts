@@ -7,6 +7,9 @@ import {
   reportServerError,
   withErrorTracking,
 } from "@tpl/shared/observability/server-errors"
+import { preferredLocale } from "@tpl/shared/locales"
+
+import { pagePath } from "@/lib/i18n"
 
 function renderFailure(request: Request, error: unknown): Response {
   reportServerError(error, {
@@ -21,8 +24,24 @@ function renderFailure(request: Request, error: unknown): Response {
   })
 }
 
+function homeRedirect(request: Request): Response {
+  const url = new URL(request.url)
+  const locale = preferredLocale(request.headers.get("accept-language"))
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      "cache-control": "private, no-store",
+      location: `${pagePath("home", locale)}${url.search}`,
+      vary: "Accept-Language",
+    },
+  })
+}
+
 export default withErrorTracking("tpl-web", {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === "/") return homeRedirect(request)
+
     if (new URL(request.url).pathname === ERROR_TUNNEL_PATH) {
       return await serveErrorTunnel(request, env, ctx)
     }

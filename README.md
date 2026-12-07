@@ -4,7 +4,7 @@ Kit commun de projets Cloudflare Workers en Bun : une seule base pour les règle
 
 | Dossier | Contenu | Doc |
 |---|---|---|
-| `rules/` | règles communes (stack, architecture, code, interface, Cloudflare, secrets, runtime, erreurs, Git) importées par chaque CLAUDE.md | `rules/index.md` |
+| `rules/` | règles communes (stack, architecture, code, interface, site public et SEO, Cloudflare, secrets, runtime, erreurs, Git) importées par chaque CLAUDE.md | `rules/index.md` |
 | `registry/` | registre shadcn `@rc` : 81 éléments Base UI en tokens sémantiques, thème, barre de dev et module `/api/dev/*` | `registry/README.md`, `registry/CATALOG.md` |
 | `devkit/` | CLI `rc` : `secrets:pull`, `secrets:push`, `secrets:check` (et, depuis un script, `projectSecret` de `@react-consulting/rc-kit/secrets`), `db:*`, `deploy`, `ci:only`, `sentry:sourcemaps`, `check:naming`, `check:deploy-config`, `audit`, `doctor`, `registry`, `kit:migrate`, `new`, `dev` | `devkit/README.md` |
 | `presets/` | preset Vite+ `@react-consulting/rc-kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) et aides de build `@react-consulting/rc-kit/build` (commit du build, `vars` publiques de l'environnement construit) | `devkit/README.md` |
