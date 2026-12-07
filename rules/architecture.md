@@ -14,7 +14,8 @@ packages/design  assets de marque générés (logos, favicons, fichiers servis, 
 
 - Le site ne lit jamais la base ni un secret : il passe par le binding `API`. Pour garder le navigateur sur l'origine du site, il relaie les quelques routes publiques nécessaires (formulaire, médias) vers ce binding.
 - L'admin sert lui-même `/api/*` (et `/media/*` s'il y a des médias R2). Les cookies Better Auth vivent sur son sous-domaine.
-- Origines et ports locaux : une seule source dans `packages/shared/src/edge/origins.ts`.
+- Origines et ports locaux : une seule source dans `packages/shared/src/edge/origins.ts` (ou `dev-servers.ts`), qui déclare la disposition des serveurs de dev et la passe à `devPortsOf` de `@react-consulting/rc-kit/dev-ports`. Jamais un port en dur ailleurs (script `package.json`, `wrangler.jsonc`, pile locale, tests) : on le lit dans cette source.
+- Ports de dev : sur un serveur Pupitre (`PUPITRE_PORT` présent, ou `PUPITRE_PORT_RANGE` seule), un serveur qui a une route publiée prend le port de sa route (`PUPITRE_ROUTE_<LABEL>_PORT`), le premier serveur le port principal, les autres les ports libres de `PUPITRE_PORT_RANGE` dans l'ordre ; une plage trop courte lève une erreur qui dit combien de ports demander dans l'app Pupitre. Ailleurs, les ports propres au projet (`defaults`). Un bundle sans `process.env` (Worker, navigateur) reçoit les variables par un `define` de `pupitreEnvOf(process.env)` lu par `processDevEnv`. Les hôtes publiés (`pupitrePublicHosts`) rejoignent `server.allowedHosts`. Dans `rc.config.json`, l'adresse affichée d'une cible se lit dans l'environnement : `"url": "${PUPITRE_ROUTE_APP_URL:-http://app.<projet>.localhost:3001}"`.
 - **Mono-tenant** : pas de multi-tenant dans le code. Un nouveau client d'un même produit = un déploiement complet (Workers, D1, R2, KV, expéditeur), déclaré comme un environnement Wrangler et nommé avec son propre préfixe (voir `cloudflare.md`).
 
 ### Assets de marque : `packages/design`

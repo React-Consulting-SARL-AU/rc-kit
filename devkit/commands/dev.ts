@@ -14,6 +14,7 @@ import {
   resolveDevSelection,
 } from "../lib/dev"
 import { prepareDevDatabase } from "../lib/database/prepare"
+import { expandEnvTemplate } from "../lib/env-template"
 import { menuModelOf, runDevMenu } from "../lib/dev-menu"
 import { runCommand, runInheritedAsync } from "../lib/process"
 import { type Command, type CommandContext, loadProjectConfig } from "./context"
@@ -113,7 +114,7 @@ function describeStart(
     const host = target?.host && closure.includes(target.host)
     const where = host
       ? `dans ${dev.targets[target.host ?? ""]?.label ?? target.host}`
-      : (target?.url ?? "")
+      : expandEnvTemplate(target?.url ?? "")
 
     return `  → ${label}  ${where}`.trimEnd()
   })

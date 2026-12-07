@@ -259,7 +259,7 @@
           "minLength": 1
         },
         "url": {
-          "description": "Adresse de dev affichée dans le menu.",
+          "description": "Adresse de dev affichée par rc dev ; ${VAR} et ${VAR:-défaut} y lisent l'environnement (PUPITRE_ROUTE_<LABEL>_URL…).",
           "type": "string",
           "minLength": 1
         },

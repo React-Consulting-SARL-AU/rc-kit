@@ -47,6 +47,10 @@
     "./naming": "./devkit/lib/naming.ts",
     "./secrets": "./devkit/lib/project-secrets.ts",
     "./dev-gateway": "./devkit/lib/dev-gateway.ts",
+    "./dev-ports": {
+      "types": "./presets/dev-ports.d.ts",
+      "default": "./presets/dev-ports.js"
+    },
     "./ai": "./runtime/ai.ts",
     "./observability/anonymize": "./runtime/observability/anonymize.ts",
     "./observability/browser": "./runtime/observability/browser.ts",
@@ -63,7 +67,7 @@
     "lint:fix": "vp lint --fix && vp fmt",
     "format": "vp fmt",
     "check:types": "tsgo --noEmit --pretty false",
-    "test": "bun test devkit runtime",
+    "test": "bun test devkit runtime presets",
     "release": "semantic-release",
     "prepare": "vp config"
   },

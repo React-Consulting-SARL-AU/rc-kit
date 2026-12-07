@@ -1,94 +1,196 @@
 # rc-kit
 
-Kit commun de projets Cloudflare Workers en Bun : une seule base pour les règles, les composants, l'outillage et le démarrage de projet. Publié sur npm sous `@react-consulting/rc-kit`.
+La base commune des projets React Consulting : des applications web sur Cloudflare Workers, écrites en TypeScript et outillées avec Bun.
 
-| Dossier | Contenu | Doc |
+Le kit est un paquet npm, `@react-consulting/rc-kit`. Un projet l'installe comme n'importe quelle dépendance et y trouve :
+
+- **les règles** que suivent humains et agents (stack, architecture, nommage Cloudflare, secrets, interface, site public et SEO, Git) ;
+- **la CLI `rc`**, qui fait le travail répétitif : secrets, démarrage du dev, base de données, déploiement, contrôles ;
+- **du code partagé** importable dans les apps : ports de dev, passerelle de dev, Workers AI, Sentry, presets de lint et de build ;
+- **un registre de composants** `@rc` (Base UI + Tailwind), copiés dans le projet ;
+- **un modèle** pour démarrer un nouveau projet ;
+- **un plugin Claude Code** (skills et agents).
+
+Tout ce qu'un projet ferait de la même façon qu'un autre vit ici, une seule fois. Un projet ne garde que ce qui lui est propre.
+
+## Sommaire
+
+- [Ce que contient le kit](#ce-que-contient-le-kit)
+- [Démarrer](#démarrer)
+- [Au quotidien](#au-quotidien)
+- [Code importable](#code-importable)
+- [Mettre le kit à jour dans un projet](#mettre-le-kit-à-jour-dans-un-projet)
+- [Modifier le kit](#modifier-le-kit)
+- [Publication et CI](#publication-et-ci)
+
+## Ce que contient le kit
+
+| Dossier | Contenu | Documentation |
 |---|---|---|
-| `rules/` | règles communes (stack, architecture, code, interface, site public et SEO, Cloudflare, secrets, runtime, erreurs, Git) importées par chaque CLAUDE.md | `rules/index.md` |
-| `registry/` | registre shadcn `@rc` : 81 éléments Base UI en tokens sémantiques, thème, barre de dev et module `/api/dev/*` | `registry/README.md`, `registry/CATALOG.md` |
-| `devkit/` | CLI `rc` : `secrets:pull`, `secrets:push`, `secrets:check` (et, depuis un script, `projectSecret` de `@react-consulting/rc-kit/secrets`), `db:*`, `deploy`, `ci:only`, `sentry:sourcemaps`, `check:naming`, `check:deploy-config`, `audit`, `doctor`, `registry`, `kit:migrate`, `new`, `dev` | `devkit/README.md` |
-| `presets/` | preset Vite+ `@react-consulting/rc-kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) et aides de build `@react-consulting/rc-kit/build` (commit du build, `vars` publiques de l'environnement construit) | `devkit/README.md` |
-| `runtime/` | code d'exécution des Workers : `@react-consulting/rc-kit/ai` (modèles Workers AI communs, appel par le binding `AI` et l'AI Gateway), `@react-consulting/rc-kit/observability/*` (erreurs vers Sentry, anonymisées, tunnel) | `rules/runtime.md`, `rules/observability.md` |
-| `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |
-| `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`, `worker-performance`, `orchestrate` ; agents `scout`, `implementer`, `git-shipper`) | `claude/README.md` |
-| `docs/` | contrat `rc.config.json` | `docs/` |
+| `rules/` | Règles communes, importées par le `CLAUDE.md` de chaque projet | [`rules/index.md`](rules/index.md) |
+| `devkit/` | CLI `rc` et ses bibliothèques | [`devkit/README.md`](devkit/README.md) |
+| `presets/` | Modules JavaScript chargeables par Node depuis une config Vite ou Astro : preset Vite+, aides de build, ports de dev | [`devkit/README.md`](devkit/README.md#ports-de-dev-react-consultingrc-kitdev-ports) |
+| `runtime/` | Code exécuté dans les Workers : Workers AI, erreurs vers Sentry | [`rules/runtime.md`](rules/runtime.md), [`rules/observability.md`](rules/observability.md) |
+| `registry/` | Registre shadcn `@rc` : composants Base UI en tokens sémantiques, thème, barre de dev | [`registry/README.md`](registry/README.md) |
+| `template/` | Modèle de projet : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 | [`template/README.md`](template/README.md) |
+| `claude/` | Plugin Claude Code `rc` : skills et agents | [`claude/README.md`](claude/README.md) |
+| `docs/` | Contrat de `rc.config.json`, le fichier de configuration d'un projet | [`docs/rc-config.md`](docs/rc-config.md) |
+| `schema/` | Schéma JSON de `rc.config.json` | |
 
-## Installer le kit
+## Démarrer
 
-rc-kit est un paquet npm : chaque projet le déclare comme dépendance et `bun install` le place dans `node_modules`. Il n'a pas besoin de vivre à côté des projets, ni de clone dans un dossier voisin.
+### Créer un projet
 
-```bash
-bun add -d @react-consulting/rc-kit
-```
-
-```bash
-bun install
-```
-
-Le binaire `rc` est ensuite disponible dans les scripts du projet et par `bunx rc`. Les règles s'importent depuis `node_modules`, et le schéma de `rc.config.json` aussi.
-
-## Modifier le kit
-
-Cloner rc-kit n'importe où sur le poste, puis lier le paquet :
+Depuis n'importe quel projet où le kit est installé :
 
 ```bash
-git clone <url du dépôt rc-kit>
+bunx rc new <dossier> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id> --sentry-org <org>
 ```
+
+Le préfixe (trois lettres) doit être unique sur tous les comptes Cloudflare : le faire valider avant de créer quoi que ce soit (`rules/cloudflare.md`). Le détail est dans [`template/README.md`](template/README.md).
+
+### Brancher un projet existant
+
+1. Installer le kit :
+
+   ```bash
+   bun add -d @react-consulting/rc-kit
+   ```
+
+2. Créer `rc.config.json` à la racine ([`docs/rc-config.md`](docs/rc-config.md)) avec au moins :
+
+   ```jsonc
+   {
+     "$schema": "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json",
+     "project": "<slug>",
+     "kit": ">=<version installée>",
+     "prefix": "<pfx>",
+     "account": "<entité>",
+     "infisical": { "projectId": "<uuid du projet Infisical>" },
+   }
+   ```
+
+3. Mettre en première ligne du `CLAUDE.md` (et de l'`AGENTS.md`) :
+
+   ```md
+   @node_modules/@react-consulting/rc-kit/rules/index.md
+   ```
+
+4. Ajouter `.gitattributes` avec `* text=auto eol=lf`, et brancher le preset Vite+ dans `vite.config.ts` (`rcFmt`, `rcLint`, `staged`).
+
+5. Vérifier le poste, puis lister ce qui reste à mettre en conformité :
+
+   ```bash
+   bunx rc doctor
+   ```
+
+   ```bash
+   bunx rc audit
+   ```
+
+Un projet encore relié à l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`) passe au paquet npm par `bunx @react-consulting/rc-kit kit:migrate`.
+
+### Sur une nouvelle machine
+
+Seul le projet est cloné, le kit arrive avec `bun install` :
 
 ```bash
-cd rc-kit && bun link
+git clone <url du projet> && cd <projet> && bun install && bunx rc doctor
 ```
 
-Dans le projet qui doit voir les modifications :
-
-```bash
-bun link @react-consulting/rc-kit
-```
-
-Quand une modification doit atteindre les autres projets, publier : voir « Publication npm ». Un projet dépend alors d'une version précise, et la clé `kit` de son `rc.config.json` la fixe.
-
-## Brancher un projet
-
-Un projet encore relié à l'ancien clone voisin (`"@rc/kit": "link:../_rc-kit"`) : `bunx @react-consulting/rc-kit kit:migrate`, puis `bun install`.
-
-Sinon :
-
-1. `"@react-consulting/rc-kit": "^<version>"` en devDependency racine, `packageManager` en `bun@1.4.4` au moins, puis `bun install`.
-2. `rc.config.json` à la racine (`docs/rc-config.md`), avec `"$schema": "./node_modules/@react-consulting/rc-kit/schema/rc.config.schema.json"`, `"kit": ">=<version>"` et `"infisical": { "projectId": "<uuid>" }` (projet Infisical du projet).
-3. Première ligne du CLAUDE.md et du AGENTS.md : `@node_modules/@react-consulting/rc-kit/rules/index.md`.
-4. `.gitattributes` : `* text=auto eol=lf`.
-5. `vite.config.ts` : `import { rcFmt, rcLint, staged } from "@react-consulting/rc-kit/vite-plus"`.
-6. `bunx rc doctor`, puis `bunx rc audit` pour voir ce qui reste.
+Pour les secrets, `rc` utilise ce que la machine fournit : un fichier `.infisical-token` à la racine du projet, sinon l'identité machine Infisical du poste (cas d'un serveur de dev), sinon la session `infisical login`. Détail : [`rules/secrets.md`](rules/secrets.md).
 
 Plugin Claude Code, une fois par poste :
 
 ```bash
-claude plugin marketplace add React-Consulting-SARL-AU/rc-kit
+claude plugin marketplace add React-Consulting-SARL-AU/rc-kit && claude plugin install rc@rc-kit
+```
+
+## Au quotidien
+
+| Besoin | Commande |
+|---|---|
+| Démarrer le dev : secrets, base, puis les services choisis | `bun run dev` (`rc dev`) |
+| Rafraîchir les secrets locaux depuis Infisical | `rc secrets:pull` |
+| Vérifier nommage Cloudflare et configs Wrangler | `rc check:naming`, `rc check:deploy-config` (lancés par `bun run lint`) |
+| Base de dev Neon : branche, migrations, seed | `rc db:env`, `rc db:migrate`, `rc db:seed` |
+| Déployer à la main (secours) | `rc deploy <app> [env]` |
+| Pousser ou vérifier les secrets de production | `rc secrets:push <app> production`, `rc secrets:check production` |
+| Lancer une étape seulement dans Workers Builds | `rc ci:only <script>` |
+| Diagnostiquer le poste, auditer le projet | `rc doctor`, `rc audit` |
+
+Chaque commande a son aide (`rc <commande> --help`) et sa section dans [`devkit/README.md`](devkit/README.md). Le déploiement normal ne passe pas par `rc deploy` : Workers Builds construit et déploie chaque Worker à chaque push sur `main` ([`rules/cloudflare.md`](rules/cloudflare.md)).
+
+## Code importable
+
+| Import | Sert à | Chargé par |
+|---|---|---|
+| `@react-consulting/rc-kit/vite-plus` | Preset Oxfmt et Oxlint commun (`rcFmt`, `rcLint`, `staged`) | `vite.config.ts` racine |
+| `@react-consulting/rc-kit/build` | Commit du build, `vars` publiques de l'environnement construit | configs Vite et Astro |
+| `@react-consulting/rc-kit/dev-ports` | Ports de dev : routes et plage Pupitre d'abord, ports du projet sinon | configs, scripts, Workers |
+| `@react-consulting/rc-kit/dev-gateway` | Passerelle de dev : transport HTTP et WebSocket, page 502 | script de passerelle |
+| `@react-consulting/rc-kit/secrets` | Lire un secret Infisical depuis un script (`projectSecret`) | scripts Bun |
+| `@react-consulting/rc-kit/ai` | Workers AI par le binding `AI` et l'AI Gateway, modèles communs | Workers |
+| `@react-consulting/rc-kit/observability/*` | Erreurs vers Sentry, anonymisées, tunnel navigateur | Workers et navigateur |
+| `@react-consulting/rc-kit/naming` | Règles de nommage Cloudflare | outillage |
+
+Un module importé par une config Vite ou Astro est écrit en JavaScript avec ses types à côté (`presets/*.js` et `*.d.ts`), parce que Node refuse le TypeScript venu de `node_modules`. Les autres sont des sources TypeScript, compatibles `erasableSyntaxOnly`.
+
+## Mettre le kit à jour dans un projet
+
+1. Changer la version dans **tous** les `package.json` du projet qui déclarent le kit, pas seulement la racine. En `0.x`, `^0.16.0` n'accepte pas `0.17.0` : un workspace oublié garde l'ancienne version.
+
+   ```bash
+   grep -rl --include=package.json --exclude-dir=node_modules '"@react-consulting/rc-kit"' .
+   ```
+
+2. Relever la clé `kit` de `rc.config.json` (`">=0.17.0"`) : `rc` refuse alors de tourner avec un kit plus ancien.
+
+3. Installer et vérifier :
+
+   ```bash
+   bun install && bun run lint && bun run check:types && bun run test
+   ```
+
+Les nouveautés et ce qu'elles demandent aux projets sont dans [`CHANGELOG.md`](CHANGELOG.md).
+
+## Modifier le kit
+
+Le kit se modifie dans son propre dépôt, jamais dans le `node_modules` d'un projet.
+
+```bash
+git clone git@github.com:React-Consulting-SARL-AU/rc-kit.git && cd rc-kit && bun install
+```
+
+Pour essayer une modification dans un projet avant de la publier :
+
+```bash
+bun link
 ```
 
 ```bash
-claude plugin install rc@rc-kit
+cd <projet> && bun link @react-consulting/rc-kit
 ```
 
-## Nouveau projet
-
-Dans un projet où le kit est installé :
+Avant de pousser :
 
 ```bash
-bunx rc new <slug> --name <slug> --prefix <pfx> --title "<Titre>" --account <entité> --account-id <id> --sentry-org <org>
+bun run lint && bun run check:types && bun run test
 ```
 
-## Publication npm
+Quelques principes :
 
-Le paquet `@react-consulting/rc-kit` se publie depuis `main` par `.github/workflows/release.yml` (semantic-release) : chaque commit `feat` ou `fix` crée une version, un tag `v<version>`, une entrée de `CHANGELOG.md` et une release GitHub. Le workflow ne publie rien tant que la variable de dépôt `KIT_RELEASE_ENABLED` ne vaut pas `true`.
+- Une amélioration utile à plusieurs projets remonte dans le kit, et chaque projet supprime sa copie locale. Un comportement propre à un projet se règle par `rc.config.json` ou par une option, jamais par une branche au nom du projet.
+- Le code tourne sur macOS, Linux et Windows ([`rules/code.md`](rules/code.md)) ; la CI le vérifie sur les trois.
+- Les messages de commit suivent Conventional Commits : `feat` publie une version mineure, `fix` une version corrective, `docs` et `chore` rien.
 
-Mise en place, une fois :
+## Publication et CI
 
-1. Sur npmjs.com, paquet → Settings → Trusted publishing → GitHub Actions : ce dépôt, workflow `release.yml`. Le workflow publie par OIDC (`id-token: write`), sans jeton npm dans les secrets. npm n'accepte un trusted publisher que sur un paquet qui existe : un nouveau nom se publie une première fois à la main (`npm publish` avec un compte membre de l'organisation).
-2. Repère de version : un tag `v<version>` existe sur le commit qui porte cette version, pour que semantic-release ne reparte pas de 1.0.0.
-3. Variable de dépôt `KIT_RELEASE_ENABLED` = `true`.
+Chaque push sur `main` passe par deux workflows :
 
-## CI et déploiement
+- `.github/workflows/ci.yml` : lint, types et tests du kit, puis un projet généré par `rc new` et vérifié (lint, types, tests, build), sur Ubuntu, macOS et Windows ;
+- `.github/workflows/release.yml` : semantic-release publie le paquet sur npm à chaque commit `feat` ou `fix`, avec un tag `v<version>`, une entrée de `CHANGELOG.md` et une release GitHub. La version arrive sur npm quelques minutes plus tard.
 
-- rc-kit : `.github/workflows/ci.yml` vérifie le kit et un projet généré sur Ubuntu, macOS et Windows ; `.github/workflows/release.yml` publie le paquet npm.
-- Projets : la CI fait un `bun install` normal, le kit vient du registre npm. Workers Builds installe en filtrant (`--filter`) selon `rules/cloudflare.md`.
+La publication passe par le trusted publishing npm (OIDC, sans jeton dans les secrets du dépôt). Elle n'est active que si la variable de dépôt `KIT_RELEASE_ENABLED` vaut `true`.
+
+Un nouveau nom de paquet doit d'abord être publié une fois à la main (`npm publish`, compte membre de l'organisation), puis déclaré dans npmjs.com, Settings, Trusted publishing, avec ce dépôt et le workflow `release.yml`. semantic-release repart du dernier tag `v<version>` : il doit exister sur le commit qui porte cette version.

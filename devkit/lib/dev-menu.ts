@@ -1,3 +1,4 @@
+import { expandEnvTemplate } from "./env-template"
 import { emitKeypressEvents } from "node:readline"
 import type { ReadStream } from "node:tty"
 
@@ -45,7 +46,9 @@ export function menuModelOf(title: string, dev: DevConfig): MenuModel {
     items: devTargetNames(dev).map((name) => ({
       name,
       label: dev.targets[name]?.label ?? name,
-      url: dev.targets[name]?.url,
+      url: dev.targets[name]?.url
+        ? expandEnvTemplate(dev.targets[name].url)
+        : undefined,
     })),
     presets: Object.entries(dev.presets ?? {}).map(([name, targets]) => ({
       name,

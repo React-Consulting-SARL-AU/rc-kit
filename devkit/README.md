@@ -9,10 +9,11 @@ Dans le `package.json` racine du projet :
 ```jsonc
 {
   "devDependencies": {
-    "@react-consulting/rc-kit": "^0.13.0",
+    "@react-consulting/rc-kit": "^0.17.0",
   },
   "scripts": {
-    "dev": "rc secrets:pull && turbo run dev",
+    "dev": "rc dev",
+    "dev:prepare": "rc secrets:pull && bun scripts/bootstrap-local.ts",
     "lint": "rc check:naming && rc check:deploy-config && vp lint && vp fmt --check",
     "deploy": "rc deploy all",
     "secrets:push": "rc secrets:push",
@@ -63,11 +64,28 @@ Voir [`rc kit:migrate`](#rc-kitmigrate---dry-run).
 
 Écrit les secrets de l'environnement `dev` du projet Infisical (`infisical.projectId`) dans les fichiers locaux. `infisical export --projectId <id> --env dev --format json --silent` renvoie un champ par clé, en `UPPER_SNAKE_CASE` ; une valeur vide veut dire « non défini ». Chaque entrée de `devEnvFiles[]` reçoit les clés filtrées par `include` / `exclude` (motifs glob), fusionnées dans le fichier existant (les autres lignes et les commentaires restent). Les clés de `generate` sont créées sur le poste (32 octets aléatoires en base64) quand elles n'ont pas encore de valeur, par exemple `BETTER_AUTH_SECRET`.
 
-Sans la CLI `infisical` ou sans session (`infisical login`), `rc secrets:pull` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même.
+Sans la CLI `infisical` ni aucun accès (voir ci-dessous), `rc secrets:pull` affiche un avis et sort en 0 : les fichiers déjà présents restent tels quels, `bun run dev` démarre quand même. Un appel sans réponse est abandonné après 60 s.
 
-### Jeton Infisical par projet
+### Accès à Infisical
 
-Si la racine du projet contient un fichier `.infisical-token`, `rc` lit son contenu (espaces et retours à la ligne retirés) et le passe à la CLI dans la variable `INFISICAL_TOKEN`, pour cette seule commande. Sans fichier, `rc` utilise la session `infisical login`. Le fichier doit être ignoré par git : `rc audit` vérifie qu'il figure dans `.gitignore` et qu'il n'est pas suivi, et `rc` refuse de l'utiliser s'il est suivi. Le jeton n'est jamais affiché.
+`rc` essaie, dans cet ordre :
+
+1. **`.infisical-token`** à la racine du projet : une ligne, ignorée par git, passée à la CLI dans `INFISICAL_TOKEN` pour cette seule commande. `rc audit` vérifie qu'elle est dans `.gitignore`, et `rc` refuse un fichier suivi par git. Un jeton refusé (expiré) laisse la place à l'identité machine.
+2. **L'identité machine** du poste (`INFISICAL_UNIVERSAL_AUTH_CLIENT_ID` et `INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET`, `INFISICAL_DOMAIN` si besoin) : un jeton neuf à chaque lecture, sans fichier ni navigateur. C'est le choix d'un serveur de dev, qui la fournit à tous ses projets.
+3. **La session** `infisical login` (`~/.infisical/infisical-config.json`).
+
+Sans aucun des trois, `rc` ne lance jamais `infisical export`, qui attendrait un login dans le navigateur. Le jeton n'est jamais affiché.
+
+Un script du projet (seed, reprise de données, benchmark) lit ses secrets par le même chemin :
+
+```ts
+import { projectSecret, projectSecrets } from "@react-consulting/rc-kit/secrets"
+
+const databaseUrl = projectSecret("DATABASE_URL", "production")
+const devSecrets = projectSecrets("dev", { cwd: import.meta.dir })
+```
+
+Les deux lèvent une erreur explicite quand Infisical est injoignable ; jamais d'appel direct à la CLI `infisical` depuis un projet.
 
 ```bash
 rc secrets:pull
@@ -225,7 +243,7 @@ Copie le modèle sans `node_modules`, `.turbo`, `.wrangler`, `dist`, `.output`, 
 
 ### `rc dev [service|préréglage ...] [--no-db] [--no-bootstrap]`
 
-Démarre les services de développement déclarés dans `dev.targets` (voir [`docs/rc-config.md`](../docs/rc-config.md)). Sans argument, dans un terminal, un menu propose les services : `↑↓` pour naviguer, `espace` pour cocher, `a` pour tout cocher, `1`-`9` pour un préréglage, `entrée` pour lancer, `q` pour quitter. Le dernier choix est présélectionné (`.turbo/dev-selection.json`). Les services lancés avec un autre (`companions`) démarrent avec lui. Le menu affiche l'`url` de chaque service pour ouvrir l'ensemble d'un coup. Avec des arguments, ou hors terminal, pas de menu : les noms sont des services ou des préréglages, hors terminal c'est `defaultPreset` (sinon tous les services).
+Démarre les services de développement déclarés dans `dev.targets` (voir [`docs/rc-config.md`](../docs/rc-config.md)). Sans argument, dans un terminal, un menu propose les services : `↑↓` pour naviguer, `espace` pour cocher, `a` pour tout cocher, `1`-`9` pour un préréglage, `entrée` pour lancer, `q` pour quitter. Le dernier choix est présélectionné (`.turbo/dev-selection.json`). Les services lancés avec un autre (`companions`) démarrent avec lui. Le menu affiche l'`url` de chaque service pour ouvrir l'ensemble d'un coup ; `${VAR}` et `${VAR:-défaut}` y lisent l'environnement, par exemple `"${PUPITRE_ROUTE_APP_URL:-http://app.projet.localhost:3001}"`. Avec des arguments, ou hors terminal, pas de menu : les noms sont des services ou des préréglages, hors terminal c'est `defaultPreset` (sinon tous les services).
 
 Avec une clé `database`, `rc dev` prépare d'abord la base de dev (`rc db:env` puis `rc db:migrate`) ; un échec est signalé sans bloquer les services, `--no-db` saute l'étape. `dev.bootstrap` tourne ensuite, avant les services ; `--no-bootstrap` le saute. Les services sont lancés par `turbo run dev --filter=./<path>` : turbo doit être installé à la racine (`node_modules/.bin/turbo`, `turbo.exe` sous Windows). `NO_COLOR` retire les couleurs.
 
@@ -266,6 +284,29 @@ Supprime la branche `feature/*` de la branche git (la courante par défaut). Ref
 
 `createDevGateway({ upstreamPorts, resolve })` transmet les requêtes HTTP et les WebSockets vers le service que `resolve(request)` désigne, avec le chemin à lui donner (`{ upstream, path }`). Le projet garde ses règles de routage ; le kit fournit le transport, les en-têtes `x-forwarded-*` et la page 502 quand le service ne répond pas. `listenDevGateway({ gateway, port, name })` écoute sur `127.0.0.1` et `::1` et sort en 1 avec un message clair si le port est pris.
 
+### Ports de dev (`@react-consulting/rc-kit/dev-ports`)
+
+Une seule règle pour choisir les ports des serveurs de dev, importable depuis un `vite.config.ts`, un `astro.config.ts`, un script Bun et le code d'un Worker (JavaScript sans dépendance) :
+
+```ts
+import { devPortsOf, processDevEnv } from "@react-consulting/rc-kit/dev-ports"
+
+const DEV_PORTS = devPortsOf(
+  {
+    servers: ["site", "appGateway", "app", "api", "realtime"],
+    routes: { site: "site", appGateway: "app" },
+    defaults: 3000,
+  },
+  processDevEnv()
+)
+```
+
+- Sur un serveur Pupitre (`PUPITRE_PORT`, ou `PUPITRE_PORT_RANGE` seule) : un serveur qui a une route publiée prend son port (`PUPITRE_ROUTE_<LABEL>_PORT`), le premier serveur le port principal, les autres les ports libres de la plage, dans l'ordre. Une plage trop courte lève une erreur qui dit combien de ports demander dans l'app Pupitre.
+- Ailleurs : `defaults`, un port de départ (ports consécutifs) ou un port par serveur (`{ web: 4321, admin: 3000 }`).
+- `{ label: "app", whenMissing: "main" }` : sans cette route, le serveur partage le port principal (une passerelle qui sert deux hôtes).
+
+Aides : `pupitreEnvOf(process.env)` pour un `define` vers un bundle sans `process.env` (relu par `processDevEnv(injecté)`), `pupitrePublicHosts(env)` pour `server.allowedHosts`, `pupitreRoutePort` et `pupitreRouteOrigin` pour une route, `portOf` et `originOf` pour valider une valeur.
+
 ## Preset Vite+
 
 `@react-consulting/rc-kit/vite-plus` fournit la configuration Oxfmt / Oxlint commune (pas de point-virgule, guillemets doubles, `trailingComma: "es5"`, 80 colonnes, ignore des sorties de build, des fichiers générés et des migrations).
@@ -294,7 +335,7 @@ export default defineConfig({
 bun install
 bun run lint
 bun run check:types
-bun test devkit
+bun run test
 bun devkit/cli.ts --help
 ```
 
