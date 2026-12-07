@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.17.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.16.0...v0.17.0) (2026-12-07)
+
+### Features
+
+* **dev-ports:** ports de dev communs, routes et plage Pupitre d'abord ([1c38d5f](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/1c38d5f9e3de55b285644ab337992e458f9c6e89))
+
 # [0.16.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.15.1...v0.16.0) (2026-12-07)
 
 ### Features
