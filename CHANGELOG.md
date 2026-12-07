@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.16.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.15.1...v0.16.0) (2026-12-07)
+
+### Features
+
+* **rules:** préfixe de langue obligatoire dans les URL, socle SEO et GEO du site public ([811555c](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/811555c1b796439e1d3b43db9f3b30230c0d418f))
+
 ## [0.15.1](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.15.0...v0.15.1) (2026-12-07)
 
 ### Bug Fixes
