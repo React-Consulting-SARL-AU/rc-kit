@@ -1,5 +1,12 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.15.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.5...v0.15.0) (2026-12-07)
+
+### Features
+
+* **claude:** skill orchestrate et agents scout, implementer, git-shipper, plugin 0.9.0 ([3c0220c](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/3c0220c5917b4e3c5c0283ab19562c9f83284b5c))
+* **secrets:** identité machine Infisical, export @react-consulting/rc-kit/secrets ([ef7fa66](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/ef7fa660866a15b76355f97eb1104f3e0d0b2a52))
+
 ## [0.14.5](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.14.4...v0.14.5) (2026-12-06)
 
 ### Bug Fixes
