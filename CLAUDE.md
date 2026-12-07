@@ -12,7 +12,7 @@ presets/          preset Vite+ (@react-consulting/rc-kit/vite-plus), aides de bu
 runtime/          code d'exécution des Workers, sans module Node (@react-consulting/rc-kit/ai, @react-consulting/rc-kit/observability/*)
 schema/           schéma JSON de rc.config.json
 template/         modèle de départ site + admin, copié par rc new (projet autonome, pas un workspace ; son .gitignore s'appelle gitignore, npm retirant les .gitignore)
-claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance)
+claude/           plugin Claude Code rc (skills cloudflare-naming, components, new-project, audit, worker-performance, orchestrate ; agents scout, implementer, git-shipper)
 .claude-plugin/   marketplace rc-kit (ce dépôt GitHub)
 .github/          CI sur Ubuntu, macOS et Windows : kit, puis projet généré par rc new
 docs/             contrat rc.config.json

@@ -10,7 +10,7 @@ Kit commun de projets Cloudflare Workers en Bun : une seule base pour les règle
 | `presets/` | preset Vite+ `@react-consulting/rc-kit/vite-plus` (`rcFmt`, `rcLint`, `staged`) et aides de build `@react-consulting/rc-kit/build` (commit du build, `vars` publiques de l'environnement construit) | `devkit/README.md` |
 | `runtime/` | code d'exécution des Workers : `@react-consulting/rc-kit/ai` (modèles Workers AI communs, appel par le binding `AI` et l'AI Gateway), `@react-consulting/rc-kit/observability/*` (erreurs vers Sentry, anonymisées, tunnel) | `rules/runtime.md`, `rules/observability.md` |
 | `template/` | modèle de départ : Astro + TanStack Start + Elysia + Better Auth + Prisma sur D1 + Base UI + Vite+ | `template/README.md` |
-| `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`, `worker-performance`) | `claude/README.md` |
+| `claude/` | plugin Claude Code `rc` (skills `cloudflare-naming`, `components`, `new-project`, `audit`, `worker-performance`, `orchestrate` ; agents `scout`, `implementer`, `git-shipper`) | `claude/README.md` |
 | `docs/` | contrat `rc.config.json` | `docs/` |
 
 ## Installer le kit

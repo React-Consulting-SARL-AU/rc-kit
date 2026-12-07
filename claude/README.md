@@ -1,6 +1,6 @@
 # Plugin Claude Code `rc`
 
-Plugin Claude Code adossé au paquet npm `@react-consulting/rc-kit`. Il apporte cinq skills, chargés seulement quand ils servent :
+Plugin Claude Code adossé au paquet npm `@react-consulting/rc-kit`. Il apporte six skills, chargés seulement quand ils servent, et trois agents de travail :
 
 | Skill | Rôle |
 |---|---|
@@ -8,7 +8,14 @@ Plugin Claude Code adossé au paquet npm `@react-consulting/rc-kit`. Il apporte 
 | `rc:components` | chercher dans le catalogue `@rc` avant de créer un composant, l'installer, contribuer en retour |
 | `rc:new-project` | générer un nouveau projet depuis le modèle avec `rc new` (invocation manuelle : `/rc:new-project`) |
 | `rc:worker-performance` | mesurer et réduire la latence d'une API Elysia + Prisma sur Workers : traces, état de référence des routes, démarrage d'isolate, jointures Prisma, authentification, travail après la réponse |
+| `rc:orchestrate` | mener une fonctionnalité en plusieurs lots : Opus cadre, écrit la spec et les briefs, relit ; les agents ci-dessous cherchent, codent et commitent |
 | `rc:audit` | lancer `rc audit` et dérouler la mise en conformité, avec les guides de migration (Drizzle → Prisma, Biome → Vite+, interface → Base UI et `@rc`, adoption de la CLI `rc`) |
+
+| Agent | Modèle | Rôle |
+|---|---|---|
+| `rc:scout` | Haiku | recherche en lecture seule : inventaire, carte d'un domaine, logs |
+| `rc:implementer` | Sonnet | implémente un lot décrit par un brief, vérifie à la fin, rapport court |
+| `rc:git-shipper` | Sonnet | commit et push dans la convention du dépôt, sans `--force` ni `--no-verify` |
 
 Les règles elles-mêmes ne passent pas par le plugin : chaque CLAUDE.md de projet les importe avec `@node_modules/@react-consulting/rc-kit/rules/index.md`.
 
