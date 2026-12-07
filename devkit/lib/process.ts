@@ -3,12 +3,14 @@ export interface RunOptions {
   env?: Record<string, string | undefined>
   input?: string
   inherit?: boolean
+  timeoutMs?: number
 }
 
 export interface RunResult {
   exitCode: number
   stdout: string
   stderr: string
+  timedOut?: boolean
 }
 
 export type Runner = (command: string[], options?: RunOptions) => RunResult
@@ -24,12 +26,14 @@ export const runCommand: Runner = (command, options = {}) => {
           : new TextEncoder().encode(options.input),
       stdout: options.inherit ? "inherit" : "pipe",
       stderr: options.inherit ? "inherit" : "pipe",
+      timeout: options.timeoutMs,
     })
 
     return {
       exitCode: result.exitCode ?? 1,
       stdout: result.stdout?.toString() ?? "",
       stderr: result.stderr?.toString() ?? "",
+      timedOut: result.exitedDueToTimeout === true,
     }
   } catch (error) {
     return {

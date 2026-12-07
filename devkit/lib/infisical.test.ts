@@ -1,8 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test"
 
 import {
+  MACHINE_IDENTITY_KEYS,
   type SecretsResult,
   TOKEN_FILE,
+  hasLoginSession,
   parseSecrets,
   readProjectSecrets,
   readProjectToken,
@@ -35,6 +37,19 @@ function infisicalRunner(exportResult: Partial<RunResult> = {}) {
     }
 
     return { exitCode: 1 }
+  })
+}
+
+const IDENTITY = {
+  INFISICAL_UNIVERSAL_AUTH_CLIENT_ID: "fake-client-id",
+  INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET: "fake-client-secret",
+}
+
+function sessionHome(): string {
+  return writeTree(tempDir(), {
+    ".infisical/infisical-config.json": {
+      loggedInUserEmail: "dev@example.com",
+    },
   })
 }
 
@@ -161,7 +176,7 @@ describe("readProjectSecrets", () => {
   test("hands the project token to the CLI through INFISICAL_TOKEN", () => {
     const root = writeTree(tempDir(), { [TOKEN_FILE]: "fake-project-token\n" })
     const { runner, calls } = untrackedRunner()
-    const result = readProjectSecrets(TARGET, root, runner)
+    const result = readProjectSecrets(TARGET, root, { runner, env: {} })
     const exportCall = calls.find((call) => call.command[1] === "export")
 
     expect(result.ok).toBe(true)
@@ -173,7 +188,11 @@ describe("readProjectSecrets", () => {
 
   test("keeps the login session without a token file", () => {
     const { runner, calls } = untrackedRunner()
-    const result = readProjectSecrets(TARGET, tempDir(), runner)
+    const result = readProjectSecrets(TARGET, tempDir(), {
+      runner,
+      env: {},
+      home: sessionHome(),
+    })
     const exportCall = calls.find((call) => call.command[1] === "export")
 
     expect(result.ok).toBe(true)
@@ -189,7 +208,7 @@ describe("readProjectSecrets", () => {
 
       return command[1] === "export" ? { exitCode: 1, stderr: "401" } : {}
     })
-    const result = readProjectSecrets(TARGET, root, runner)
+    const result = readProjectSecrets(TARGET, root, { runner, env: {} })
     const reason = result.ok ? "" : result.reason
 
     expect(reason).toContain(`jeton de ${TOKEN_FILE} refusé`)
@@ -200,9 +219,173 @@ describe("readProjectSecrets", () => {
   test("reads nothing when the token file is tracked", () => {
     const root = writeTree(tempDir(), { [TOKEN_FILE]: "fake-project-token" })
     const { runner, calls } = fakeRunner(() => ({ exitCode: 0 }))
-    const result = readProjectSecrets(TARGET, root, runner)
+    const result = readProjectSecrets(TARGET, root, { runner, env: {} })
 
     expect(result.ok).toBe(false)
     expect(calls.some((call) => call.command[1] === "export")).toBe(false)
+  })
+})
+
+function identityRunner(
+  respond: {
+    login?: Partial<RunResult>
+    exportFor?: (token: string | undefined) => Partial<RunResult>
+  } = {}
+) {
+  return fakeRunner((command, options) => {
+    if (command[0] === "git") {
+      return { exitCode: 1 }
+    }
+
+    if (command[1] === "--version") {
+      return { stdout: "0.45.4" }
+    }
+
+    if (command[1] === "login") {
+      return { stdout: "fake-identity-token\n", ...respond.login }
+    }
+
+    if (command[1] === "export") {
+      return (
+        respond.exportFor?.(options.env?.INFISICAL_TOKEN) ?? { stdout: EXPORT }
+      )
+    }
+
+    return { exitCode: 1 }
+  })
+}
+
+describe("readProjectSecrets with a machine identity", () => {
+  test("logs in by universal auth and exports with its token", () => {
+    const { runner, calls } = identityRunner()
+    const result = readProjectSecrets(TARGET, tempDir(), {
+      runner,
+      env: IDENTITY,
+    })
+    const login = calls.find((call) => call.command[1] === "login")
+    const exportCall = calls.find((call) => call.command[1] === "export")
+
+    expect(result.ok).toBe(true)
+    expect(login?.command).toEqual([
+      "infisical",
+      "login",
+      "--method=universal-auth",
+      "--silent",
+      "--plain",
+    ])
+    expect(login?.options.env).toEqual(IDENTITY)
+    expect(login?.options.timeoutMs).toBeGreaterThan(0)
+    expect(exportCall?.options.env).toEqual({
+      INFISICAL_TOKEN: "fake-identity-token",
+    })
+    expect(calls.map((call) => call.command.join(" ")).join("\n")).not.toMatch(
+      /fake-(client|identity)/
+    )
+  })
+
+  test("keeps a working token file without logging in", () => {
+    const root = writeTree(tempDir(), { [TOKEN_FILE]: "fake-project-token" })
+    const { runner, calls } = identityRunner()
+    const result = readProjectSecrets(TARGET, root, { runner, env: IDENTITY })
+
+    expect(result.ok).toBe(true)
+    expect(calls.some((call) => call.command[1] === "login")).toBe(false)
+  })
+
+  test("falls back on the identity when the token file is refused", () => {
+    const root = writeTree(tempDir(), { [TOKEN_FILE]: "fake-expired-token" })
+    const { runner, calls } = identityRunner({
+      exportFor: (token) =>
+        token === "fake-expired-token"
+          ? { exitCode: 1, stderr: "401" }
+          : { stdout: EXPORT },
+    })
+    const result = readProjectSecrets(TARGET, root, { runner, env: IDENTITY })
+    const tokens = calls
+      .filter((call) => call.command[1] === "export")
+      .map((call) => call.options.env?.INFISICAL_TOKEN)
+
+    expect(result.ok).toBe(true)
+    expect(tokens).toEqual(["fake-expired-token", "fake-identity-token"])
+  })
+
+  test("blames the identity when Infisical refuses it, without echoing it", () => {
+    const { runner, calls } = identityRunner({
+      login: { exitCode: 1, stdout: "", stderr: "invalid credentials" },
+    })
+    const reason = reasonOf(
+      readProjectSecrets(TARGET, tempDir(), { runner, env: IDENTITY })
+    )
+
+    expect(reason).toContain("identité machine")
+    expect(reason).toContain("invalid credentials")
+    expect(reason).not.toContain("fake-client")
+    expect(calls.some((call) => call.command[1] === "export")).toBe(false)
+  })
+
+  test("ignores a half-set identity", () => {
+    const { runner, calls } = identityRunner()
+
+    readProjectSecrets(TARGET, tempDir(), {
+      runner,
+      env: { [MACHINE_IDENTITY_KEYS[0]]: "fake-client-id" },
+      home: sessionHome(),
+    })
+
+    expect(calls.some((call) => call.command[1] === "login")).toBe(false)
+  })
+})
+
+describe("readProjectSecrets without any credential", () => {
+  test("never runs the export, which would wait for a browser login", () => {
+    const { runner, calls } = untrackedRunner()
+    const reason = reasonOf(
+      readProjectSecrets(TARGET, tempDir(), {
+        runner,
+        env: {},
+        home: tempDir(),
+      })
+    )
+
+    expect(reason).toContain("aucun accès à Infisical")
+    expect(reason).toContain("INFISICAL_UNIVERSAL_AUTH_CLIENT_ID")
+    expect(calls.some((call) => call.command[1] === "export")).toBe(false)
+  })
+
+  test("tells to install the CLI before anything else", () => {
+    const { runner } = fakeRunner((command) =>
+      command[0] === "git" ? { exitCode: 1 } : { exitCode: 127 }
+    )
+
+    expect(
+      reasonOf(readProjectSecrets(TARGET, tempDir(), { runner, env: IDENTITY }))
+    ).toContain("brew install infisical/get-cli/infisical")
+  })
+
+  test("gives up on an export that never answers", () => {
+    const { runner } = infisicalRunner({ exitCode: 1, timedOut: true })
+    const reason = reasonOf(
+      readProjectSecrets(TARGET, tempDir(), {
+        runner,
+        env: {},
+        home: sessionHome(),
+      })
+    )
+
+    expect(reason).toContain("n'a pas répondu")
+  })
+})
+
+describe("hasLoginSession", () => {
+  test("needs a logged-in user in the CLI config", () => {
+    expect(hasLoginSession(tempDir())).toBe(false)
+    expect(hasLoginSession(sessionHome())).toBe(true)
+    expect(
+      hasLoginSession(
+        writeTree(tempDir(), {
+          ".infisical/infisical-config.json": { loggedInUserEmail: "" },
+        })
+      )
+    ).toBe(false)
   })
 })

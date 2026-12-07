@@ -12,6 +12,7 @@ export interface SyncInput {
   loaded: LoadedConfig
   runner?: Runner
   env?: Record<string, string | undefined>
+  home?: string
   log?: (line: string) => void
   generateSecret?: () => string
 }
@@ -38,7 +39,11 @@ export function syncDevSecrets(input: SyncInput): SyncedFile[] {
   }
 
   const target = infisicalTarget(config, "dev", input.env)
-  const secrets = readProjectSecrets(target, root, input.runner ?? runCommand)
+  const secrets = readProjectSecrets(target, root, {
+    runner: input.runner ?? runCommand,
+    env: input.env,
+    home: input.home,
+  })
   const values: Record<string, string> = {}
 
   if (secrets.ok) {

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
+import { homedir } from "node:os"
 import { join } from "node:path"
 
 import type { InfisicalTarget } from "./config"
@@ -8,8 +9,30 @@ const KEY_RE = /^[A-Z][A-Z0-9_]*$/
 
 export const TOKEN_FILE = ".infisical-token"
 
+export const MACHINE_IDENTITY_KEYS = [
+  "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID",
+  "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET",
+] as const
+
+const INFISICAL_TIMEOUT_MS = 60_000
+
+export interface Credential {
+  token: string
+  source: "file" | "machine-identity"
+}
+
+export interface ProjectSecretsOptions {
+  runner?: Runner
+  env?: Record<string, string | undefined>
+  home?: string
+}
+
 export type SecretsResult =
   | { ok: true; values: Record<string, string> }
+  | { ok: false; reason: string }
+
+export type TokenResult =
+  | { ok: true; token: string }
   | { ok: false; reason: string }
 
 export type ProjectToken =
@@ -79,19 +102,92 @@ export function readProjectToken(
     : { ok: true, token }
 }
 
-export function readSecrets(
-  target: InfisicalTarget,
+export function hasMachineIdentity(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  return MACHINE_IDENTITY_KEYS.every((key) => Boolean(env[key]?.trim()))
+}
+
+export function machineIdentityToken(
   runner: Runner = runCommand,
-  token?: string
-): SecretsResult {
-  if (!infisicalAvailable(runner)) {
+  env: Record<string, string | undefined> = process.env
+): TokenResult {
+  const result = runner(
+    ["infisical", "login", "--method=universal-auth", "--silent", "--plain"],
+    {
+      input: "",
+      env: Object.fromEntries(
+        MACHINE_IDENTITY_KEYS.map((key) => [key, env[key]])
+      ),
+      timeoutMs: INFISICAL_TIMEOUT_MS,
+    }
+  )
+  const token = result.stdout.trim()
+
+  if (result.exitCode !== 0 || token === "") {
     return {
       ok: false,
-      reason:
-        "la CLI Infisical (`infisical`) est introuvable. Installe-la avec `brew install infisical/get-cli/infisical` (ou la méthode de ton système), puis lance `infisical login`.",
+      reason: `l'identité machine (${MACHINE_IDENTITY_KEYS.join(", ")}) a été refusée par Infisical.\n  ${result.timedOut ? "pas de réponse d'Infisical" : result.stderr.trim() || "erreur inconnue"}`,
     }
   }
 
+  return { ok: true, token }
+}
+
+export function hasLoginSession(home: string = homedir()): boolean {
+  const file = join(home, ".infisical", "infisical-config.json")
+
+  if (!existsSync(file)) {
+    return false
+  }
+
+  try {
+    const config = JSON.parse(readFileSync(file, "utf8")) as {
+      loggedInUserEmail?: unknown
+    }
+
+    return (
+      typeof config.loggedInUserEmail === "string" &&
+      config.loggedInUserEmail !== ""
+    )
+  } catch {
+    return true
+  }
+}
+
+function refusal(credential: Credential | undefined): string {
+  if (credential?.source === "file") {
+    return `jeton de ${TOKEN_FILE} refusé, expiré ou sans accès à cet environnement`
+  }
+
+  if (credential?.source === "machine-identity") {
+    return "identité machine sans accès à cet environnement"
+  }
+
+  return "session fermée ? lance `infisical login`"
+}
+
+const MISSING_CLI: SecretsResult = {
+  ok: false,
+  reason:
+    "la CLI Infisical (`infisical`) est introuvable. Installe-la avec `brew install infisical/get-cli/infisical` (ou la méthode de ton système), puis lance `infisical login`.",
+}
+
+export function readSecrets(
+  target: InfisicalTarget,
+  runner: Runner = runCommand,
+  credential?: Credential
+): SecretsResult {
+  return infisicalAvailable(runner)
+    ? exportSecrets(target, runner, credential)
+    : MISSING_CLI
+}
+
+function exportSecrets(
+  target: InfisicalTarget,
+  runner: Runner,
+  credential?: Credential
+): SecretsResult {
   const result = runner(
     [
       "infisical",
@@ -104,13 +200,24 @@ export function readSecrets(
       "json",
       "--silent",
     ],
-    { input: "", env: token ? { INFISICAL_TOKEN: token } : undefined }
+    {
+      input: "",
+      env: credential ? { INFISICAL_TOKEN: credential.token } : undefined,
+      timeoutMs: INFISICAL_TIMEOUT_MS,
+    }
   )
+
+  if (result.timedOut) {
+    return {
+      ok: false,
+      reason: `\`infisical export\` n'a pas répondu en ${INFISICAL_TIMEOUT_MS / 1000} s (session expirée qui attend un login dans le navigateur ?). Lance \`infisical login\`, ou définis ${MACHINE_IDENTITY_KEYS.join(" et ")}.`,
+    }
+  }
 
   if (result.exitCode !== 0) {
     return {
       ok: false,
-      reason: `impossible de lire les secrets de l'environnement « ${target.environment} » du projet Infisical ${target.projectId} (${token ? `jeton de ${TOKEN_FILE} refusé, expiré ou sans accès à cet environnement` : "session fermée ? lance `infisical login`"}).\n  ${result.stderr.trim() || "erreur inconnue"}`,
+      reason: `impossible de lire les secrets de l'environnement « ${target.environment} » du projet Infisical ${target.projectId} (${refusal(credential)}).\n  ${result.stderr.trim() || "erreur inconnue"}`,
     }
   }
 
@@ -124,16 +231,62 @@ export function readSecrets(
   }
 }
 
+function readWithMachineIdentity(
+  target: InfisicalTarget,
+  runner: Runner,
+  env: Record<string, string | undefined>
+): SecretsResult {
+  const login = machineIdentityToken(runner, env)
+
+  if (!login.ok) {
+    return login
+  }
+
+  return exportSecrets(target, runner, {
+    token: login.token,
+    source: "machine-identity",
+  })
+}
+
 export function readProjectSecrets(
   target: InfisicalTarget,
   root: string,
-  runner: Runner = runCommand
+  options: ProjectSecretsOptions = {}
 ): SecretsResult {
+  const runner = options.runner ?? runCommand
+  const env = options.env ?? process.env
+  const machineIdentity = hasMachineIdentity(env)
   const project = readProjectToken(root, runner)
 
   if (!project.ok) {
     return { ok: false, reason: project.reason }
   }
 
-  return readSecrets(target, runner, project.token)
+  if (!infisicalAvailable(runner)) {
+    return MISSING_CLI
+  }
+
+  if (project.token) {
+    const fromFile = exportSecrets(target, runner, {
+      token: project.token,
+      source: "file",
+    })
+
+    if (fromFile.ok || !machineIdentity) {
+      return fromFile
+    }
+  }
+
+  if (machineIdentity) {
+    return readWithMachineIdentity(target, runner, env)
+  }
+
+  if (!hasLoginSession(options.home)) {
+    return {
+      ok: false,
+      reason: `aucun accès à Infisical sur ce poste : ni ${TOKEN_FILE}, ni identité machine (${MACHINE_IDENTITY_KEYS.join(", ")}), ni session. Lance \`infisical login\`, ou définis l'identité machine.`,
+    }
+  }
+
+  return exportSecrets(target, runner)
 }

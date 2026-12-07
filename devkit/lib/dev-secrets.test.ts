@@ -32,6 +32,10 @@ function infisicalRunner(secrets = EXPORT) {
   })
 }
 
+const SESSION_HOME = writeTree(tempDir(), {
+  ".infisical/infisical-config.json": { loggedInUserEmail: "dev@example.com" },
+})
+
 function project(
   devEnvFiles: NonNullable<LoadedConfig["config"]["devEnvFiles"]>
 ): LoadedConfig {
@@ -70,6 +74,7 @@ describe("syncDevSecrets", () => {
       loaded,
       runner: infisicalRunner().runner,
       env: {},
+      home: SESSION_HOME,
       log: (line) => lines.push(line),
       generateSecret: () => "generated",
     })
@@ -101,6 +106,7 @@ describe("syncDevSecrets", () => {
       loaded,
       runner: infisicalRunner().runner,
       env: {},
+      home: SESSION_HOME,
       log: () => {},
       generateSecret: () => "new",
     })
@@ -143,6 +149,7 @@ describe("syncDevSecrets", () => {
       loaded,
       runner,
       env: { INFISICAL_PROJECT_ID: "33333333-3333-4333-8333-333333333333" },
+      home: SESSION_HOME,
       log: () => {},
     })
 
