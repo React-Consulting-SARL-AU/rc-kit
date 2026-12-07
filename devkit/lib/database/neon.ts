@@ -90,7 +90,11 @@ export function directConnectionString(url: string): string {
 }
 
 export class NeonCli {
-  constructor(private readonly runner: Runner) {}
+  private readonly runner: Runner
+
+  constructor(runner: Runner) {
+    this.runner = runner
+  }
 
   private text(args: string[]): string {
     const result = this.runner(["neonctl", ...args], { env: NEONCTL_ENV })

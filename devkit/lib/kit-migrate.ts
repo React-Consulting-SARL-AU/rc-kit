@@ -94,11 +94,13 @@ class Migration {
   readonly changes: MigrationChange[] = []
   readonly manual: string[] = []
   readonly sentryProjects: Record<string, string> = {}
+  readonly root: string
+  readonly dryRun: boolean
 
-  constructor(
-    readonly root: string,
-    readonly dryRun: boolean
-  ) {}
+  constructor(root: string, dryRun: boolean) {
+    this.root = root
+    this.dryRun = dryRun
+  }
 
   rel(path: string): string {
     return toPosixPath(relative(this.root, path)) || "."

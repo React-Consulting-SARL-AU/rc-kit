@@ -294,8 +294,11 @@ function clientPrefix(
 
 class Collector {
   readonly violations: NamingViolation[] = []
+  private readonly file: string
 
-  constructor(private readonly file: string) {}
+  constructor(file: string) {
+    this.file = file
+  }
 
   add(
     level: string,

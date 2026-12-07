@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "checkers": 1,
+    "erasableSyntaxOnly": true,
     "target": "ESNext",
     "module": "Preserve",
     "moduleResolution": "bundler",

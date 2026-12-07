@@ -103,11 +103,11 @@ export interface LoadedConfig {
 }
 
 export class ConfigError extends Error {
-  constructor(
-    message: string,
-    readonly details: string[] = []
-  ) {
+  readonly details: string[]
+
+  constructor(message: string, details: string[] = []) {
     super(message)
+    this.details = details
   }
 }
 
