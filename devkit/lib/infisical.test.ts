@@ -53,6 +53,24 @@ function sessionHome(): string {
   })
 }
 
+const PROFILE = {
+  name: "dev@example.com--example-org",
+  email: "dev@example.com",
+  domain: "https://app.infisical.com/api",
+  organizationId: "fake-org-id",
+}
+
+function profileHome(config: object): string {
+  return writeTree(tempDir(), {
+    ".infisical/infisical-config.json": {
+      loggedInUserEmail: "",
+      lastIdentifiedEmail: PROFILE.email,
+      profiles: [PROFILE],
+      ...config,
+    },
+  })
+}
+
 function reasonOf(result: SecretsResult): string {
   return result.ok ? "" : result.reason
 }
@@ -385,6 +403,34 @@ describe("hasLoginSession", () => {
         writeTree(tempDir(), {
           ".infisical/infisical-config.json": { loggedInUserEmail: "" },
         })
+      )
+    ).toBe(false)
+  })
+
+  test("accepts the active profile of CLI 0.45", () => {
+    expect(hasLoginSession(profileHome({ activeProfile: PROFILE.name }))).toBe(
+      true
+    )
+  })
+
+  test("refuses an active profile missing from the profiles", () => {
+    expect(
+      hasLoginSession(profileHome({ activeProfile: "other@example.com--org" }))
+    ).toBe(false)
+    expect(
+      hasLoginSession(
+        profileHome({
+          activeProfile: PROFILE.name,
+          profiles: [{ ...PROFILE, email: "" }],
+        })
+      )
+    ).toBe(false)
+  })
+
+  test("refuses an empty config", () => {
+    expect(
+      hasLoginSession(
+        writeTree(tempDir(), { ".infisical/infisical-config.json": {} })
       )
     ).toBe(false)
   })

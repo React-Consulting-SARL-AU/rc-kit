@@ -134,6 +134,35 @@ export function machineIdentityToken(
   return { ok: true, token }
 }
 
+interface InfisicalCliProfile {
+  name?: unknown
+  email?: unknown
+}
+
+interface InfisicalCliConfig {
+  loggedInUserEmail?: unknown
+  activeProfile?: unknown
+  profiles?: unknown
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value !== ""
+}
+
+function hasActiveProfile(config: InfisicalCliConfig): boolean {
+  if (
+    !isNonEmptyString(config.activeProfile) ||
+    !Array.isArray(config.profiles)
+  ) {
+    return false
+  }
+
+  return config.profiles.some(
+    (profile: InfisicalCliProfile | null) =>
+      profile?.name === config.activeProfile && isNonEmptyString(profile?.email)
+  )
+}
+
 export function hasLoginSession(home: string = homedir()): boolean {
   const file = join(home, ".infisical", "infisical-config.json")
 
@@ -142,13 +171,10 @@ export function hasLoginSession(home: string = homedir()): boolean {
   }
 
   try {
-    const config = JSON.parse(readFileSync(file, "utf8")) as {
-      loggedInUserEmail?: unknown
-    }
+    const config = JSON.parse(readFileSync(file, "utf8")) as InfisicalCliConfig
 
     return (
-      typeof config.loggedInUserEmail === "string" &&
-      config.loggedInUserEmail !== ""
+      isNonEmptyString(config.loggedInUserEmail) || hasActiveProfile(config)
     )
   } catch {
     return true
