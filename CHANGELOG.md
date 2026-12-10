@@ -1,5 +1,16 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.18.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.17.0...v0.18.0) (2026-12-10)
+
+### Bug Fixes
+
+* **secrets:** session Infisical reconnue par le profil actif de la CLI 0.45 ([efdc066](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/efdc06679b5bcb96577601d60a95d4e891b1874b))
+
+### Features
+
+* **devkit:** commandes de dépôt communes aux projets ([3c168eb](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/3c168eb33b3e6694e92edc1ea7249e6ddbfc77b9))
+* **observability:** listes d'autorisation exportées, retrait des charges de modèle, options navigateur plus souples ([b0dd30c](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/b0dd30c2318ff7348028c1f5afa2a835181de7fb))
+
 # [0.17.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.16.0...v0.17.0) (2026-12-07)
 
 ### Features
