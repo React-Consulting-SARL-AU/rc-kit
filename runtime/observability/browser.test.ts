@@ -43,4 +43,15 @@ describe("browserErrorOptions", () => {
     expect(event?.tags).toEqual({ front: "admin" })
     expect(event?.user).toEqual({ id: options.initialScope.user.id })
   })
+
+  test("hands the event to isDiscarded and omits the front tag when unnamed", () => {
+    const options = browserErrorOptions({
+      dsn: DSN,
+      isDiscarded: (_hint, event) => event.message === "stale chunk",
+    })
+
+    expect(options.initialScope.tags).toEqual({})
+    expect(options.beforeSend({ message: "stale chunk" }, {})).toBeNull()
+    expect(options.beforeSend({ message: "other" }, {})).not.toBeNull()
+  })
 })

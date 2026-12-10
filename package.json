@@ -52,6 +52,7 @@
       "default": "./presets/dev-ports.js"
     },
     "./ai": "./runtime/ai.ts",
+    "./observability/allowlists": "./runtime/observability/allowlists.ts",
     "./observability/anonymize": "./runtime/observability/anonymize.ts",
     "./observability/browser": "./runtime/observability/browser.ts",
     "./observability/server": "./runtime/observability/server.ts",

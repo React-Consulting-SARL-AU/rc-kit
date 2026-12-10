@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test"
 import type { TAnonymizableEvent } from "./anonymize"
-import { reportableContext, serverErrorOptions } from "./server"
+import {
+  loggableError,
+  reportableContext,
+  scrubServerEvent,
+  serverErrorOptions,
+  withholdModelPayload,
+} from "./server"
 
 const DSN = "https://public@o1.ingest.de.sentry.io/2"
 
@@ -80,5 +86,68 @@ describe("reportableContext", () => {
       extra: { pathname: "/clients/:id/edit", status: 500 },
       tags: { job_name: "nightly" },
     })
+  })
+})
+
+describe("model payload withholding", () => {
+  const WITHHELD = "Error (message withheld: may quote model input)"
+
+  function eventOf(message: string): TAnonymizableEvent {
+    return { exception: { values: [{ type: "Error", value: message }] } }
+  }
+
+  test("withholds a message whose error carries a model call", () => {
+    const error = Object.assign(new Error("bad prompt: lines"), {
+      prompt: "invoice lines",
+    })
+    const event = withholdModelPayload(eventOf(error.message), {
+      originalException: error,
+    })
+
+    expect(event.exception?.values?.[0]?.value).toBe(WITHHELD)
+  })
+
+  test("withholds a provider error found in the cause chain", () => {
+    const provider = Object.assign(new Error("quoted input"), {
+      name: "AI_APICallError",
+    })
+    const event = withholdModelPayload(eventOf("failed"), {
+      originalException: new Error("failed", { cause: provider }),
+    })
+
+    expect(event.exception?.values?.[0]?.value).toBe(WITHHELD)
+  })
+
+  test("keeps an ordinary message", () => {
+    const event = withholdModelPayload(eventOf("plain"), {
+      originalException: new Error("plain"),
+    })
+
+    expect(event.exception?.values?.[0]?.value).toBe("plain")
+  })
+
+  test("is applied by the scrubber and by the options beforeSend", () => {
+    const error = Object.assign(new Error("secret"), { messages: [] })
+    const scrubbed = scrubServerEvent(eventOf("secret"), undefined, {
+      originalException: error,
+    })
+    const viaOptions = serverErrorOptions({
+      env: { ENVIRONMENT: "production", SENTRY_DSN: DSN },
+      service: "tpl-admin",
+    }).beforeSend(eventOf("secret"), { originalException: error })
+
+    expect(scrubbed.exception?.values?.[0]?.value).toBe(WITHHELD)
+    expect(viaOptions.exception?.values?.[0]?.value).toBe(WITHHELD)
+  })
+
+  test("loggableError withholds the message from the stack's first line too", () => {
+    const error = Object.assign(new Error("quoted"), { prompt: "x" })
+    error.stack = "Error: quoted\n    at a (b.js:1:1)\n    at c (d.js:2:2)"
+    const { message, stack } = loggableError(error)
+
+    expect(message).toBe(WITHHELD)
+    expect(stack).not.toContain("quoted")
+    expect(stack?.split("\n")).toHaveLength(3)
+    expect(loggableError("boom")).toEqual({ message: "boom" })
   })
 })

@@ -66,13 +66,105 @@ function serverKeys(allowlists: TServerAllowlists = {}) {
   }
 }
 
+const MODEL_PAYLOAD_ERROR_FIELDS = [
+  "data",
+  "input",
+  "messages",
+  "prompt",
+  "raw",
+  "requestBodyValues",
+  "responseBody",
+  "text",
+  "value",
+]
+
+const MAX_CAUSE_DEPTH = 5
+
+const STACK_FRAME_RE = /^\s+at\s/
+
+export interface TModelPayloadHint {
+  originalException?: unknown
+}
+
+// A provider rejection quotes the offending value back in its own message: the message leaks as much as the body.
+function carriesModelPayload(error: unknown): error is Error {
+  if (!(error instanceof Error)) {
+    return false
+  }
+
+  if (error.name.startsWith("AI_")) {
+    return true
+  }
+
+  return MODEL_PAYLOAD_ERROR_FIELDS.some((field) => field in error)
+}
+
+function quotesModelInput(error: unknown): boolean {
+  let current = error
+
+  for (let depth = 0; depth < MAX_CAUSE_DEPTH; depth++) {
+    if (carriesModelPayload(current)) {
+      return true
+    }
+
+    if (!(current instanceof Error) || current.cause === undefined) {
+      return false
+    }
+
+    current = current.cause
+  }
+
+  return false
+}
+
+function withheldMessage(type: string): string {
+  return `${type} (message withheld: may quote model input)`
+}
+
+// The same withholding for a log line, whose stack repeats the message on its first line.
+export function loggableError(error: unknown): {
+  message: string
+  stack?: string
+} {
+  if (carriesModelPayload(error)) {
+    const message = withheldMessage(error.name)
+    const frames = (error.stack ?? "")
+      .split("\n")
+      .filter((line) => STACK_FRAME_RE.test(line))
+
+    return { message, stack: [message, ...frames].join("\n") }
+  }
+
+  if (error instanceof Error) {
+    return { message: error.message, stack: error.stack }
+  }
+
+  return { message: String(error) }
+}
+
+export function withholdModelPayload<TEvent extends TAnonymizableEvent>(
+  event: TEvent,
+  hint?: TModelPayloadHint
+): TEvent {
+  if (!quotesModelInput(hint?.originalException)) {
+    return event
+  }
+
+  for (const exception of event.exception?.values ?? []) {
+    exception.value = withheldMessage(exception.type ?? "Error")
+  }
+
+  return event
+}
+
 export function scrubServerEvent<TEvent extends TAnonymizableEvent>(
   event: TEvent,
-  allowlists?: TServerAllowlists
+  allowlists?: TServerAllowlists,
+  hint?: TModelPayloadHint
 ): TEvent {
   const { contextKeys, tagKeys } = serverKeys(allowlists)
 
-  return anonymizeEvent(event, {
+  return anonymizeEvent(withholdModelPayload(event, hint), {
     allowedContextKeys: contextKeys,
     allowedTagKeys: tagKeys,
     sessionId: null,
@@ -96,8 +188,10 @@ export function serverErrorOptions({
     {}) as TServerErrorEnv
 
   return {
-    beforeSend: <TEvent extends TAnonymizableEvent>(event: TEvent) =>
-      scrubServerEvent(event, allowlists),
+    beforeSend: <TEvent extends TAnonymizableEvent>(
+      event: TEvent,
+      hint?: TModelPayloadHint
+    ) => scrubServerEvent(event, allowlists, hint),
     dataCollection: PRIVATE_SERVER_DATA_COLLECTION,
     dsn: dsn || undefined,
     enabled: isServerErrorTrackingEnabled(env),

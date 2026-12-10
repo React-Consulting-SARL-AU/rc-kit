@@ -17,8 +17,8 @@ interface TEventHint {
 
 export interface TBrowserErrorOptionsInput {
   dsn: string
-  front: string
-  isDiscarded?: (hint: TEventHint) => boolean
+  front?: string
+  isDiscarded?: (hint: TEventHint, event: TAnonymizableEvent) => boolean
   release?: string | null
   tunnel?: string
 }
@@ -94,7 +94,7 @@ export function browserErrorOptions({
     ): TEvent | null => {
       if (
         isApiRefusal(hint.originalException) ||
-        isDiscarded?.(hint) ||
+        isDiscarded?.(hint, event) ||
         isBenignEvent(event)
       ) {
         return null
@@ -112,7 +112,7 @@ export function browserErrorOptions({
     dsn,
     environment: "production",
     initialScope: {
-      tags: { front },
+      tags: front ? { front } : {},
       user: { id: sessionId },
     },
     integrations: <TItem extends TIntegration>(defaults: TItem[]) =>
