@@ -78,6 +78,38 @@ export interface DatabaseConfig {
   d1?: { app: string; binding: string }
 }
 
+export interface PrismaRuntimePatch {
+  markers: string[]
+  specifier?: string
+  hint?: string
+}
+
+export interface PrismaConfig {
+  dir?: string
+  schema?: string
+  clients?: string[]
+  stamp?: string
+  runtimePatch?: PrismaRuntimePatch
+}
+
+export interface I18nOutput {
+  path: string
+  include?: string[]
+  exclude?: string[]
+}
+
+export interface I18nSource {
+  directory: string
+  namespace?: string
+}
+
+export interface I18nConfig {
+  messages?: string
+  locales: string[]
+  outputs: I18nOutput[]
+  extraSources?: I18nSource[]
+}
+
 export interface RcConfig {
   project: string
   kit?: string
@@ -94,6 +126,8 @@ export interface RcConfig {
   }
   dev?: DevConfig
   database?: DatabaseConfig
+  prisma?: PrismaConfig
+  i18n?: I18nConfig
 }
 
 export interface LoadedConfig {

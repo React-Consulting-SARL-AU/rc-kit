@@ -9,7 +9,7 @@
       "name": "rc",
       "description": "Conventions du kit : nommage Cloudflare, catalogue de composants @rc, création de projet, audit de conformité, performance des Workers et orchestration de gros chantiers",
       "source": "./claude",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "category": "development",
       "tags": ["cloudflare", "components", "conventions"]
     }

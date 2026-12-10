@@ -8,9 +8,17 @@ import { dbBranch, dbEnv, dbGuard, dbMigrate, dbSeed } from "./commands/db"
 import { deploy } from "./commands/deploy"
 import { dev } from "./commands/dev"
 import { doctor } from "./commands/doctor"
+import { i18nMerge } from "./commands/i18n"
 import { kitMigrate } from "./commands/kit"
 import { newProject } from "./commands/new"
+import { checkPrismaClientCommand, checkPrismaPatch } from "./commands/prisma"
 import { registry } from "./commands/registry"
+import {
+  buildPruneAssets,
+  checkArtifacts,
+  checkCommitMessage,
+  checkWorkerBundle,
+} from "./commands/repo"
 import { secretsCheck, secretsPull, secretsPush } from "./commands/secrets"
 import { booleanFlag, parseArgs, stringFlag } from "./lib/args"
 import { ConfigError, findProjectRoot } from "./lib/config"
@@ -31,6 +39,13 @@ const COMMANDS: Record<string, Command> = {
   dev,
   "check:naming": checkNaming,
   "check:deploy-config": checkDeployConfig,
+  "check:commit-message": checkCommitMessage,
+  "check:worker-bundle": checkWorkerBundle,
+  "check:artifacts": checkArtifacts,
+  "check:prisma-client": checkPrismaClientCommand,
+  "check:prisma-patch": checkPrismaPatch,
+  "build:prune-assets": buildPruneAssets,
+  "i18n:merge": i18nMerge,
   audit,
   doctor,
   "kit:migrate": kitMigrate,

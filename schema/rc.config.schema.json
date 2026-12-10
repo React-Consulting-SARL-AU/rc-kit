@@ -83,6 +83,91 @@
         }
       }
     },
+    "prisma": {
+      "description": "Client Prisma commité et patch du runtime edge, contrôlés par rc check:prisma-client et rc check:prisma-patch.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "description": "Workspace du schéma et du client généré, relatif à la racine. Défaut : packages/db.",
+          "type": "string",
+          "minLength": 1
+        },
+        "schema": {
+          "description": "Schéma Prisma, relatif à dir. Défaut : prisma/schema.prisma.",
+          "type": "string",
+          "minLength": 1
+        },
+        "clients": {
+          "description": "Dossiers des clients générés et commités, relatifs à dir. Défaut : src/generated/prisma et src/generated/prisma-cloudflare.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "stamp": {
+          "description": "Fichier du sceau des entrées (schéma normalisé et versions de prisma et @prisma/client), relatif à dir ; sans lui, rc check:prisma-client ne compare que le schéma embarqué et les versions.",
+          "type": "string",
+          "minLength": 1
+        },
+        "runtimePatch": {
+          "description": "Patch du runtime edge de @prisma/client, vérifié par rc check:prisma-patch.",
+          "type": "object",
+          "required": ["markers"],
+          "additionalProperties": false,
+          "properties": {
+            "markers": {
+              "description": "Chaînes que le runtime patché contient et que le runtime d'origine n'a pas.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "specifier": {
+              "description": "Module du runtime, résolu depuis dir. Défaut : @prisma/client/runtime/wasm-compiler-edge.mjs.",
+              "type": "string",
+              "minLength": 1
+            },
+            "hint": {
+              "description": "Consigne ajoutée au message d'échec (où repatcher, que mettre à jour).",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "i18n": {
+      "description": "Catalogues de messages fusionnés par rc i18n:merge : un dossier <locale>/ de fichiers index.json par langue devient un fichier messages-<locale>.json par sortie.",
+      "type": "object",
+      "required": ["locales", "outputs"],
+      "additionalProperties": false,
+      "properties": {
+        "messages": {
+          "description": "Dossier des sources, relatif à la racine. Défaut : packages/i18n/messages.",
+          "type": "string",
+          "minLength": 1
+        },
+        "locales": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(?:-[A-Za-z]{2,4})?$"
+          },
+          "uniqueItems": true
+        },
+        "outputs": {
+          "description": "Dossiers écrits, chacun avec les espaces de noms retenus.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/i18nOutput" }
+        },
+        "extraSources": {
+          "description": "Catalogues d'un kit, fusionnés dans les sources : <directory>/<locale>.json.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/i18nSource" }
+        }
+      }
+    },
     "devEnvFiles": {
       "type": "array",
       "items": { "$ref": "#/$defs/devEnvFile" }
@@ -229,6 +314,45 @@
     }
   },
   "$defs": {
+    "i18nOutput": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Dossier de sortie, relatif à la racine ; reçoit messages-<locale>.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "include": {
+          "description": "Espaces de noms écrits, dans cet ordre (tous par défaut).",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "exclude": {
+          "description": "Espaces de noms non écrits (sans effet avec include).",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "i18nSource": {
+      "type": "object",
+      "required": ["directory"],
+      "additionalProperties": false,
+      "properties": {
+        "directory": {
+          "description": "Dossier du kit qui contient <locale>.json, relatif à la racine.",
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "description": "Espace de noms qui reçoit le contenu ; à la racine du catalogue sans lui.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "databaseCommand": {
       "type": "object",
       "required": ["command"],

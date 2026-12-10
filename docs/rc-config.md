@@ -34,6 +34,25 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc` (depuis n'importe q
 }
 ```
 
+Clés facultatives des contrôles de dépôt :
+
+```jsonc
+{
+  "prisma": {
+    "stamp": "src/generated/.prisma-inputs.sha256",
+    "runtimePatch": { "markers": ["LazyGraphNodes", "globalThis.Buffer"] }
+  },
+  "i18n": {
+    "locales": ["en", "fr"],
+    "outputs": [
+      { "path": "packages/i18n/src/web", "exclude": ["api", "emails"] },
+      { "path": "packages/i18n/src/server", "include": ["api", "emails"] }
+    ],
+    "extraSources": [{ "directory": "packages/auth/src/email/messages", "namespace": "emails" }]
+  }
+}
+```
+
 | Clé | Rôle |
 |---|---|
 | `project` | slug du projet |
@@ -56,6 +75,16 @@ Un fichier à la racine de chaque projet, lu par la CLI `rc` (depuis n'importe q
 | `naming.externalWorkers[]` | Workers d'un autre projet qu'un binding de service peut viser (l'admin d'un produit mono-tenant, pour le site d'un de ses clients) |
 | `naming.clients` | préfixe de chaque environnement client d'un produit mono-tenant (`{ "<clé env>": "<pfx>" }`) |
 
+| `prisma.dir` | workspace du schéma et des clients générés, `packages/db` par défaut ; lu par `rc check:prisma-client` et `rc check:prisma-patch` |
+| `prisma.schema` | schéma Prisma relatif à `dir`, `prisma/schema.prisma` par défaut |
+| `prisma.clients[]` | dossiers des clients commités relatifs à `dir`, `src/generated/prisma` et `src/generated/prisma-cloudflare` par défaut |
+| `prisma.stamp` | fichier du sceau des entrées relatif à `dir` (`src/generated/.prisma-inputs.sha256`) ; absent, aucun sceau n'est vérifié et `--write` est refusé |
+| `prisma.runtimePatch.markers[]` | chaînes que le runtime edge patché contient et que l'original n'a pas ; requis par `rc check:prisma-patch` |
+| `prisma.runtimePatch.specifier`, `.hint` | module du runtime (`@prisma/client/runtime/wasm-compiler-edge.mjs` par défaut) et consigne ajoutée au message d'échec |
+| `i18n.messages` | dossier des sources `<locale>/<espace>/index.json`, `packages/i18n/messages` par défaut ; lu par `rc i18n:merge` |
+| `i18n.locales[]` | langues fusionnées (`["en", "fr"]`) |
+| `i18n.outputs[]` | `{ path, include?, exclude? }` : dossier écrit (`messages-<locale>.json`) et espaces de noms retenus (`include` dans cet ordre, ou tous sauf `exclude`) |
+| `i18n.extraSources[]` | `{ directory, namespace? }` : catalogue `<directory>/<locale>.json` d'un kit, fusionné dans `namespace` (à la racine sans lui) |
 | `database.provider` | `neon` (Postgres) ou `d1` (Cloudflare D1) ; active `rc db:*` et la préparation de la base par `rc dev` |
 | `database.envFile` | fichier env local où `rc db:env` écrit les chaînes de connexion de dev, `.env.local` par défaut |
 | `database.migrate` | `{ command, cwd }` qui applique les migrations ; défaut `neon` : `bun x prisma migrate deploy` dans `packages/db`, défaut `d1` : `wrangler d1 migrations apply <binding> --local` (ou `--remote --env production`) dans le dossier de `d1.app` |

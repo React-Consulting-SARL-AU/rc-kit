@@ -84,6 +84,34 @@ describe("validateConfig", () => {
     ).toEqual(["/database/d1/app : app inconnue « api »"])
   })
 
+  test("validates the prisma and i18n keys", () => {
+    expect(
+      validateConfig({
+        ...VALID,
+        prisma: {
+          stamp: "src/generated/.stamp",
+          runtimePatch: { markers: ["LazyGraphNodes"] },
+        },
+        i18n: {
+          locales: ["en", "fr"],
+          outputs: [{ path: "src/web", exclude: ["api"] }],
+          extraSources: [{ directory: "kit/messages", namespace: "emails" }],
+        },
+      })
+    ).toEqual([])
+    expect(
+      validateConfig({ ...VALID, prisma: { runtimePatch: { markers: [] } } })
+    ).toEqual([
+      "/prisma/runtimePatch/markers : au moins 1 élément(s) attendu(s)",
+    ])
+    expect(
+      validateConfig({ ...VALID, i18n: { locales: ["en"], outputs: [] } })
+    ).toEqual(["/i18n/outputs : au moins 1 élément(s) attendu(s)"])
+    expect(validateConfig({ ...VALID, i18n: { locales: ["en"] } })).toEqual([
+      "/i18n : propriété requise « outputs » absente",
+    ])
+  })
+
   test("refuses an unknown or circular dependsOn", () => {
     expect(
       validateConfig({

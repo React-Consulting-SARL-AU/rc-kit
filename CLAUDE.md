@@ -7,7 +7,7 @@ Kit commun de projets Cloudflare Workers : les règles que chaque CLAUDE.md impo
 ```txt
 rules/            règles communes, importées par les projets (@node_modules/@react-consulting/rc-kit/rules/index.md)
 registry/         registre shadcn @rc : composants Base UI en tokens sémantiques, thème, barre de dev (sources hors paquet npm ; public/r et serve.ts y sont, servis par rc registry)
-devkit/           CLI rc (bin de @react-consulting/rc-kit) : secrets:pull, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, ci:only, sentry:sourcemaps, check:naming, check:deploy-config, audit, doctor, kit:migrate, registry, new, dev ; passerelle de dev (@react-consulting/rc-kit/dev-gateway)
+devkit/           CLI rc (bin de @react-consulting/rc-kit) : secrets:pull, secrets:push, secrets:check, db:env, db:migrate, db:seed, db:guard, db:branch, deploy, ci:only, sentry:sourcemaps, check:naming, check:deploy-config, check:commit-message, check:worker-bundle, check:artifacts, check:prisma-client, check:prisma-patch, build:prune-assets, i18n:merge, audit, doctor, kit:migrate, registry, new, dev ; passerelle de dev (@react-consulting/rc-kit/dev-gateway)
 presets/          preset Vite+ (@react-consulting/rc-kit/vite-plus), aides de build en JavaScript (@react-consulting/rc-kit/build)
 runtime/          code d'exécution des Workers, sans module Node (@react-consulting/rc-kit/ai, @react-consulting/rc-kit/observability/*)
 schema/           schéma JSON de rc.config.json

@@ -1,6 +1,6 @@
 # `rc` : la CLI du kit
 
-`rc` regroupe l'outillage commun des projets : secrets Infisical, déploiement Cloudflare vérifié, build Workers (migrations, source maps), contrôles de nommage et de configuration Wrangler, audit de conformité, migration et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
+`rc` regroupe l'outillage commun des projets : secrets Infisical, déploiement Cloudflare vérifié, build Workers (migrations, source maps), contrôles de nommage, de configuration Wrangler, de bundle, de client Prisma et de message de commit, fusion des catalogues i18n, audit de conformité, migration et création de projet. Elle lit le `rc.config.json` à la racine du projet (contrat : [`docs/rc-config.md`](../docs/rc-config.md), schéma : [`schema/rc.config.schema.json`](../schema/rc.config.schema.json)).
 
 ## Installation
 
@@ -197,9 +197,59 @@ Un environnement Wrangler n'hérite ni des `vars` ni des bindings. Erreur quand 
 rc check:deploy-config --strict
 ```
 
+### `rc check:commit-message <fichier>`
+
+Pour le hook `commit-msg` (`.vite-hooks/commit-msg` : `rc check:commit-message "$1"`). Contrôle l'en-tête seul, au format Conventional Commits : `type(scope): sujet`, type en minuscules parmi `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`, sujet non vide, ni start-case, ni PascalCase, ni majuscules (les segments entre guillemets ou accents graves sont ignorés), pas de point final, 200 caractères au plus. Les commentaires git et tout ce qui suit la ligne de ciseaux sont ignorés ; les messages que git génère (merge, `Revert "…"`, `fixup!`, `squash!`) passent. Ne lit pas `rc.config.json`.
+
+### `rc check:worker-bundle --directory <sortie>`
+
+À lancer après `wrangler deploy --dry-run --outdir dist` : lit les modules `.js`, `.mjs` et `.cjs` du dossier et échoue sur toute référence à `React` que rien ne lie (JSX classique : `React.createElement` sans import), qui lèverait « React is not defined » à la première requête. La détection s'appuie sur le transpileur de Bun : une chaîne, un commentaire, une propriété ou un nom lié ne comptent pas. Ne lit pas `rc.config.json`.
+
+```jsonc
+"build:cloudflare": "rm -rf dist && wrangler deploy --dry-run --outdir dist --define __RC_BUILD_SHA__:$(rc build:sha) && rc check:worker-bundle --directory dist && rc sentry:sourcemaps --app jobs --directory dist"
+```
+
+### `rc check:artifacts [--directory <sortie>]…`
+
+À la fin de `build:cloudflare`, depuis le dossier de l'app. Scanne `.output` et `dist` (ou chaque `--directory`) et échoue quand :
+
+- un artefact contient la valeur d'un secret : variables d'environnement et fichiers `.env*` dont la clé évoque `SECRET`, `TOKEN`, `PASSWORD`, `PRIVATE_KEY`, `DATABASE_URL`… (hors `VITE_` et `PUBLIC_`, valeurs de 8 caractères au moins) ;
+- un Worker envoie plus de 48 MiB non compressé (Cloudflare refuse 64 MiB, et seulement au moment de l'envoi) ou son entrée dépasse 2 MiB (elle est analysée dans la limite de démarrage de 1 s) ;
+- `client/` publie des source maps ;
+- un module Worker référence React sans le lier (même contrôle que `rc check:worker-bundle`).
+
+Ne lit pas `rc.config.json`.
+
+### `rc build:prune-assets [--keep-env <VARIABLE>]`
+
+Après `vp build`, depuis le dossier de l'app. Supprime `dist/server/.dev.vars`, que `@cloudflare/vite-plugin` écrit à chaque build avec les secrets de `secrets.required` en clair, et les `.woff2` de `dist/server/assets` qui existent déjà dans `dist/client/assets`. `RC_KEEP_DEV_VARS=1` (ou `<VARIABLE>=1` avec `--keep-env`) garde le `.dev.vars` quand `vite preview` doit démarrer avec ces secrets. Ne lit pas `rc.config.json`.
+
+### `rc check:prisma-client [--write]`
+
+Quand le client Prisma est commité (Workers Builds en a besoin avant la fin de l'installation), refuse un client qui ne correspond plus à son schéma : le schéma embarqué dans chaque client de `prisma.clients` (comparé sans les espaces, que Prisma réindente) doit être celui de `prisma.schema`, et la version qui l'a généré celle de `@prisma/client` installé. Avec `prisma.stamp`, un sceau (empreinte du schéma normalisé et des versions déclarées de `prisma` et `@prisma/client`) attrape aussi un client jamais commité, ce que la CI voit puisqu'elle régénère le client avant de lancer le lint. `--write` écrit le sceau après `prisma generate`. La commande ne régénère jamais rien : réécrire l'arbre au milieu d'un lint serait une surprise.
+
+```bash
+bun run db:generate && rc check:prisma-client --write
+```
+
+### `rc check:prisma-patch`
+
+Vérifie que le patch du runtime edge de `@prisma/client` (décodage paresseux du graphe de paramètres, `Buffer` natif) s'applique encore après une montée de version : le runtime résolu depuis `prisma.dir` doit contenir chaque `prisma.runtimePatch.markers`. Sans le patch, chaque isolate paie environ 80 ms de CPU.
+
+### `rc i18n:merge [--check] [--force]`
+
+Fusionne les catalogues de messages. Chaque langue de `i18n.messages` est un dossier dont les sous-dossiers sont des espaces de noms (`<locale>/<espace>/index.json`, imbriquables), auquel s'ajoutent les catalogues des kits (`i18n.extraSources`). Chaque entrée de `i18n.outputs` reçoit un fichier `messages-<locale>.json`, avec les espaces de noms de `include` (dans cet ordre) ou sans ceux de `exclude`. Ne réécrit une langue que si une source est plus récente qu'une de ses sorties ; `--force` ou `CI=true` réécrit tout. `--check` n'écrit rien et sort en 1 en listant les sorties qui diffèrent des sources.
+
+```jsonc
+"scripts": {
+  "build": "rc i18n:merge",
+  "lint": "rc i18n:merge --check"
+}
+```
+
 ### `rc audit [--format md|text] [--output <fichier>]`
 
-Rapport de conformité aux règles du kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, `infisical.projectId` renseigné, plus d'ancienne dépendance `@rc/kit`, `@react-consulting/rc-kit` installé depuis npm (pas de lien local) à une version qui satisfait la clé `kit`, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), plus de clone du kit (script d'amorçage, hooks d'installation, checkout en CI), pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`). Les scripts locaux remplacés par le kit (`on-workers-ci.ts`, `upload-sourcemaps.ts`, `build-commit-sha.ts`, `deployed-public-env.ts`, `deploy*.ts`…) sont signalés avec la commande qui les remplace. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
+Rapport de conformité aux règles du kit, groupé par thème, avec un correctif précis par point en échec : `rc.config.json` présent et valide, `infisical.projectId` renseigné, plus d'ancienne dépendance `@rc/kit`, `@react-consulting/rc-kit` installé depuis npm (pas de lien local) à une version qui satisfait la clé `kit`, import des règles dans `CLAUDE.md` (ou `AGENTS.md`), plus de clone du kit (script d'amorçage, hooks d'installation, checkout en CI), pas de Biome / Ultracite, Vite+ avec le preset, pas de Drizzle, Prisma dans `packages/db`, `@base-ui/react` et registre `@rc` dans les workspaces qui ont `src/components/ui`, pas de Radix / Floating UI, pas de script local qui doublonne `rc`, puis les résultats de `check:naming` et `check:deploy-config`, et les scripts Workers Builds de chaque app (`build:cloudflare`, `deploy:cloudflare`, `upload:cloudflare`). Les scripts locaux remplacés par le kit (`on-workers-ci.ts`, `upload-sourcemaps.ts`, `build-commit-sha.ts`, `deployed-public-env.ts`, `deploy*.ts`, `check-commit-message.ts`, `assert-worker-bundle-react.ts`, `assert-worker-artifacts.ts`, `check-prisma-runtime-patch.ts`, `check-prisma-client-freshness.ts`, `prune-worker-server-assets.ts`…) sont signalés avec la commande qui les remplace. Code de sortie 1 si un point échoue (les avertissements ne comptent pas).
 
 ```bash
 rc audit

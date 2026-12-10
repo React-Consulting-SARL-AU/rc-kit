@@ -201,6 +201,45 @@ describe("rc", () => {
     }
   })
 
+  test("check:commit-message needs no project and judges the header", async () => {
+    const dir = writeTree(tempDir(), {
+      "good.txt": "fix(api): refuse an expired invite\n",
+      "bad.txt": "Fix: Refuse An Expired Invite.\n",
+    })
+
+    expect(await main(["check:commit-message", join(dir, "good.txt")])).toBe(0)
+    expect(await main(["check:commit-message", join(dir, "bad.txt")])).toBe(1)
+    expect(output.join("\n")).toContain("le type doit être en minuscules")
+    expect(await main(["check:commit-message"])).toBe(1)
+  })
+
+  test("check:worker-bundle refuses an unbound React and an empty folder", async () => {
+    const dir = writeTree(tempDir(), {
+      "bad/index.js": "export const v = () => React.createElement('a')",
+      "good/index.js": "export default {}",
+    })
+
+    expect(
+      await main(["check:worker-bundle", "--directory", join(dir, "good")])
+    ).toBe(0)
+    expect(
+      await main(["check:worker-bundle", "--directory", join(dir, "bad")])
+    ).toBe(1)
+    expect(output.join("\n")).toContain("React is not defined")
+    expect(await main(["check:worker-bundle", "--directory", tempDir()])).toBe(
+      1
+    )
+  })
+
+  test("i18n:merge and check:prisma-patch ask for their rc.config.json key", async () => {
+    const root = project()
+
+    expect(await main(["i18n:merge", "--root", root])).toBe(1)
+    expect(output.join("\n")).toContain("La clé `i18n` manque")
+    expect(await main(["check:prisma-patch", "--root", root])).toBe(1)
+    expect(output.join("\n")).toContain("prisma.runtimePatch.markers")
+  })
+
   test("finds rc.config.json from a subfolder of the project", async () => {
     const root = project()
 

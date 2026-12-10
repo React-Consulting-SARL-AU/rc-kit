@@ -68,6 +68,27 @@ const DUPLICATE_SCRIPTS: { pattern: RegExp; command: string }[] = [
     command: `${KIT_PACKAGE}/build`,
   },
   { pattern: /^check-worker-secrets\.ts$/, command: "rc secrets:check [env]" },
+  {
+    pattern: /^assert-worker-bundle-react\.ts$/,
+    command: "rc check:worker-bundle --directory <sortie>",
+  },
+  {
+    pattern: /^assert-worker-artifacts\.ts$/,
+    command: "rc check:artifacts",
+  },
+  { pattern: /^check-commit-message\.ts$/, command: "rc check:commit-message" },
+  {
+    pattern: /^check-prisma-runtime-patch\.ts$/,
+    command: "rc check:prisma-patch",
+  },
+  {
+    pattern: /^check-prisma-client-freshness\.ts$/,
+    command: "rc check:prisma-client",
+  },
+  {
+    pattern: /^prune-worker-server-assets\.ts$/,
+    command: "rc build:prune-assets",
+  },
   { pattern: /^deploy.*\.ts$/, command: "rc deploy <app|all> [env]" },
   { pattern: /^check-deploy-config\.ts$/, command: "rc check:deploy-config" },
 ]
