@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 
 import { declaredBuildSecrets, planBuildVariables } from "./build-variables"
 import { type RcConfig, validateConfig } from "./config"
-import { cloudflareToken, pushBuildVariables } from "./push-build-variables"
+import { pushBuildVariables } from "./push-build-variables"
 import type { WorkerBuilds } from "./workers-builds"
 
 const CONFIG: RcConfig = {
@@ -142,20 +142,5 @@ describe("pushBuildVariables", () => {
     )
 
     expect(results.map(({ error }) => error)).toEqual(["refusé", null])
-  })
-})
-
-describe("cloudflareToken", () => {
-  test("prefers CLOUDFLARE_API_TOKEN, then CLI_CLOUDFLARE_TOKEN from Infisical", () => {
-    expect(
-      cloudflareToken(
-        { CLOUDFLARE_API_TOKEN: "from-env" },
-        { CLI_CLOUDFLARE_TOKEN: "from-infisical" }
-      )
-    ).toBe("from-env")
-    expect(
-      cloudflareToken({}, { CLI_CLOUDFLARE_TOKEN: "from-infisical" })
-    ).toBe("from-infisical")
-    expect(cloudflareToken({ CLOUDFLARE_API_TOKEN: " " }, {})).toBeUndefined()
   })
 })

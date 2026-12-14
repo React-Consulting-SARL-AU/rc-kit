@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test"
 
 import {
+  listDeployedSecrets,
   parseSecretList,
   routeSecrets,
   secretPayload,
   unroutedFields,
   wranglerTargetArgs,
 } from "./secrets"
+import { fakeRunner } from "./test-utils"
 import type { Deployment } from "./wrangler"
 
 const SECRETS = {
@@ -103,5 +105,20 @@ describe("wrangler helpers", () => {
       )
     ).toEqual(["A", "B"])
     expect(parseSecretList("not logged in")).toBeNull()
+  })
+
+  test("lists deployed secrets with the given wrangler credentials", () => {
+    const { runner, calls } = fakeRunner(() => ({ stdout: '[{"name":"A"}]' }))
+
+    expect(
+      listDeployedSecrets({
+        appDir: "/p",
+        configPath: "/p/wrangler.jsonc",
+        deployment: deployment([]),
+        runner,
+        env: { CLOUDFLARE_API_TOKEN: "shared" },
+      })
+    ).toEqual(["A"])
+    expect(calls[0]?.options.env).toEqual({ CLOUDFLARE_API_TOKEN: "shared" })
   })
 })

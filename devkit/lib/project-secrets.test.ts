@@ -1,8 +1,10 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test"
 import { join } from "node:path"
 
+import { PLATFORM_PROJECT_ID } from "./cli-access"
 import {
   clearProjectSecretsCache,
+  cliSecret,
   projectSecret,
   projectSecrets,
 } from "./project-secrets"
@@ -109,5 +111,67 @@ describe("projectSecrets", () => {
     expect(() =>
       projectSecrets("dev", { cwd: project(), env: IDENTITY, runner })
     ).toThrow("Infisical : impossible de lire")
+  })
+})
+
+describe("cliSecret", () => {
+  function sharedRunner(shared: Record<string, string>) {
+    return fakeRunner((command) => {
+      if (command[0] === "git") {
+        return { exitCode: 1 }
+      }
+
+      if (command[1] === "login") {
+        return { stdout: "fake-identity-token" }
+      }
+
+      if (command[1] === "export") {
+        const values =
+          command[3] === PLATFORM_PROJECT_ID
+            ? shared
+            : { CLI_EXPO_TOKEN: "from-project" }
+
+        return {
+          stdout: JSON.stringify(
+            Object.entries(values).map(([key, value]) => ({ key, value }))
+          ),
+        }
+      }
+
+      return {}
+    })
+  }
+
+  test("reads the shared project first, then the project's prod secrets", () => {
+    const root = project()
+    const { runner, calls } = sharedRunner({ CLI_NPM_TOKEN: "from-shared" })
+    const options = { cwd: root, env: IDENTITY, runner }
+
+    expect(cliSecret("CLI_NPM_TOKEN", options)).toBe("from-shared")
+    expect(cliSecret("CLI_EXPO_TOKEN", options)).toBe("from-project")
+    expect(
+      calls
+        .filter((call) => call.command[1] === "export")
+        .map((call) => call.command.slice(3, 6))
+    ).toEqual([
+      [PLATFORM_PROJECT_ID, "--env", "prod"],
+      [PROJECT_ID, "--env", "prod"],
+    ])
+  })
+
+  test("prefers the environment and names every miss", () => {
+    const root = project()
+    const { runner } = sharedRunner({})
+
+    expect(
+      cliSecret("CLI_NPM_TOKEN", {
+        cwd: root,
+        env: { ...IDENTITY, CLI_NPM_TOKEN: "from-env" },
+        runner,
+      })
+    ).toBe("from-env")
+    expect(() =>
+      cliSecret("CLI_CLOUDFLARE_TOKEN", { cwd: root, env: IDENTITY, runner })
+    ).toThrow("absent de Infisical (projet partagé")
   })
 })

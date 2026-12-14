@@ -3,18 +3,18 @@ import {
   declaredBuildSecrets,
   planBuildVariables,
 } from "../lib/build-variables"
+import {
+  accessReader,
+  type CliAccess,
+  cliAccessSources,
+  projectCliAccess,
+} from "../lib/cli-access"
 import { appDir, type LoadedConfig, infisicalTarget } from "../lib/config"
 import { syncDevSecrets } from "../lib/dev-secrets"
 import { aliasedKeys, withEnvAliases } from "../lib/env-aliases"
 import { readProjectSecrets } from "../lib/infisical"
 import { runCommand } from "../lib/process"
-import {
-  type BuildPush,
-  CLOUDFLARE_TOKEN_ENV,
-  CLOUDFLARE_TOKEN_KEY,
-  cloudflareToken,
-  pushBuildVariables,
-} from "../lib/push-build-variables"
+import { type BuildPush, pushBuildVariables } from "../lib/push-build-variables"
 import {
   listDeployedSecrets,
   routeSecrets,
@@ -22,9 +22,15 @@ import {
   unroutedFields,
   wranglerTargetArgs,
 } from "../lib/secrets"
+import {
+  CLOUDFLARE_TOKEN_ENV,
+  cloudflareApiToken,
+  wranglerAuth,
+} from "../lib/wrangler-auth"
 import { workerBuildsByAccount } from "../lib/workers-builds"
 import {
   accountIdOf,
+  declaredAccountId,
   type Deployment,
   deploymentOf,
   readWranglerConfig,
@@ -38,6 +44,7 @@ interface AppTarget {
   dir: string
   configPath: string
   deployment: Deployment
+  accountId?: string
 }
 
 function selectApps(
@@ -65,16 +72,19 @@ function appTarget(
   environment: string
 ): AppTarget {
   const dir = appDir(loaded, app)
+  const config = readWranglerConfig(dir)
+  const deployment = deploymentOf(
+    config,
+    environment,
+    `${loaded.config.apps[app]?.path}/wrangler.jsonc`
+  )
 
   return {
     app,
     dir,
     configPath: wranglerConfigPath(dir),
-    deployment: deploymentOf(
-      readWranglerConfig(dir),
-      environment,
-      `${loaded.config.apps[app]?.path}/wrangler.jsonc`
-    ),
+    deployment,
+    accountId: declaredAccountId(config, deployment),
   }
 }
 
@@ -107,23 +117,25 @@ function planBuildPush(
 
 async function sendBuildVariables(
   pushes: BuildPush[],
-  values: Record<string, string>,
-  infisicalEnvironment: string
+  access: CliAccess
 ): Promise<number> {
   if (pushes.length === 0) {
     return 0
   }
 
-  const token = cloudflareToken(process.env, values)
+  const token = cloudflareApiToken(access)
 
-  if (!token) {
+  if (!token.ok) {
     console.error(
-      `\nVariables de build non envoyées : aucun jeton Cloudflare. Pose ${CLOUDFLARE_TOKEN_ENV} dans l'environnement, ou ${CLOUDFLARE_TOKEN_KEY} dans l'environnement Infisical « ${infisicalEnvironment} » du projet (jeton utilisateur avec Workers Builds Configuration : Edit et Workers Scripts : Read).`
+      `\nVariables de build non envoyées : aucun jeton Cloudflare (${CLOUDFLARE_TOKEN_ENV} absent de l'environnement, ${token.reason}). Jeton utilisateur avec Workers Builds Configuration : Edit et Workers Scripts : Read.`
     )
     return 1
   }
 
-  const results = await pushBuildVariables(pushes, workerBuildsByAccount(token))
+  const results = await pushBuildVariables(
+    pushes,
+    workerBuildsByAccount(token.value)
+  )
 
   for (const { worker, unmanaged, error } of results) {
     if (error) {
@@ -144,7 +156,7 @@ export const secretsPush: Command = {
   summary:
     "pousse les secrets Infisical sur le Worker, et ses variables de build",
   details:
-    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand Infisical leur donne une valeur. En production, écrit aussi les variables de build Workers Builds déclarées par build et apps.<app>.build (vars versionnées, public et secrets lus dans Infisical), avec le jeton CLOUDFLARE_API_TOKEN de l'environnement, sinon CLI_CLOUDFLARE_TOKEN d'Infisical ; elles servent au prochain build. Les clés CLI_ ne partent jamais sur un Worker. Une clé requise vide ou absente d'Infisical arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Lit l'environnement Infisical de l'environnement Wrangler (production → prod). Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_<ENV>.",
+    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand Infisical leur donne une valeur. En production, écrit aussi les variables de build Workers Builds déclarées par build et apps.<app>.build (vars versionnées, public et secrets lus dans Infisical), avec le jeton CLOUDFLARE_API_TOKEN de l'environnement, sinon CLI_CLOUDFLARE_TOKEN (environnement, projet Infisical partagé « React Consulting - Shared », puis environnement poussé du projet) ; elles servent au prochain build. wrangler reçoit le même jeton quand CLOUDFLARE_API_TOKEN n'est pas posé, sinon garde sa propre connexion. Les clés CLI_ ne partent jamais sur un Worker. Une clé requise vide ou absente d'Infisical arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Lit l'environnement Infisical de l'environnement Wrangler (production → prod). Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_<ENV>.",
   async run(context) {
     const loaded = loadProjectConfig(context)
     const [selector, envArg] = context.args.positionals
@@ -165,6 +177,14 @@ export const secretsPush: Command = {
       ...fetched,
       values: withEnvAliases(fetched.values, loaded.config.envAliases),
     }
+    const access = accessReader([
+      ...cliAccessSources({ root: loaded.root }),
+      {
+        label: `Infisical (projet, ${source.environment})`,
+        read: () => read,
+      },
+    ])
+    const auth = wranglerAuth(access)
 
     const routes = targets.map((target) =>
       routeSecrets({
@@ -220,6 +240,7 @@ export const secretsPush: Command = {
             ...target,
             appDir: target.dir,
             runner: runCommand,
+            env: auth(target.accountId),
           }).filter((key) => !kept.has(key))
         : []
 
@@ -247,6 +268,7 @@ export const secretsPush: Command = {
         ],
         {
           cwd: target.dir,
+          env: auth(target.accountId),
           input: JSON.stringify(secretPayload(route, read.values, stale)),
           inherit: true,
         }
@@ -265,9 +287,7 @@ export const secretsPush: Command = {
       )
     }
 
-    return dryRun
-      ? 0
-      : sendBuildVariables(buildPushes, read.values, source.environment)
+    return dryRun ? 0 : sendBuildVariables(buildPushes, access)
   },
 }
 
@@ -275,11 +295,14 @@ export const secretsCheck: Command = {
   usage: "rc secrets:check [env=production]",
   summary: "compare secrets.required aux secrets présents sur chaque Worker",
   details:
-    "Lit `wrangler secret list` pour chaque app qui a ce déploiement. Échoue (code 1) si un secret requis manque ou si la liste est illisible (CLI non connectée, mauvais compte).",
+    "Lit `wrangler secret list` pour chaque app qui a ce déploiement. Échoue (code 1) si un secret requis manque ou si la liste est illisible (CLI non connectée, mauvais compte). Sans CLOUDFLARE_API_TOKEN, wrangler reçoit CLI_CLOUDFLARE_TOKEN du projet Infisical partagé s'il est lisible.",
   run(context) {
     const loaded = loadProjectConfig(context)
     const environment = environmentArg(context.args.positionals[0])
     const failures: string[] = []
+    const auth = wranglerAuth(
+      projectCliAccess(loaded.root, loaded.config, environment)
+    )
 
     for (const app of Object.keys(loaded.config.apps)) {
       let target: AppTarget
@@ -306,6 +329,7 @@ export const secretsCheck: Command = {
             ...target,
             appDir: target.dir,
             runner: runCommand,
+            env: auth(target.accountId),
           })
         )
         const missing = required.filter((key) => !deployed.has(key))

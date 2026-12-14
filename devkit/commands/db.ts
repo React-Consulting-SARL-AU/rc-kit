@@ -1,6 +1,7 @@
 import { createInterface } from "node:readline/promises"
 
 import { booleanFlag } from "../lib/args"
+import { projectCliAccess } from "../lib/cli-access"
 import type { DatabaseCommand, LoadedConfig } from "../lib/config"
 import {
   assertLocalTarget,
@@ -16,6 +17,7 @@ import {
   writeDevEnv,
 } from "../lib/database"
 import { runCommand } from "../lib/process"
+import { wranglerAuth } from "../lib/wrangler-auth"
 import { type Command, type CommandContext, loadProjectConfig } from "./context"
 
 const PRODUCTION_DETAILS =
@@ -64,7 +66,8 @@ async function runOn(
     await confirmProduction(loaded, action)
   }
 
-  const env = targetEnv(loaded, target, runCommand)
+  const auth = wranglerAuth(projectCliAccess(loaded.root, loaded.config))
+  const env = targetEnv(loaded, target, runCommand, auth)
 
   return runDatabaseCommand(loaded, commandFor(loaded, target), env, runCommand)
 }
@@ -100,7 +103,7 @@ export const dbMigrate: Command = {
   usage: "rc db:migrate [--production]",
   summary: "applique les migrations à la base de dev, ou à la production",
   details: [
-    "Lance database.migrate (défaut neon : bun x prisma migrate deploy dans packages/db ; défaut d1 : wrangler d1 migrations apply --local) avec DATABASE_URL et RC_DATABASE_TARGET. Réessaie tant que la base se réveille.",
+    "Lance database.migrate (défaut neon : bun x prisma migrate deploy dans packages/db ; défaut d1 : wrangler d1 migrations apply --local) avec DATABASE_URL et RC_DATABASE_TARGET. Réessaie tant que la base se réveille. Provider d1 en production : sans CLOUDFLARE_API_TOKEN, la commande reçoit CLI_CLOUDFLARE_TOKEN du projet Infisical partagé (et CLOUDFLARE_ACCOUNT_ID) s'il est lisible, sinon wrangler garde sa propre connexion.",
     PRODUCTION_DETAILS,
   ].join("\n"),
   run: (context) => runOn(context, "migrer", migrateCommand),

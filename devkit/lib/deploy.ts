@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 
+import type { WranglerAuth } from "./wrangler-auth"
 import type { Runner } from "./process"
 import {
+  declaredAccountId,
   type Deployment,
   deploymentOf,
   placeholderIds,
@@ -74,6 +76,7 @@ export interface DeployInput {
   environment: string
   dryRun: boolean
   runner: Runner
+  auth?: WranglerAuth
   log?: (line: string) => void
 }
 
@@ -99,8 +102,9 @@ function run(
 export function deployApp(input: DeployInput): DeployOutcome {
   const log = input.log ?? console.log
   const configPath = wranglerConfigPath(input.appDir)
+  const config = readWranglerConfig(input.appDir)
   const deployment = deploymentOf(
-    readWranglerConfig(input.appDir),
+    config,
     input.environment,
     `${input.app}/wrangler.jsonc`
   )
@@ -131,6 +135,7 @@ export function deployApp(input: DeployInput): DeployOutcome {
   }
 
   const dryRunFlag = input.dryRun ? ["--dry-run"] : []
+  const wranglerEnv = () => input.auth?.(declaredAccountId(config, deployment))
 
   if (existsSync(builtPath)) {
     if (builds && statSync(builtPath).mtimeMs < buildStartedAt - 1000) {
@@ -154,7 +159,7 @@ export function deployApp(input: DeployInput): DeployOutcome {
 
     const command = ["bun", "x", "wrangler", "deploy", ...dryRunFlag]
 
-    run(input.runner, command, input.appDir)
+    run(input.runner, command, input.appDir, wranglerEnv())
 
     return { worker: deployment.name, mode: "built", command }
   }
@@ -171,7 +176,7 @@ export function deployApp(input: DeployInput): DeployOutcome {
   ]
 
   log(`${input.app} : déploiement de ${deployment.name} depuis ${configPath}`)
-  run(input.runner, command, input.appDir)
+  run(input.runner, command, input.appDir, wranglerEnv())
 
   return { worker: deployment.name, mode: "source", command }
 }

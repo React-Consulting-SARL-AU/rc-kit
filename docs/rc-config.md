@@ -99,7 +99,7 @@ Clés facultatives des contrôles de dépôt :
 | `database.neon.featureBranchTtlDays` | durée de vie d'une branche `feature/*`, 14 jours par défaut |
 | `database.d1.app`, `database.d1.binding` | app qui déclare la base D1 et nom de son binding (`DB`) |
 
-Surcharges par poste : `INFISICAL_PROJECT_ID` (projet Infisical), `INFISICAL_ENV_<ENV>` (environnement Infisical, par exemple `INFISICAL_ENV_PRODUCTION=prod-perso`).
+Surcharges par poste : `INFISICAL_PROJECT_ID` (projet Infisical), `INFISICAL_ENV_<ENV>` (environnement Infisical, par exemple `INFISICAL_ENV_PRODUCTION=prod-perso`), `INFISICAL_PLATFORM_PROJECT_ID` (projet partagé des jetons `CLI_…`, « React Consulting - Shared » par défaut).
 
 ## Bases de données
 

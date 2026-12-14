@@ -1,3 +1,4 @@
+import { type CliAccess, projectCliAccess } from "./cli-access"
 import { findProjectRoot, infisicalTarget, loadConfig } from "./config"
 import { withEnvAliases } from "./env-aliases"
 import { readProjectSecrets } from "./infisical"
@@ -10,6 +11,7 @@ export interface ProjectSecretsOptions {
 }
 
 const cache = new Map<string, Record<string, string>>()
+const cliReaders = new Map<string, CliAccess>()
 
 export function projectSecrets(
   environment = "dev",
@@ -50,6 +52,32 @@ export function projectSecret(
   return projectSecrets(environment, options)[key]
 }
 
+/** A token of rc (CLI_EXPO_TOKEN, CLI_NPM_TOKEN…): environment, shared Infisical project, then the project's prod secrets. */
+export function cliSecret(
+  key: string,
+  options: ProjectSecretsOptions = {}
+): string {
+  const env = options.env ?? process.env
+  const root = findProjectRoot(options.cwd ?? process.cwd())
+  const reader =
+    cliReaders.get(root) ??
+    projectCliAccess(root, loadConfig({ root }).config, "production", {
+      env,
+      runner: options.runner,
+    })
+
+  cliReaders.set(root, reader)
+
+  const result = reader(key)
+
+  if (!result.ok) {
+    throw new Error(`Infisical : ${result.reason}`)
+  }
+
+  return result.value
+}
+
 export function clearProjectSecretsCache(): void {
   cache.clear()
+  cliReaders.clear()
 }

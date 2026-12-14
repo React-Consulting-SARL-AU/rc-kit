@@ -96,6 +96,7 @@ export function listDeployedSecrets(input: {
   configPath: string
   deployment: Deployment
   runner: Runner
+  env?: Record<string, string>
 }): string[] {
   const result = input.runner(
     [
@@ -108,7 +109,7 @@ export function listDeployedSecrets(input: {
       "json",
       ...wranglerTargetArgs(input.configPath, input.deployment),
     ],
-    { cwd: input.appDir }
+    { cwd: input.appDir, env: input.env }
   )
 
   if (result.exitCode !== 0) {

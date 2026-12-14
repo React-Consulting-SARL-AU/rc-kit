@@ -188,6 +188,36 @@ describe("deployApp", () => {
     ])
   })
 
+  test("gives wrangler deploy the shared Cloudflare credentials, not the build", () => {
+    const dir = writeTree(tempDir(), {
+      "wrangler.jsonc":
+        '{ "account_id": "account-1", "env": { "production": { "name": "gio-admin-prod" } } }',
+      "package.json": { scripts: { build: "vp build" } },
+    })
+    const { runner, calls } = fakeRunner(() => ({}))
+    const accounts: (string | undefined)[] = []
+
+    deployApp({
+      app: "admin",
+      appDir: dir,
+      environment: "production",
+      dryRun: true,
+      runner,
+      auth: (accountId) => {
+        accounts.push(accountId)
+
+        return { CLOUDFLARE_API_TOKEN: "shared" }
+      },
+      ...quiet,
+    })
+
+    expect(accounts).toEqual(["account-1"])
+    expect(calls.map((call) => call.options.env)).toEqual([
+      { CLOUDFLARE_ENV: "production" },
+      { CLOUDFLARE_API_TOKEN: "shared" },
+    ])
+  })
+
   test("deploys the top level of a config without env, without CLOUDFLARE_ENV", () => {
     const dir = writeTree(tempDir(), {
       "wrangler.jsonc": '{ "name": "adv-web-prod" }',

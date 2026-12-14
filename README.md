@@ -98,7 +98,7 @@ Seul le projet est cloné, le kit arrive avec `bun install` :
 git clone <url du projet> && cd <projet> && bun install && bunx rc doctor
 ```
 
-Pour les secrets, `rc` utilise ce que la machine fournit : un fichier `.infisical-token` à la racine du projet, sinon l'identité machine Infisical du poste (cas d'un serveur de dev), sinon la session `infisical login`. Détail : [`rules/secrets.md`](rules/secrets.md).
+Pour les secrets, `rc` utilise ce que la machine fournit : un fichier `.infisical-token` à la racine du projet, sinon l'identité machine Infisical du poste (cas d'un serveur de dev), sinon la session `infisical login`. Les jetons de `rc` (Cloudflare, Expo, npm) viennent du projet Infisical partagé « React Consulting - Shared » : le poste ou l'identité machine doit en être membre (Viewer), et `wrangler login` n'est plus nécessaire pour déployer. Détail : [`rules/secrets.md`](rules/secrets.md).
 
 Plugin Claude Code, une fois par poste :
 
@@ -130,7 +130,7 @@ Chaque commande a son aide (`rc <commande> --help`) et sa section dans [`devkit/
 | `@react-consulting/rc-kit/build` | Commit du build, `vars` publiques de l'environnement construit | configs Vite et Astro |
 | `@react-consulting/rc-kit/dev-ports` | Ports de dev : routes et plage Pupitre d'abord, ports du projet sinon | configs, scripts, Workers |
 | `@react-consulting/rc-kit/dev-gateway` | Passerelle de dev : transport HTTP et WebSocket, page 502 | script de passerelle |
-| `@react-consulting/rc-kit/secrets` | Lire un secret Infisical depuis un script (`projectSecret`) | scripts Bun |
+| `@react-consulting/rc-kit/secrets` | Lire un secret Infisical depuis un script (`projectSecret`), ou un jeton de `rc` (`cliSecret`) | scripts Bun |
 | `@react-consulting/rc-kit/ai` | Workers AI par le binding `AI` et l'AI Gateway, modèles communs | Workers |
 | `@react-consulting/rc-kit/observability/*` | Erreurs vers Sentry, anonymisées, tunnel navigateur | Workers et navigateur |
 | `@react-consulting/rc-kit/naming` | Règles de nommage Cloudflare | outillage |

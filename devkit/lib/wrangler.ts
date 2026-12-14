@@ -204,11 +204,18 @@ export function deploymentOf(
   )
 }
 
+export function declaredAccountId(
+  config: WranglerConfig,
+  deployment: Deployment
+): string | undefined {
+  return deployment.level.account_id ?? config.account_id
+}
+
 export function accountIdOf(
   config: WranglerConfig,
   deployment: Deployment
 ): string {
-  const accountId = deployment.level.account_id ?? config.account_id
+  const accountId = declaredAccountId(config, deployment)
 
   if (!accountId) {
     throw new Error(`${deployment.name} : account_id absent du wrangler.jsonc.`)

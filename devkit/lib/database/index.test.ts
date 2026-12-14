@@ -146,6 +146,36 @@ describe("targetEnv", () => {
   })
 })
 
+describe("targetEnv with d1", () => {
+  const D1_DATABASE: DatabaseConfig = {
+    provider: "d1",
+    d1: { app: "api", binding: "DB" },
+  }
+  const WRANGLER =
+    '{ "account_id": "top", "env": { "production": { "name": "fab-api-prod", "account_id": "account-1" } } }'
+
+  test("gives a production command the Cloudflare credentials of the D1 app", () => {
+    const loaded = project(D1_DATABASE, { "apps/api/wrangler.jsonc": WRANGLER })
+    const { runner } = fakeRunner(() => undefined)
+    const accounts: (string | undefined)[] = []
+    const auth = (accountId?: string) => {
+      accounts.push(accountId)
+
+      return { CLOUDFLARE_API_TOKEN: "shared" }
+    }
+
+    expect(targetEnv(loaded, "production", runner, auth)).toEqual({
+      RC_DATABASE_TARGET: "production",
+      CLOUDFLARE_API_TOKEN: "shared",
+    })
+    expect(accounts).toEqual(["account-1"])
+    expect(targetEnv(loaded, "local", runner, auth)).toEqual({
+      RC_DATABASE_TARGET: "local",
+    })
+    expect(accounts).toEqual(["account-1"])
+  })
+})
+
 describe("migrateCommand", () => {
   test("defaults to prisma migrate deploy for neon", () => {
     expect(migrateCommand(project(NEON_DATABASE), "local")).toEqual({

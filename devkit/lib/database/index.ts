@@ -1,14 +1,17 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 
-import type {
-  DatabaseCommand,
-  DatabaseConfig,
-  LoadedConfig,
-  NeonDatabaseConfig,
+import {
+  appDir,
+  type DatabaseCommand,
+  type DatabaseConfig,
+  type LoadedConfig,
+  type NeonDatabaseConfig,
 } from "../config"
 import { applyEnvValues, parseEnvFile } from "../env-file"
 import type { Runner } from "../process"
+import { readWranglerConfig } from "../wrangler"
+import type { WranglerAuth } from "../wrangler-auth"
 import {
   DEFAULT_FEATURE_TTL_DAYS,
   devBranchForGitBranch,
@@ -212,16 +215,27 @@ export function productionLabel(loaded: LoadedConfig): string {
   return database.neon?.production.projectName ?? loaded.config.project
 }
 
+function d1AccountId(loaded: LoadedConfig, app: string): string | undefined {
+  const config = readWranglerConfig(appDir(loaded, app))
+
+  return config.env?.production?.account_id ?? config.account_id
+}
+
 export function targetEnv(
   loaded: LoadedConfig,
   target: DatabaseTarget,
-  runner: Runner
+  runner: Runner,
+  auth?: WranglerAuth
 ): Record<string, string> {
   const database = databaseConfigOf(loaded)
   const base = { RC_DATABASE_TARGET: target }
 
   if (database.provider !== "neon") {
-    return base
+    if (target !== "production" || !auth || !database.d1) {
+      return base
+    }
+
+    return { ...base, ...auth(d1AccountId(loaded, database.d1.app)) }
   }
 
   if (target === "local") {

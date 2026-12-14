@@ -87,6 +87,20 @@ const devSecrets = projectSecrets("dev", { cwd: import.meta.dir })
 
 Les deux lèvent une erreur explicite quand Infisical est injoignable ; jamais d'appel direct à la CLI `infisical` depuis un projet.
 
+### Jetons de `rc` (`CLI_…`)
+
+Les jetons propres à `rc` (`CLI_CLOUDFLARE_TOKEN` du compte React Consulting SARL AU, `CLI_EXPO_TOKEN`, `CLI_NPM_TOKEN`) vivent dans le projet Infisical partagé « React Consulting - Shared » (`133b438e-3e71-4752-8788-c1d844798427`, environnement `prod`), jamais copiés dans celui d'un produit : le poste ou l'identité machine en est membre (Viewer). `rc` lit chaque clé dans l'environnement, puis dans ce projet partagé, puis dans les secrets du projet (`prod`, ou l'environnement poussé par `rc secrets:push`), chaque projet au plus une fois par commande. `INFISICAL_PLATFORM_PROJECT_ID` remplace le projet partagé.
+
+Quand `CLOUDFLARE_API_TOKEN` n'est pas posé, chaque appel de `wrangler` vers Cloudflare (`rc secrets:push`, `rc secrets:check`, `rc deploy`, `rc db:migrate` et `rc db:seed` en production avec D1) reçoit `CLI_CLOUDFLARE_TOKEN` en `CLOUDFLARE_API_TOKEN`, et l'`account_id` du `wrangler.jsonc` en `CLOUDFLARE_ACCOUNT_ID` s'il n'est pas déjà posé. Si le jeton est illisible, `wrangler` garde sa propre connexion (`wrangler login`), sans erreur. Le jeton n'est jamais affiché.
+
+Un script du projet lit ces jetons par `cliSecret`, qui lève une erreur nommant chaque source essayée si la clé est introuvable :
+
+```ts
+import { cliSecret } from "@react-consulting/rc-kit/secrets"
+
+const expoToken = cliSecret("CLI_EXPO_TOKEN")
+```
+
 ```bash
 rc secrets:pull
 INFISICAL_PROJECT_ID=<autre-uuid> rc secrets:pull
@@ -154,9 +168,9 @@ En `production`, `rc secrets:push` écrit aussi les variables de build de chaque
 
 Une clé de `public` ou `secrets` vide ou absente d'Infisical arrête tout avant le moindre envoi, comme un secret requis. Les variables présentes sur le Worker que `rc.config.json` ne déclare pas restent telles quelles et sont nommées. Elles servent au prochain build.
 
-Le jeton Cloudflare (utilisateur, droits *Workers Builds Configuration : Edit* et *Workers Scripts : Read*) se lit dans `CLOUDFLARE_API_TOKEN`, sinon dans `CLI_CLOUDFLARE_TOKEN` de l'environnement Infisical poussé ; le compte vient de l'`account_id` du `wrangler.jsonc`. Sans jeton, les secrets des Workers partent quand même, les variables de build sont sautées avec un message et la commande sort en 1. Un Worker non connecté à Workers Builds est refusé.
+Le jeton Cloudflare (utilisateur, droits *Workers Builds Configuration : Edit* et *Workers Scripts : Read*) se lit dans `CLOUDFLARE_API_TOKEN`, sinon dans `CLI_CLOUDFLARE_TOKEN` (environnement, projet partagé « React Consulting - Shared », puis environnement Infisical poussé, voir « Jetons de `rc` ») ; le compte vient de l'`account_id` du `wrangler.jsonc`. Sans jeton, les secrets des Workers partent quand même, les variables de build sont sautées avec un message et la commande sort en 1. Un Worker non connecté à Workers Builds est refusé.
 
-Surcharges par poste : `INFISICAL_PROJECT_ID`, `INFISICAL_ENV_<ENV>` (`INFISICAL_ENV_PRODUCTION`, `INFISICAL_ENV_STAGING`…).
+Surcharges par poste : `INFISICAL_PROJECT_ID`, `INFISICAL_ENV_<ENV>` (`INFISICAL_ENV_PRODUCTION`, `INFISICAL_ENV_STAGING`…), `INFISICAL_PLATFORM_PROJECT_ID`.
 
 ### `rc secrets:check [env]`
 
@@ -177,7 +191,7 @@ Déploie un Worker sans jamais envoyer un build fait pour une autre cible :
 4. **build Vite** (TanStack Start, Astro avec `@astrojs/cloudflare`) : vérifie que `dist/server/wrangler.json` vient d'être réécrit, que son `name` est le Worker attendu et son `targetEnvironment` le bon, et que `.wrangler/deploy/config.json` pointe bien vers ce fichier, puis `wrangler deploy` (sans `--env`, la configuration construite fixe déjà la cible) ;
 5. **Worker sans build Vite** (Worker simple, Astro statique servi par un Worker maison) : `wrangler deploy --config wrangler.jsonc --env <env>`.
 
-`all` déploie toutes les apps dans l'ordre de `apps.*.dependsOn` (les cibles des bindings de service d'abord). `--dry-run` construit et vérifie, puis lance `wrangler deploy --dry-run`.
+`all` déploie toutes les apps dans l'ordre de `apps.*.dependsOn` (les cibles des bindings de service d'abord). `--dry-run` construit et vérifie, puis lance `wrangler deploy --dry-run`. `wrangler deploy` (pas le build) reçoit le jeton Cloudflare partagé, voir « Jetons de `rc` ».
 
 ```bash
 rc deploy admin --dry-run
@@ -342,7 +356,7 @@ rc dev app api --no-bootstrap
 Lancent `database.migrate` ou `database.seed` avec `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `APP_ENV` et `RC_DATABASE_TARGET`, plus `ENVIRONMENT=production` avec `--production` (le code partagé avec les Workers se croit sinon en local). Tant que la base répond qu'elle est injoignable (`P1001`, réveil d'une branche Neon), la commande est relancée, six fois au plus.
 
 - Sans option : la base de dev du fichier env, après le garde de `rc db:guard`.
-- `--production` : terminal interactif obligatoire, nom du projet de production à taper, chaîne directe de la branche `main` de `database.neon.production.projectId` lue par `neonctl` et comparée à `endpointId`. Avec D1 : `wrangler d1 migrations apply --remote --env production`.
+- `--production` : terminal interactif obligatoire, nom du projet de production à taper, chaîne directe de la branche `main` de `database.neon.production.projectId` lue par `neonctl` et comparée à `endpointId`. Avec D1 : `wrangler d1 migrations apply --remote --env production`, avec le jeton Cloudflare partagé (voir « Jetons de `rc` »).
 
 ```bash
 rc db:migrate

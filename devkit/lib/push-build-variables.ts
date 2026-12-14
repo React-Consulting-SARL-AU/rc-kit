@@ -1,8 +1,4 @@
-import { CLI_KEY_PREFIX } from "./secrets"
 import type { BuildVariables, WorkerBuilds } from "./workers-builds"
-
-export const CLOUDFLARE_TOKEN_ENV = "CLOUDFLARE_API_TOKEN"
-export const CLOUDFLARE_TOKEN_KEY = `${CLI_KEY_PREFIX}CLOUDFLARE_TOKEN`
 
 export interface BuildPush {
   worker: string
@@ -14,17 +10,6 @@ export interface BuildPushResult {
   worker: string
   unmanaged: string[]
   error: string | null
-}
-
-export function cloudflareToken(
-  env: Record<string, string | undefined>,
-  values: Record<string, string>
-): string | undefined {
-  return (
-    env[CLOUDFLARE_TOKEN_ENV]?.trim() ||
-    values[CLOUDFLARE_TOKEN_KEY]?.trim() ||
-    undefined
-  )
 }
 
 export async function pushBuildVariables(
