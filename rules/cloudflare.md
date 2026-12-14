@@ -62,7 +62,7 @@ Chaque Worker déployé est connecté à son dépôt GitHub par Workers Builds (
 | Commande de déploiement | `bun --cwd=<dossier> run deploy:cloudflare` |
 | Commande de version (branches hors production) | `bun --cwd=<dossier> run upload:cloudflare` |
 | Chemins surveillés | `<dossier>/*`, `packages/*`, `scripts/*`, `package.json`, `bun.lock`, `turbo.json`, `tsconfig*.json` (projet à un seul paquet : `*`) |
-| Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build |
+| Variables de build | `SKIP_DEPENDENCY_INSTALL=1`, `CLOUDFLARE_ENV=<env>` pour un build Vite qui cible un environnement Wrangler, plus les `PUBLIC_*` lues au build ; déclarées dans `build` et `apps.<app>.build` de `rc.config.json` et écrites par `rc secrets:push <app\|all> production`, jamais posées à la main dans le tableau de bord |
 | Jeton | le jeton « Workers Builds » du compte, avec le droit D1 : Edit en plus des droits par défaut |
 
 `<dossier>` contient le `wrangler.jsonc` du Worker (`apps/<app>`, ou `.` pour un projet à un seul paquet) ; `<paquet>` est le `name` de son `package.json`. Un projet à un seul paquet installe **sans** `--filter` (`bun install --frozen-lockfile`) : sur une racine sans workspaces, Bun peut répondre « No workspace packages matched » et ne rien installer. Tout ce qui est propre à une app vit dans ses scripts, jamais dans les réglages Cloudflare :

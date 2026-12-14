@@ -1,8 +1,20 @@
 import { booleanFlag } from "../lib/args"
+import {
+  declaredBuildSecrets,
+  planBuildVariables,
+} from "../lib/build-variables"
 import { appDir, type LoadedConfig, infisicalTarget } from "../lib/config"
 import { syncDevSecrets } from "../lib/dev-secrets"
+import { aliasedKeys, withEnvAliases } from "../lib/env-aliases"
 import { readProjectSecrets } from "../lib/infisical"
 import { runCommand } from "../lib/process"
+import {
+  type BuildPush,
+  CLOUDFLARE_TOKEN_ENV,
+  CLOUDFLARE_TOKEN_KEY,
+  cloudflareToken,
+  pushBuildVariables,
+} from "../lib/push-build-variables"
 import {
   listDeployedSecrets,
   routeSecrets,
@@ -10,7 +22,9 @@ import {
   unroutedFields,
   wranglerTargetArgs,
 } from "../lib/secrets"
+import { workerBuildsByAccount } from "../lib/workers-builds"
 import {
+  accountIdOf,
   type Deployment,
   deploymentOf,
   readWranglerConfig,
@@ -64,12 +78,74 @@ function appTarget(
   }
 }
 
+interface PlannedBuildPush extends BuildPush {
+  missing: string[]
+}
+
+function planBuildPush(
+  loaded: LoadedConfig,
+  target: AppTarget,
+  values: Record<string, string>
+): PlannedBuildPush[] {
+  const plan = planBuildVariables(loaded.config, target.app, values)
+
+  if (
+    target.deployment.environment !== "production" ||
+    Object.keys(plan.variables).length === 0
+  ) {
+    return []
+  }
+
+  return [
+    {
+      ...plan,
+      worker: target.deployment.name,
+      accountId: accountIdOf(readWranglerConfig(target.dir), target.deployment),
+    },
+  ]
+}
+
+async function sendBuildVariables(
+  pushes: BuildPush[],
+  values: Record<string, string>,
+  infisicalEnvironment: string
+): Promise<number> {
+  if (pushes.length === 0) {
+    return 0
+  }
+
+  const token = cloudflareToken(process.env, values)
+
+  if (!token) {
+    console.error(
+      `\nVariables de build non envoyées : aucun jeton Cloudflare. Pose ${CLOUDFLARE_TOKEN_ENV} dans l'environnement, ou ${CLOUDFLARE_TOKEN_KEY} dans l'environnement Infisical « ${infisicalEnvironment} » du projet (jeton utilisateur avec Workers Builds Configuration : Edit et Workers Scripts : Read).`
+    )
+    return 1
+  }
+
+  const results = await pushBuildVariables(pushes, workerBuildsByAccount(token))
+
+  for (const { worker, unmanaged, error } of results) {
+    if (error) {
+      console.error(`${worker} : variables de build refusées. ${error}`)
+      continue
+    }
+
+    console.log(
+      `${worker} : variables de build à jour.${unmanaged.length > 0 ? ` Absentes de rc.config.json, laissées telles quelles : ${unmanaged.join(", ")}.` : ""}`
+    )
+  }
+
+  return results.some((result) => result.error) ? 1 : 0
+}
+
 export const secretsPush: Command = {
   usage: "rc secrets:push <app|all> [env=production] [--dry-run] [--prune]",
-  summary: "pousse les secrets de l'environnement Infisical sur le Worker",
+  summary:
+    "pousse les secrets Infisical sur le Worker, et ses variables de build",
   details:
-    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand Infisical leur donne une valeur. Une clé requise vide ou absente d'Infisical arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Lit l'environnement Infisical de l'environnement Wrangler (production → prod). Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_<ENV>.",
-  run(context) {
+    "Chaque Worker reçoit les clés de secrets.required de son env, plus celles de apps.<app>.optionalSecrets quand Infisical leur donne une valeur. En production, écrit aussi les variables de build Workers Builds déclarées par build et apps.<app>.build (vars versionnées, public et secrets lus dans Infisical), avec le jeton CLOUDFLARE_API_TOKEN de l'environnement, sinon CLI_CLOUDFLARE_TOKEN d'Infisical ; elles servent au prochain build. Les clés CLI_ ne partent jamais sur un Worker. Une clé requise vide ou absente d'Infisical arrête tout avant le moindre envoi. --prune supprime aussi les secrets du Worker qu'aucune des deux listes ne nomme. Lit l'environnement Infisical de l'environnement Wrangler (production → prod). Surcharges : INFISICAL_PROJECT_ID, INFISICAL_ENV_<ENV>.",
+  async run(context) {
     const loaded = loadProjectConfig(context)
     const [selector, envArg] = context.args.positionals
     const environment = environmentArg(envArg)
@@ -79,10 +155,15 @@ export const secretsPush: Command = {
       appTarget(loaded, app, environment)
     )
     const source = infisicalTarget(loaded.config, environment)
-    const read = readProjectSecrets(source, loaded.root)
+    const fetched = readProjectSecrets(source, loaded.root)
 
-    if (!read.ok) {
-      throw new Error(`Infisical : ${read.reason}\nRien n'a été poussé.`)
+    if (!fetched.ok) {
+      throw new Error(`Infisical : ${fetched.reason}\nRien n'a été poussé.`)
+    }
+
+    const read = {
+      ...fetched,
+      values: withEnvAliases(fetched.values, loaded.config.envAliases),
     }
 
     const routes = targets.map((target) =>
@@ -93,11 +174,20 @@ export const secretsPush: Command = {
         values: read.values,
       })
     )
-    const missing = routes.filter((route) => route.missing.length > 0)
+    const buildPushes = targets.flatMap((target) =>
+      planBuildPush(loaded, target, read.values)
+    )
+    const missing = [
+      ...routes,
+      ...buildPushes.map((push) => ({
+        ...push,
+        worker: `${push.worker} (build)`,
+      })),
+    ].filter((entry) => entry.missing.length > 0)
 
     if (missing.length > 0) {
       throw new Error(
-        `${missing.map((route) => `${route.worker} : ${route.missing.join(", ")}`).join("\n")}\nrequis mais vide(s) ou absent(s) de l'environnement Infisical « ${source.environment} ». Rien n'a été poussé.`
+        `${missing.map((entry) => `${entry.worker} : ${entry.missing.join(", ")}`).join("\n")}\nrequis mais vide(s) ou absent(s) de l'environnement Infisical « ${source.environment} ». Rien n'a été poussé.`
       )
     }
 
@@ -106,7 +196,11 @@ export const secretsPush: Command = {
     )
     const unrouted =
       selector === "all"
-        ? unroutedFields(read.values, routes, declaredOptional)
+        ? unroutedFields(read.values, routes, [
+            ...declaredOptional,
+            ...declaredBuildSecrets(loaded.config),
+            ...aliasedKeys(loaded.config.envAliases),
+          ])
         : []
 
     if (unrouted.length > 0) {
@@ -165,7 +259,15 @@ export const secretsPush: Command = {
       }
     }
 
-    return 0
+    for (const { worker, variables } of buildPushes) {
+      console.log(
+        `${worker} : ${Object.keys(variables).length} variable(s) de build${dryRun ? " (dry run)" : ""}\n  ${Object.keys(variables).join(", ")}`
+      )
+    }
+
+    return dryRun
+      ? 0
+      : sendBuildVariables(buildPushes, read.values, source.environment)
   },
 }
 

@@ -34,6 +34,16 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
       "additionalProperties": { "$ref": "#/$defs/app" }
     },
+    "build": { "$ref": "#/$defs/build" },
+    "envAliases": {
+      "description": "Noms qu'un framework impose (VITE_, PUBLIC_, EXPO_PUBLIC_…), tirés d'une seule clé d'Infisical : { \"VITE_TURNSTILE_SITE_KEY\": \"TURNSTILE_SITE_KEY\" }. rc secrets:pull, secrets:push (Workers et variables de build) et projectSecrets() les ajoutent ; la clé source l'emporte sur un alias resté dans Infisical.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      }
+    },
     "infisical": {
       "description": "Projet Infisical qui porte les secrets (identifiant non secret) : rc secrets:pull lit l'environnement dev, rc secrets:push l'environnement de chaque déploiement.",
       "type": "object",
@@ -314,6 +324,31 @@
     }
   },
   "$defs": {
+    "build": {
+      "description": "Variables de build Workers Builds écrites par rc secrets:push, production seulement : à la racine pour tous les Workers, dans apps.<app>.build pour un seul (qui l'emporte).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vars": {
+          "description": "Valeurs publiques, versionnées ici.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "public": {
+          "description": "Clés lues dans Infisical (alias d'envAliases compris) et écrites comme variables de build en clair : clés publiques injectées au build (VITE_…, PUBLIC_…).",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true
+        },
+        "secrets": {
+          "description": "Clés lues dans Infisical et écrites comme secrets de build.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true
+        }
+      }
+    },
     "i18nOutput": {
       "type": "object",
       "required": ["path"],
@@ -427,7 +462,8 @@
           "type": "array",
           "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
           "uniqueItems": true
-        }
+        },
+        "build": { "$ref": "#/$defs/build" }
       }
     },
     "devEnvFile": {

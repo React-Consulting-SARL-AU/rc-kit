@@ -67,6 +67,9 @@ Clés facultatives des contrôles de dépôt :
 | `sentry.url` | région Sentry, `https://de.sentry.io/` par défaut |
 | `sentry.projects.<app>` | slug du projet Sentry de chaque app (clé de `apps`), cible de ses source maps |
 | `devEnvFiles[]` | fichiers écrits par `rc secrets:pull` depuis l'environnement `dev` ; `include` filtre les clés par motif glob |
+| `envAliases` | noms qu'un framework impose, tirés d'une seule clé d'Infisical : `{ "PUBLIC_TURNSTILE_SITE_KEY": "TURNSTILE_SITE_KEY" }`. Infisical ne garde que la clé source ; `rc secrets:pull`, `rc secrets:push` et `projectSecrets()` ajoutent l'alias, et la source l'emporte sur un alias resté dans Infisical. Un alias et sa source ne sont jamais signalés comme poussés sur aucun Worker |
+| `build.vars`, `build.public[]`, `build.secrets[]` | variables de build Workers Builds de tous les Workers, écrites par `rc secrets:push` en production : `vars` porte des valeurs publiques versionnées, `public` des clés lues dans Infisical (alias d'`envAliases` compris) écrites en clair, `secrets` des clés lues dans Infisical écrites en secret. Une clé de `public` ou `secrets` vide ou absente d'Infisical arrête le push |
+| `apps.<nom>.build` | la même chose pour un seul Worker ; ses valeurs l'emportent sur celles de `build` |
 | `apps.<nom>.optionalSecrets[]` | secrets facultatifs que `rc secrets:push` envoie à ce Worker quand Infisical leur donne une valeur (en plus de `secrets.required`) |
 | `apps.<nom>.localOnlyBindings[]` | bindings du niveau local qu'aucun déploiement ne déclare (base d'un site de démonstration) : `rc check:deploy-config` ne les exige pas dans `env.<nom>` et refuse qu'un déploiement les déclare |
 | `devEnvFiles[].exclude` | motifs glob des clés à ne pas écrire dans ce fichier |

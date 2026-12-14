@@ -1,4 +1,5 @@
 import { findProjectRoot, infisicalTarget, loadConfig } from "./config"
+import { withEnvAliases } from "./env-aliases"
 import { readProjectSecrets } from "./infisical"
 import type { Runner } from "./process"
 
@@ -34,9 +35,11 @@ export function projectSecrets(
     throw new Error(`Infisical : ${result.reason}`)
   }
 
-  cache.set(cacheKey, result.values)
+  const values = withEnvAliases(result.values, config.envAliases)
 
-  return result.values
+  cache.set(cacheKey, values)
+
+  return values
 }
 
 export function projectSecret(

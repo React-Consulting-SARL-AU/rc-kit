@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 
 import { type LoadedConfig, infisicalTarget } from "./config"
+import { withEnvAliases } from "./env-aliases"
 import { applyEnvValues, isWritableEnvValue, parseEnvFile } from "./env-file"
 import { filterKeys } from "./glob"
 import { readProjectSecrets } from "./infisical"
@@ -47,7 +48,9 @@ export function syncDevSecrets(input: SyncInput): SyncedFile[] {
   const values: Record<string, string> = {}
 
   if (secrets.ok) {
-    for (const [key, value] of Object.entries(secrets.values)) {
+    for (const [key, value] of Object.entries(
+      withEnvAliases(secrets.values, config.envAliases)
+    )) {
       if (isWritableEnvValue(value)) {
         values[key] = value
       } else {

@@ -18,13 +18,14 @@ const IDENTITY = {
   INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET: "fake-client-secret",
 }
 
-function project(): string {
+function project(envAliases?: Record<string, string>): string {
   return writeTree(tempDir(), {
     "rc.config.json": {
       project: "fabrikam-motors",
       prefix: "adv",
       account: "contoso",
       apps: { admin: { path: "apps/admin" } },
+      envAliases,
       infisical: { projectId: PROJECT_ID },
     },
     "apps/admin/package.json": "{}",
@@ -80,6 +81,18 @@ describe("projectSecrets", () => {
     projectSecret("OTHER", "dev", { cwd: root, env: IDENTITY, runner })
 
     expect(calls.filter((call) => call.command[1] === "export")).toHaveLength(1)
+  })
+
+  test("adds each alias of envAliases with its source value", () => {
+    const { runner } = infisicalRunner()
+
+    expect(
+      projectSecrets("dev", {
+        cwd: project({ PUBLIC_DATABASE_URL: "DATABASE_URL" }),
+        env: IDENTITY,
+        runner,
+      })
+    ).toEqual({ DATABASE_URL: "fake-url", PUBLIC_DATABASE_URL: "fake-url" })
   })
 
   test("returns undefined for a key Infisical does not hold", () => {

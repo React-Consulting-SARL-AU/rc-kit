@@ -101,6 +101,12 @@ INFISICAL_PROJECT_ID=<autre-uuid> rc secrets:pull
 
 Les clés attendues sont celles de `.dev.vars.example` et `.env.example`.
 
+Un nom imposé par un framework (`PUBLIC_…`, `VITE_…`) ne se double pas dans Infisical : il se déclare dans `envAliases` et reçoit la valeur de sa clé source, partout où `rc` lit Infisical (`secrets:pull`, `secrets:push`, `projectSecrets()`). La source l'emporte sur un alias resté dans Infisical.
+
+```jsonc
+"envAliases": { "PUBLIC_TURNSTILE_SITE_KEY": "TURNSTILE_SITE_KEY" }
+```
+
 ### `rc secrets:push <app|all> [env] [--dry-run] [--prune]`
 
 Pousse les secrets d'un déploiement (`production` par défaut) sur le Worker de l'app, par `wrangler secret bulk` sur l'entrée standard : aucune valeur sur le disque ni dans l'historique du shell. Les secrets sont lus dans l'environnement Infisical de `env` (`production` → `prod`, voir `infisical.environments` dans [`docs/rc-config.md`](../docs/rc-config.md)).
@@ -127,6 +133,28 @@ Rien d'autre : un secret d'Infisical qu'aucune de ces listes ne nomme n'est jama
   "admin": { "path": "apps/admin", "optionalSecrets": ["WHATSAPP_ACCESS_TOKEN", "SITE_BUILD_API_TOKEN"] }
 }
 ```
+
+Les clés `CLI_…` d'Infisical (jetons de `rc`) ne partent jamais sur un Worker et ne sont jamais signalées.
+
+#### Variables de build Workers Builds
+
+En `production`, `rc secrets:push` écrit aussi les variables de build de chaque Worker (réglages de production de Workers Builds), déclarées dans `rc.config.json` : `build` pour tous les Workers, `apps.<app>.build` pour un seul, qui l'emporte.
+
+- `vars` : valeurs publiques versionnées (`SKIP_DEPENDENCY_INSTALL`) ;
+- `public` : clés lues dans Infisical, alias d'`envAliases` compris, écrites en clair (`PUBLIC_TURNSTILE_SITE_KEY`) ;
+- `secrets` : clés lues dans Infisical, écrites en secret (`SENTRY_AUTH_TOKEN`).
+
+```jsonc
+"build": { "vars": { "SKIP_DEPENDENCY_INSTALL": "1" }, "secrets": ["SENTRY_AUTH_TOKEN"] },
+"envAliases": { "PUBLIC_TURNSTILE_SITE_KEY": "TURNSTILE_SITE_KEY" },
+"apps": {
+  "web": { "path": "apps/web", "build": { "public": ["PUBLIC_TURNSTILE_SITE_KEY"] } }
+}
+```
+
+Une clé de `public` ou `secrets` vide ou absente d'Infisical arrête tout avant le moindre envoi, comme un secret requis. Les variables présentes sur le Worker que `rc.config.json` ne déclare pas restent telles quelles et sont nommées. Elles servent au prochain build.
+
+Le jeton Cloudflare (utilisateur, droits *Workers Builds Configuration : Edit* et *Workers Scripts : Read*) se lit dans `CLOUDFLARE_API_TOKEN`, sinon dans `CLI_CLOUDFLARE_TOKEN` de l'environnement Infisical poussé ; le compte vient de l'`account_id` du `wrangler.jsonc`. Sans jeton, les secrets des Workers partent quand même, les variables de build sont sautées avec un message et la commande sort en 1. Un Worker non connecté à Workers Builds est refusé.
 
 Surcharges par poste : `INFISICAL_PROJECT_ID`, `INFISICAL_ENV_<ENV>` (`INFISICAL_ENV_PRODUCTION`, `INFISICAL_ENV_STAGING`…).
 

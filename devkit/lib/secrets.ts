@@ -2,6 +2,8 @@ import type { Runner } from "./process"
 import type { Deployment } from "./wrangler"
 import { requiredSecrets } from "./wrangler"
 
+export const CLI_KEY_PREFIX = "CLI_"
+
 export interface SecretRoute {
   app: string
   worker: string
@@ -43,7 +45,9 @@ export function unroutedFields(
     ...declaredOptional,
   ])
 
-  return Object.keys(values).filter((key) => !routed.has(key))
+  return Object.keys(values).filter(
+    (key) => !(routed.has(key) || key.startsWith(CLI_KEY_PREFIX))
+  )
 }
 
 export function secretPayload(

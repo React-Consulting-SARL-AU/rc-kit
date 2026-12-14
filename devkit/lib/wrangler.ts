@@ -204,6 +204,19 @@ export function deploymentOf(
   )
 }
 
+export function accountIdOf(
+  config: WranglerConfig,
+  deployment: Deployment
+): string {
+  const accountId = deployment.level.account_id ?? config.account_id
+
+  if (!accountId) {
+    throw new Error(`${deployment.name} : account_id absent du wrangler.jsonc.`)
+  }
+
+  return accountId
+}
+
 const PLACEHOLDER_ID_RE = /^[0-]+$/
 
 export function isPlaceholderId(id: string | undefined): boolean {

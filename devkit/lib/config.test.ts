@@ -112,6 +112,21 @@ describe("validateConfig", () => {
     ])
   })
 
+  test("validates envAliases names and sources", () => {
+    expect(
+      validateConfig({
+        ...VALID,
+        envAliases: { VITE_TURNSTILE_SITE_KEY: "TURNSTILE_SITE_KEY" },
+      })
+    ).toEqual([])
+    expect(
+      validateConfig({
+        ...VALID,
+        envAliases: { VITE_TURNSTILE_SITE_KEY: "turnstile" },
+      })
+    ).toHaveLength(1)
+  })
+
   test("refuses an unknown or circular dependsOn", () => {
     expect(
       validateConfig({

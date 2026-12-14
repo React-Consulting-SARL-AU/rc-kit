@@ -14,11 +14,18 @@ const DEFAULT_INFISICAL_ENVIRONMENTS: Record<string, string> = {
   production: "prod",
 }
 
+export interface BuildConfig {
+  vars?: Record<string, string>
+  public?: string[]
+  secrets?: string[]
+}
+
 export interface AppConfig {
   path: string
   dependsOn?: string[]
   optionalSecrets?: string[]
   localOnlyBindings?: string[]
+  build?: BuildConfig
 }
 
 export interface DevEnvFile {
@@ -116,6 +123,8 @@ export interface RcConfig {
   prefix: string
   account: Account
   apps: Record<string, AppConfig>
+  build?: BuildConfig
+  envAliases?: Record<string, string>
   infisical: InfisicalConfig
   sentry?: SentryConfig
   devEnvFiles?: DevEnvFile[]

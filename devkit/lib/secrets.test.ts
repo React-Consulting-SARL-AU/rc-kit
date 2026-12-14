@@ -75,6 +75,12 @@ describe("routeSecrets", () => {
       ["TURNSTILE_SECRET_KEY", "SITE_BUILD_API_TOKEN"]
     )
   })
+
+  test("never reports a CLI_ key as unrouted", () => {
+    expect(
+      unroutedFields({ CLI_CLOUDFLARE_TOKEN: "t", STRAY_KEY: "s" }, [])
+    ).toEqual(["STRAY_KEY"])
+  })
 })
 
 describe("wrangler helpers", () => {

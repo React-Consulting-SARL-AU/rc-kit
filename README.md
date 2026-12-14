@@ -116,7 +116,7 @@ claude plugin marketplace add React-Consulting-SARL-AU/rc-kit && claude plugin i
 | Contrôles de dépôt : message de commit, bundle et artefacts Worker, client Prisma et son patch, catalogues i18n | `rc check:commit-message`, `rc check:worker-bundle`, `rc check:artifacts`, `rc check:prisma-client`, `rc check:prisma-patch`, `rc i18n:merge --check`, `rc build:prune-assets` |
 | Base de dev Neon : branche, migrations, seed | `rc db:env`, `rc db:migrate`, `rc db:seed` |
 | Déployer à la main (secours) | `rc deploy <app> [env]` |
-| Pousser ou vérifier les secrets de production | `rc secrets:push <app> production`, `rc secrets:check production` |
+| Pousser les secrets et variables de build de production, ou vérifier les secrets | `rc secrets:push <app> production`, `rc secrets:check production` |
 | Lancer une étape seulement dans Workers Builds | `rc ci:only <script>` |
 | Diagnostiquer le poste, auditer le projet | `rc doctor`, `rc audit` |
 
