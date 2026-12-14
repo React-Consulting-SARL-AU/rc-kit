@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.20.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.19.0...v0.20.0) (2026-12-14)
+
+### Features
+
+* **devkit:** jetons CLI_* lus dans le projet Infisical partagé « React Consulting - Shared », passés à wrangler (secrets, deploy, D1) ; cliSecret exporté ([69689bd](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/69689bd2f0047342a82a27eef80b648bb58d9297))
+
 # [0.19.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.18.0...v0.19.0) (2026-12-14)
 
 ### Features
