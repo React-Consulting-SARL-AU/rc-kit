@@ -1,5 +1,11 @@
 # Journal des versions de @react-consulting/rc-kit
 
+# [0.19.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.18.0...v0.19.0) (2026-12-14)
+
+### Features
+
+* **devkit:** envAliases (un nom de framework tiré d'une seule clé Infisical, pour secrets:pull, secrets:push et projectSecrets) et variables de build Workers Builds écrites par rc secrets:push en production (build et apps.<app>.build : vars, public, secrets ; jeton CLOUDFLARE_API_TOKEN ou CLI_CLOUDFLARE_TOKEN d'Infisical, clés CLI_ jamais signalées) ; règle Turnstile : Infisical ne porte que TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY ([3944dc4](https://github.com/React-Consulting-SARL-AU/rc-kit/commit/3944dc48351f30f24eb03a2728b8c3013df52a77))
+
 # [0.18.0](https://github.com/React-Consulting-SARL-AU/rc-kit/compare/v0.17.0...v0.18.0) (2026-12-10)
 
 ### Bug Fixes
